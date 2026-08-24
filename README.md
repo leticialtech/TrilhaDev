@@ -15,10 +15,10 @@
 
 ## Informações Acadêmicas
 
-* **Curso:** Engenharia de Software
-* **Componente curricular:** Projeto Integrador II
-* **Semestre/Ano:** 2º semestre de 2026
-* **Professora orientadora:** Renata Antonia Tadeu Arantes
+* **Curso:** Engenharia de Software.
+* **Componente curricular:** Projeto Integrador II.
+* **Semestre/Ano:** 2º semestre de 2026.
+* **Professora orientadora:** Renata Antonia Tadeu Arantes.
 
 ## Sobre o Projeto
 
