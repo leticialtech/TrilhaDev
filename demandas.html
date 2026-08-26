@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demandas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a href="index.html">Página Inicial</a>
+            <a href="cadastrodemanda.html">Cadastrar Demanda</a>
+        </nav>
+
+        <h1>Demandas</h1>
+    </header>
+
+    <main>
+
+        <section class="filtros">
+
+            <input type="search" placeholder="Buscar por título ou descrição">
+
+            <select>
+                <option value="">Status</option>
+                <option value="aberta">Aberta</option>
+                <option value="andamento">Em andamento</option>
+                <option value="revisao">Em revisão</option>
+                <option value="concluida">Concluída</option>
+                <option value="cancelada">Cancelada</option>
+            </select>
+
+            <select>
+                <option value="">Prioridade</option>
+                <option value="critica">Crítica</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+            </select>
+
+            <select>
+                <option value="">Tipo</option>
+                <option value="tarefa">Tarefa</option>
+                <option value="defeito">Defeito</option>
+                <option value="melhoria">Melhoria</option>
+                <option value="documentacao">Documentação</option>
+            </select>
+
+            <button type="button">Filtrar</button>
+
+        </section>
+
+        <section class="tabela-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Prioridade</th>
+                        <th>Status</th>
+                        <th>Projeto</th>
+                        <th>Responsável</th>
+                        <th>Data de criação</th>
+                        <th>Prazo</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Exemplo de demanda</td>
+                        <td>Tarefa</td>
+                        <td>Alta</td>
+                        <td>Aberta</td>
+                        <td>Projeto A</td>
+                        <td>João</td>
+                        <td>25/08/2026</td>
+                        <td>30/08/2026</td>
+                        <td>
+                            <a href="editar-demanda.html">Editar</a>
+                            <a href="#">Detalhes</a>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

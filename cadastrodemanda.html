@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Demanda</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a href="index.html">Página Inicial</a>
+        </nav>
+
+        <h1>Cadastro de Demanda</h1>
+    </header>
+
+    <main>
+
+        <section class="cadastro">
+
+            <form>
+
+                <div class="campo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" required>
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao" rows="5" required></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="tipo">Tipo da demanda</label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Selecione</option>
+                        <option value="tarefa">Tarefa</option>
+                        <option value="defeito">Defeito</option>
+                        <option value="melhoria">Melhoria</option>
+                        <option value="documentacao">Documentação</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="prioridade">Prioridade</label>
+                    <select id="prioridade" name="prioridade" required>
+                        <option value="">Selecione</option>
+                        <option value="critica">Crítica</option>
+                        <option value="alta">Alta</option>
+                        <option value="media">Média</option>
+                        <option value="baixa">Baixa</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="projeto">Projeto associado</label>
+                    <select id="projeto" name="projeto" required>
+                        <option value="">Selecione o projeto</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="responsavel">Responsável</label>
+                    <select id="responsavel" name="responsavel">
+                        <option value="">Não atribuído</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="prazo">Prazo de finalização</label>
+                    <input type="date" id="prazo" name="prazo">
+                </div>
+
+                <div class="botoes">
+                    <button type="submit">Cadastrar demanda</button>
+                    <a href="index.html" class="btn-cancelar">Cancelar</a>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="demandas">
+
+            <h2>Demandas cadastradas</h2>
+
+            <div class="demanda">
+
+                <div class="informacoes-demanda">
+                    <h3>Exemplo de demanda</h3>
+
+                    <p><strong>Tipo:</strong> Tarefa</p>
+                    <p><strong>Prioridade:</strong> Alta</p>
+                    <p><strong>Status:</strong> Aberta</p>
+                    <p><strong>Projeto:</strong> Projeto A</p>
+                    <p><strong>Responsável:</strong> Não atribuído</p>
+                    <p><strong>Prazo:</strong> 30/08/2026</p>
+                </div>
+
+                <div class="acoes">
+                    <button type="button">Editar</button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

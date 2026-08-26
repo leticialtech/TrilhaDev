@@ -1,0 +1,231 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+    min-height: 100vh;
+}
+
+header {
+    background-color: #1f4f46;
+    color: white;
+    padding: 20px 60px;
+}
+
+header nav {
+    margin-bottom: 20px;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    margin-right: 20px;
+}
+
+header nav a:hover {
+    text-decoration: underline;
+}
+
+header h1 {
+    font-size: 30px;
+}
+
+main {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.cadastro {
+    width: 100%;
+}
+
+form {
+    width: 100%;
+    background-color: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.campo {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d0d5d9;
+    border-radius: 7px;
+    background-color: #fff;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #1f4f46;
+    box-shadow: 0 0 0 2px rgba(31, 79, 70, 0.1);
+}
+
+.botoes {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+button,
+.btn-cancelar {
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+button {
+    border: none;
+    background-color: #1f4f46;
+    color: white;
+}
+
+button:hover {
+    background-color: #173c35;
+}
+
+.btn-cancelar {
+    background-color: #e1e4e6;
+    color: #333;
+}
+
+.btn-cancelar:hover {
+    background-color: #d1d5d7;
+}
+
+/* Demandas cadastradas */
+
+.demandas {
+    width: 100%;
+    margin-top: 30px;
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.demandas h2 {
+    color: #1f4f46;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.demanda {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 20px;
+    border: 1px solid #e1e4e6;
+    border-radius: 8px;
+    background-color: #fafafa;
+}
+
+.informacoes-demanda {
+    flex: 1;
+}
+
+.informacoes-demanda h3 {
+    color: #1f4f46;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.informacoes-demanda p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+.acoes {
+    display: flex;
+    align-items: center;
+}
+
+.acoes button {
+    padding: 10px 18px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    header nav a {
+        display: inline-block;
+        margin-bottom: 8px;
+    }
+
+    main {
+        padding: 25px 15px;
+    }
+
+    form {
+        padding: 25px 20px;
+    }
+
+    .botoes {
+        flex-direction: column;
+    }
+
+    button,
+    .btn-cancelar {
+        width: 100%;
+    }
+
+    .demandas {
+        padding: 20px;
+    }
+
+    .demanda {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .acoes {
+        width: 100%;
+    }
+
+    .acoes button {
+        width: 100%;
+    }
+}
