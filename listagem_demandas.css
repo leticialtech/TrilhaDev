@@ -1,9 +1,7 @@
 /*
-  Autor: [SEU NOME COMPLETO AQUI]
+  Autor: Beatriz Borelli Valadares
   Estilo da tela de Listagem de Demandas
-  Segue à risca o documento "IDENTIDADE VISUAL PI 2" do grupo:
-  cores, tipografia (Inter), raios de borda e a regra da barra de
-  status de 4px na lateral esquerda de cada item.
+  
 */
 
 :root {
@@ -119,7 +117,7 @@ body {
 .badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
 .badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
 
-/* ---------- Linha de status (visual, mesma ordem do protótipo) ---------- */
+/* ---------- Linha de status (visual) ---------- */
 .status-filtros {
   display: flex;
   gap: 10px;
