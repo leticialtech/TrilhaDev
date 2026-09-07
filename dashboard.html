@@ -1,0 +1,113 @@
+<!--
+  Tela: Dashboard
+  Autor: [SEU NOME AQUI]
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas
+  Reunião 2: tela estática em HTML/CSS, sem integração com backend/banco.
+  Os números abaixo são dados fixos (mock) só para visualização do layout.
+-->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sistema de Demandas</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="logo">Nome<span>Nome</span></div>
+    <nav class="menu">
+      <a href="login.html">Login</a>
+      <a href="dashboard.html" class="ativo">Dashboard</a>
+      <a href="listagem.html">Demandas</a>
+      <a href="cadastro.html">Nova Demanda</a>
+      <a href="detalhes.html">Detalhes</a>
+    </nav>
+    <div class="usuario">Olá, Administrador</div>
+  </header>
+
+  <main class="conteudo">
+    <h1>Dashboard</h1>
+
+    <section class="cards-resumo">
+      <div class="card">
+        <span class="card-label">Total de demandas</span>
+        <span class="card-numero">28</span>
+      </div>
+      <div class="card status-aberta">
+        <span class="card-label">Demandas críticas abertas</span>
+        <span class="card-numero">9</span>
+      </div>
+      <div class="card status-andamento">
+        <span class="card-label">Próximas do prazo</span>
+        <span class="card-numero">14</span>
+      </div>
+    </section>
+
+    <section class="duas-colunas duas-colunas-desnivel">
+
+      <div class="painel">
+        <h2>Quantidade por status</h2>
+        <div class="grafico-barras">
+          <div class="coluna-barra">
+            <div class="barra-vertical status-aberta" style="height: 100%;"></div>
+            <span class="valor-barra">9</span>
+            <span class="rotulo-barra">Aberta</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-andamento" style="height: 78%;"></div>
+            <span class="valor-barra">7</span>
+            <span class="rotulo-barra">Andamento</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-revisao" style="height: 44%;"></div>
+            <span class="valor-barra">4</span>
+            <span class="rotulo-barra">Revisão</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-concluida" style="height: 67%;"></div>
+            <span class="valor-barra">6</span>
+            <span class="rotulo-barra">Concluída</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-cancelada" style="height: 22%;"></div>
+            <span class="valor-barra">2</span>
+            <span class="rotulo-barra">Cancelada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="coluna-roscas">
+        <div class="painel">
+          <h2>Qnt. por prioridade</h2>
+          <div class="linha-rosca">
+            <div class="donut donut-prioridade"></div>
+            <ul class="legenda">
+              <li><span class="bolinha prioridade-critica"></span>Crítica</li>
+              <li><span class="bolinha prioridade-alta"></span>Alta</li>
+              <li><span class="bolinha prioridade-media"></span>Média</li>
+              <li><span class="bolinha prioridade-baixa"></span>Baixa</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="painel">
+          <h2>Qnt. por tipo</h2>
+          <div class="linha-rosca">
+            <div class="donut donut-tipo"></div>
+            <ul class="legenda">
+              <li><span class="bolinha tipo-tarefa"></span>Tarefa</li>
+              <li><span class="bolinha tipo-defeito"></span>Defeito</li>
+              <li><span class="bolinha tipo-melhoria"></span>Melhoria</li>
+              <li><span class="bolinha tipo-documentacao"></span>Documentação</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+</body>
+</html>
