@@ -1,0 +1,310 @@
+/*
+  Autor: [SEU NOME COMPLETO AQUI]
+  Estilo da tela de Listagem de Demandas
+  Segue à risca o documento "IDENTIDADE VISUAL PI 2" do grupo:
+  cores, tipografia (Inter), raios de borda e a regra da barra de
+  status de 4px na lateral esquerda de cada item.
+*/
+
+:root {
+  --bg: #0F1117;
+  --bg-sidebar: #151821;
+  --bg-card: #1A1D27;
+  --bg-card-hover: #202430;
+  --border: #2A2E3A;
+  --texto: #F1F5F9;
+  --texto-secundario: #8B93A7;
+  --roxo: #7C6FF2;
+  --roxo-claro: #9B91FF;
+  --status-aberta: #3B82F6;
+  --status-andamento: #F59E0B;
+  --status-revisao: #22D3EE;
+  --status-concluida: #22C55E;
+  --status-cancelada: #EF4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+}
+
+/* ---------- Estrutura geral: sidebar + conteúdo ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+}
+.sidebar .logo {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+.sidebar nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+}
+.sidebar nav a:hover {
+  color: var(--texto);
+}
+.sidebar nav a.ativo {
+  background: rgba(124, 111, 242, 0.15);
+  color: var(--roxo-claro);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 28px 36px;
+  max-width: 1200px;
+}
+
+/* ---------- Cabeçalho da página ---------- */
+.cabecalho-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.cabecalho-pagina h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar-topo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--roxo);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Badges de perfil (iguais aos da tela Equipe) ---------- */
+.badge-perfil {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-perfil.administrador { background: #3D1F1F; color: #F59E9E; }
+.badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
+.badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
+
+/* ---------- Linha de status (visual, mesma ordem do protótipo) ---------- */
+.status-filtros {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.status-pill-filtro {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--texto-secundario);
+  font-size: 13px;
+}
+.status-pill-filtro .ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ---------- Barra de busca e filtros (visual, ainda sem funcionar) ---------- */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.toolbar input[type="text"],
+.toolbar select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--texto);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.toolbar input[type="text"] {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* ---------- Tabela (a "listagem" em si) ---------- */
+.lista-demandas {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  overflow: hidden;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+thead th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--texto-secundario);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid transparent; /* cor entra pela classe de status */
+}
+tbody tr:last-child {
+  border-bottom: none;
+}
+tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+/* regra fixa do documento: a cor de status nunca pinta o item inteiro,
+   só aparece como barra de 4px na borda esquerda */
+tbody tr.status-aberta     { border-left-color: var(--status-aberta); }
+tbody tr.status-andamento  { border-left-color: var(--status-andamento); }
+tbody tr.status-revisao    { border-left-color: var(--status-revisao); }
+tbody tr.status-concluida  { border-left-color: var(--status-concluida); }
+tbody tr.status-cancelada  { border-left-color: var(--status-cancelada); }
+
+td {
+  padding: 14px 16px;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.titulo-demanda {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+.id-demanda {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.tag-tipo {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.prioridade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.prioridade .ponto { width: 7px; height: 7px; border-radius: 50%; }
+.prioridade.critica { color: #F87171; }
+.prioridade.critica .ponto { background: #F87171; }
+.prioridade.alta { color: #FB923C; }
+.prioridade.alta .ponto { background: #FB923C; }
+.prioridade.media { color: #FACC15; }
+.prioridade.media .ponto { background: #FACC15; }
+.prioridade.baixa { color: #94A3B8; }
+.prioridade.baixa .ponto { background: #94A3B8; }
+
+/* badges de status: fundo escuro discreto + texto na cor clara,
+   mesmo princípio usado nos badges de perfil do documento */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-badge .ponto { width: 6px; height: 6px; border-radius: 50%; }
+.status-badge.aberta     { background: rgba(59,130,246,0.15);  color: var(--status-aberta); }
+.status-badge.andamento  { background: rgba(245,158,11,0.15);  color: var(--status-andamento); }
+.status-badge.revisao    { background: rgba(34,211,238,0.15);  color: var(--status-revisao); }
+.status-badge.concluida  { background: rgba(34,197,94,0.15);   color: var(--status-concluida); }
+.status-badge.cancelada  { background: rgba(239,68,68,0.15);   color: var(--status-cancelada); }
+.status-badge.aberta .ponto     { background: var(--status-aberta); }
+.status-badge.andamento .ponto  { background: var(--status-andamento); }
+.status-badge.revisao .ponto    { background: var(--status-revisao); }
+.status-badge.concluida .ponto  { background: var(--status-concluida); }
+.status-badge.cancelada .ponto  { background: var(--status-cancelada); }
+
+.responsavel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.avatar-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--texto);
+}
+.avatar-mini.administrador { background: #7A2E2E; }
+.avatar-mini.gerente       { background: var(--roxo); }
+.avatar-mini.funcionario   { background: #1D4ED8; }
+.sem-responsavel {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--texto-secundario);
+}
+
+.data-cell {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Ajuste simples para telas pequenas ---------- */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+}
