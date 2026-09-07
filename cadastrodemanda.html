@@ -1,116 +1,141 @@
+<!--
+  Autor: Luísa Moraes Miguel — Aluno 4
+  Tela: Cadastro e edição de demanda
+  Projeto Integrador II — Reunião 2
+-->
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro de Demanda</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demanda · Sistema de Acompanhamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <header>
-        <nav>
-            <a href="index.html">Página Inicial</a>
-        </nav>
+  <div class="topbar">
+    <span class="brand">sistema&nbsp;·&nbsp;demandas</span>
+  </div>
 
-        <h1>Cadastro de Demanda</h1>
-    </header>
+  <form class="ticket">
 
-    <main>
+   
+    <aside class="stub">
+      <div class="stub-id">
+        DM-0231
+        <small>Aberta por Ana Ribeiro</small>
+      </div>
 
-        <section class="cadastro">
+      <div class="status-stamp">ABERTA</div>
 
-            <form>
+      <div class="stub-field">
+        Projeto
+        <span>Portal Interno</span>
+      </div>
 
-                <div class="campo">
-                    <label for="titulo">Título</label>
-                    <input type="text" id="titulo" name="titulo" required>
-                </div>
+      <div class="stub-field">
+        Criada em
+        <span>28/08/2026 09:14</span>
+      </div>
 
-                <div class="campo">
-                    <label for="descricao">Descrição</label>
-                    <textarea id="descricao" name="descricao" rows="5" required></textarea>
-                </div>
+      <div class="stub-field">
+        Última atualização
+        <span>01/09/2026 17:40</span>
+      </div>
 
-                <div class="campo">
-                    <label for="tipo">Tipo da demanda</label>
-                    <select id="tipo" name="tipo" required>
-                        <option value="">Selecione</option>
-                        <option value="tarefa">Tarefa</option>
-                        <option value="defeito">Defeito</option>
-                        <option value="melhoria">Melhoria</option>
-                        <option value="documentacao">Documentação</option>
-                    </select>
-                </div>
+      <p class="stub-note">
+        Data de criação e de atualização são preenchidas pelo sistema.
+      </p>
+    </aside>
 
-                <div class="campo">
-                    <label for="prioridade">Prioridade</label>
-                    <select id="prioridade" name="prioridade" required>
-                        <option value="">Selecione</option>
-                        <option value="critica">Crítica</option>
-                        <option value="alta">Alta</option>
-                        <option value="media">Média</option>
-                        <option value="baixa">Baixa</option>
-                    </select>
-                </div>
+    <div class="form-body">
+      <h1>Detalhes da demanda</h1>
+      <p class="subtitle">Cadastro e edição de demanda.</p>
 
-                <div class="campo">
-                    <label for="projeto">Projeto associado</label>
-                    <select id="projeto" name="projeto" required>
-                        <option value="">Selecione o projeto</option>
-                    </select>
-                </div>
+      <fieldset>
+        <div class="field">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro de login com e-mail em maiúsculas">
+        </div>
 
-                <div class="campo">
-                    <label for="responsavel">Responsável</label>
-                    <select id="responsavel" name="responsavel">
-                        <option value="">Não atribuído</option>
-                    </select>
-                </div>
+        <div class="field">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" name="descricao" placeholder="Descreva o contexto, os passos para reproduzir ou o resultado esperado."></textarea>
+        </div>
 
-                <div class="campo">
-                    <label for="prazo">Prazo de finalização</label>
-                    <input type="date" id="prazo" name="prazo">
-                </div>
+        <div class="row">
+          <div class="field">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+              <option value="" disabled selected>Selecione</option>
+              <option value="tarefa">Tarefa</option>
+              <option value="defeito">Defeito</option>
+              <option value="melhoria">Melhoria</option>
+              <option value="documentacao">Documentação</option>
+            </select>
+          </div>
 
-                <div class="botoes">
-                    <button type="submit">Cadastrar demanda</button>
-                    <a href="index.html" class="btn-cancelar">Cancelar</a>
-                </div>
+          <div class="field">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+              <option value="" disabled selected>Selecione</option>
+              <option value="critica">Crítica</option>
+              <option value="alta">Alta</option>
+              <option value="media">Média</option>
+              <option value="baixa">Baixa</option>
+            </select>
+          </div>
+        </div>
 
-            </form>
+        <div class="row">
+          <div class="field">
+            <label for="projeto">Projeto associado</label>
+            <select id="projeto" name="projeto">
+              <option value="" disabled selected>Selecione</option>
+              <option value="portal-interno">Portal Interno</option>
+              <option value="app-mobile">App Mobile</option>
+              <option value="integracao-pagamentos">Integração de Pagamentos</option>
+            </select>
+          </div>
 
-        </section>
+          <div class="field">
+            <label for="responsavel">Responsável</label>
+            <select id="responsavel" name="responsavel">
+              <option value="">Não atribuído</option>
+              <option value="ana">Ana Ribeiro</option>
+              <option value="joao">João Pereira</option>
+              <option value="maria">Maria Souza</option>
+            </select>
+          </div>
+        </div>
 
-        <section class="demandas">
+        <div class="row">
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="aberta" selected>Aberta</option>
+              <option value="andamento">Em andamento</option>
+              <option value="revisao">Em revisão</option>
+              <option value="concluida">Concluída</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
 
-            <h2>Demandas cadastradas</h2>
+          <div class="field">
+            <label for="prazo">Prazo de finalização</label>
+            <input type="date" id="prazo" name="prazo">
+          </div>
+        </div>
+      </fieldset>
 
-            <div class="demanda">
-
-                <div class="informacoes-demanda">
-                    <h3>Exemplo de demanda</h3>
-
-                    <p><strong>Tipo:</strong> Tarefa</p>
-                    <p><strong>Prioridade:</strong> Alta</p>
-                    <p><strong>Status:</strong> Aberta</p>
-                    <p><strong>Projeto:</strong> Projeto A</p>
-                    <p><strong>Responsável:</strong> Não atribuído</p>
-                    <p><strong>Prazo:</strong> 30/08/2026</p>
-                </div>
-
-                <div class="acoes">
-                    <button type="button">Editar</button>
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
+      <div class="actions">
+        <button type="button" class="btn-ghost">Descartar</button>
+        <button type="submit" class="btn-primary">Salvar demanda</button>
+      </div>
+    </div>
+  </form>
 
 </body>
-
 </html>

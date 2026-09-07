@@ -1,231 +1,231 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ===========================================================
+   Autor: Luísa Moraes Miguel — Aluno 4
+   =========================================================== */
+
+:root{
+  --paper: #EEF1EF;
+  --card: #FBFCFB;
+  --ink: #182225;
+  --ink-soft: #5B6A6C;
+  --line: #C7D0CD;
+  --teal: #2F6F6B;
+  --teal-dark: #204E4B;
+  --danger: #C1443C;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f8;
-    color: #333;
-    min-height: 100vh;
+*{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(24,34,37,0.06) 1px, transparent 0) 0 0/22px 22px,
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  padding: 40px 20px 80px;
 }
 
-header {
-    background-color: #1f4f46;
-    color: white;
-    padding: 20px 60px;
+.topbar{
+  max-width: 900px;
+  margin: 0 auto 28px;
 }
 
-header nav {
-    margin-bottom: 20px;
+.topbar .brand{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--teal-dark);
 }
 
-header nav a {
-    color: white;
-    text-decoration: none;
-    font-size: 15px;
-    margin-right: 20px;
+
+
+.ticket{
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(24,34,37,0.04);
+  position: relative;
+  overflow: hidden;
 }
 
-header nav a:hover {
-    text-decoration: underline;
+
+.stub{
+  position: relative;
+  border-right: 1px dashed var(--line);
+  padding: 28px 22px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
-header h1 {
-    font-size: 30px;
+
+.stub::before,
+.stub::after{
+  content: "";
+  position: absolute;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  background: var(--paper);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.stub::before{ top: -8px; }
+.stub::after{ bottom: -8px; }
+
+.stub-id{
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
 }
 
-main {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
+.stub-id small{
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 4px;
 }
 
-.cadastro {
-    width: 100%;
+.status-stamp{
+  align-self: flex-start;
+  border: 2px solid var(--teal-dark);
+  color: var(--teal-dark);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  transform: rotate(-2deg);
 }
 
-form {
-    width: 100%;
-    background-color: white;
-    padding: 35px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+.stub-field{
+  font-size: 11px;
+  color: var(--ink-soft);
 }
 
-.campo {
-    margin-bottom: 20px;
+.stub-field span{
+  display: block;
+  color: var(--ink);
+  font-size: 12.5px;
+  margin-top: 3px;
 }
 
-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #333;
+.stub-note{
+  margin-top: auto;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
 }
 
-input,
-textarea,
-select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d0d5d9;
-    border-radius: 7px;
-    background-color: #fff;
-    font-size: 15px;
-    font-family: Arial, sans-serif;
+
+.form-body{
+  padding: 30px 34px 32px;
 }
 
-textarea {
-    resize: vertical;
-    min-height: 120px;
+.form-body h1{
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0 0 4px;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-    outline: none;
-    border-color: #1f4f46;
-    box-shadow: 0 0 0 2px rgba(31, 79, 70, 0.1);
+.form-body .subtitle{
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 0 0 26px;
 }
 
-.botoes {
-    display: flex;
-    gap: 12px;
-    margin-top: 30px;
+fieldset{
+  border: none;
+  padding: 0;
+  margin: 0 0 22px;
 }
 
-button,
-.btn-cancelar {
-    padding: 12px 22px;
-    border-radius: 7px;
-    font-size: 15px;
-    cursor: pointer;
-    text-decoration: none;
-    text-align: center;
+.row{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
 }
 
-button {
-    border: none;
-    background-color: #1f4f46;
-    color: white;
+.field{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
 }
 
-button:hover {
-    background-color: #173c35;
+label{
+  font-size: 11px;
+  color: var(--ink-soft);
 }
 
-.btn-cancelar {
-    background-color: #e1e4e6;
-    color: #333;
+input, select, textarea{
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 10px 11px;
+  width: 100%;
 }
 
-.btn-cancelar:hover {
-    background-color: #d1d5d7;
+textarea{
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.5;
 }
 
-/* Demandas cadastradas */
-
-.demandas {
-    width: 100%;
-    margin-top: 30px;
-    background-color: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+input:focus, select:focus, textarea:focus{
+  outline: none;
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 3px rgba(47,111,107,0.15);
 }
 
-.demandas h2 {
-    color: #1f4f46;
-    font-size: 22px;
-    margin-bottom: 20px;
+.actions{
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 4px;
 }
 
-.demanda {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 25px;
-    padding: 20px;
-    border: 1px solid #e1e4e6;
-    border-radius: 8px;
-    background-color: #fafafa;
+button{
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 11px 18px;
+  border-radius: 3px;
+  cursor: pointer;
 }
 
-.informacoes-demanda {
-    flex: 1;
+.btn-ghost{
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
 }
 
-.informacoes-demanda h3 {
-    color: #1f4f46;
-    margin-bottom: 12px;
-    font-size: 18px;
+.btn-primary{
+  background: var(--teal-dark);
+  border: 1px solid var(--teal-dark);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 
-.informacoes-demanda p {
-    margin: 5px 0;
-    font-size: 14px;
-    color: #555;
-}
+.btn-primary:hover{ background: var(--teal); }
 
-.acoes {
-    display: flex;
-    align-items: center;
-}
-
-.acoes button {
-    padding: 10px 18px;
-    font-size: 14px;
-}
-
-@media (max-width: 600px) {
-
-    header {
-        padding: 20px;
-    }
-
-    header h1 {
-        font-size: 24px;
-    }
-
-    header nav a {
-        display: inline-block;
-        margin-bottom: 8px;
-    }
-
-    main {
-        padding: 25px 15px;
-    }
-
-    form {
-        padding: 25px 20px;
-    }
-
-    .botoes {
-        flex-direction: column;
-    }
-
-    button,
-    .btn-cancelar {
-        width: 100%;
-    }
-
-    .demandas {
-        padding: 20px;
-    }
-
-    .demanda {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .acoes {
-        width: 100%;
-    }
-
-    .acoes button {
-        width: 100%;
-    }
-}
