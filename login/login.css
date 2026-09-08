@@ -1,1 +1,139 @@
-/* Autor: Sabrina Prates dos Santos */
+/* 
+Tela: Login
+Autor: Sabrina Prates dos Santos 
+Reunião 2
+*/
+/* :root {
+  --fundo: #0F1117;
+  --grafite: #1c1c24;
+  --grafite-claro: #26262f;
+  --texto: #F1F5F9;
+  --texto-fraco: #8B93A7;
+  --roxo: #7C6FF2;
+  --azul: #3B82F6;
+  --laranja: #ffa94d;
+  --verde: #4cd97b;
+  --vermelho: #EF4444;
+  --cinza-status: #6b6b76;
+} Reset de estilos */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+} /* Estilos globais */
+
+body {
+    background: #0F1117;
+    color: #F1F5F9;
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    
+}
+
+.login-header {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    padding:  32px;
+    background: #1c1c24;
+
+}
+
+.login-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #7C6FF2;
+    display: block;
+}
+
+.login-header p {
+    font-size: 14px;
+    color: #b6bdcf;
+    display: block;
+}
+
+.login-form{
+    width: 100%;
+    max-width: 380px;
+    background-color: #1c1c24;
+    padding: 24px;
+    border-radius: 15px;
+
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+}
+
+.login-content{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 380px;
+    /* width: 100%; */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b2b7c4;
+}
+
+.form-group input{
+    width:100%;
+    background:#0F1117;
+    border: 1px solid #26262f;
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: #F1F5F9;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #7C6FF2;
+}
+button[type="submit"] {
+    background-color: #7C6FF2;
+    color: #F1F5F9;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 14px;
+    /* font-family: inherit; */
+    /* transition: background-color 0.3s ease; */
+}
+button[type="submit"]:hover {
+    background-color: #9b91FF;
+    cursor: pointer;
+}
+
+.login-footer{
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: #8B93A7;
+
+}
+
+.login-footer a {
+    color: #7C6FF2;
+    text-decoration: none;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
