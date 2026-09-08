@@ -1,11 +1,8 @@
 <!--
-  Autor: Beatriz Borelli Valadares
+  Beatriz Borelli Valadares
   Tela: Listagem de Demandas
-  Projeto Integrador II — Sistema de Acompanhamento de Demandas de Desenvolvimento
-  Etapa: Reunião 2 — apenas HTML e CSS, sem banco de dados, API ou backend.
-  Visual seguindo o documento "IDENTIDADE VISUAL PI 2" do grupo.
-  Os dados da tabela abaixo estão escritos direto no HTML (fixos), só para
-  mostrar como a tela vai ficar visualmente.
+  Projeto Integrador II 
+  Reunião 2
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -21,7 +18,6 @@
 
   <div class="app-shell">
 
-    <!-- Sidebar igual à usada nas outras telas do grupo (Dashboard/Equipe) -->
     <aside class="sidebar">
       <div class="logo">demandas.app</div>
       <nav>
@@ -35,13 +31,8 @@
 
       <div class="cabecalho-pagina">
         <h1>Demandas</h1>
-        <div class="perfil-topo">
-          <span class="badge-perfil gerente">Gerente</span>
-          <span class="avatar-topo">JP</span>
-        </div>
       </div>
 
-      <!-- Linha de status: mesma ordem usada no protótipo do grupo -->
       <div class="status-filtros">
         <span class="status-pill-filtro"><span class="ponto" style="background:#3B82F6"></span>Aberta</span>
         <span class="status-pill-filtro"><span class="ponto" style="background:#F59E0B"></span>Em andamento</span>
@@ -50,7 +41,7 @@
         <span class="status-pill-filtro"><span class="ponto" style="background:#EF4444"></span>Cancelada</span>
       </div>
 
-      <!-- Busca e filtros: só visual nesta etapa, ainda sem funcionar -->
+      <!-- Busca, filtros (mínimo 2, exigido na seção 2.3) e ordenação: só visual -->
       <div class="toolbar">
         <input type="text" placeholder="Buscar por título ou descrição...">
         <select>
@@ -68,13 +59,15 @@
           <option>Baixa</option>
         </select>
         <select>
-          <option>Projeto</option>
-          <option>DevTrack Core</option>
-          <option>DevTrack Mobile</option>
+          <option>Ordenar por</option>
+          <option>Prioridade</option>
+          <option>Data de criação</option>
+          <option>Prazo de finalização</option>
+          <option>Status</option>
         </select>
       </div>
 
-      <!-- Tabela com os dados fixos no HTML (mock) -->
+      <!-- Tabela com os dados fixos-->
       <div class="lista-demandas">
         <table>
           <thead>
@@ -87,19 +80,17 @@
               <th>Responsável</th>
               <th>Criado em</th>
               <th>Prazo</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
 
             <tr class="status-aberta">
-              <td>
-                <span class="titulo-demanda">Erro ao filtrar demandas por responsável vazio</span>
-                <span class="id-demanda">DEM-0142</span>
-              </td>
+              <td><span class="titulo-demanda">Corrigir erro no formulário de login</span></td>
               <td><span class="tag-tipo">Defeito</span></td>
               <td><span class="prioridade critica"><span class="ponto"></span>Crítica</span></td>
               <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>DevTrack Core</td>
+              <td>Sistema de Demandas</td>
               <td>
                 <span class="responsavel">
                   <span class="avatar-mini gerente">JP</span> João Pedro
@@ -107,17 +98,15 @@
               </td>
               <td class="data-cell">10/08/26</td>
               <td class="data-cell">27/08/26</td>
+              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
             </tr>
 
             <tr class="status-andamento">
-              <td>
-                <span class="titulo-demanda">Implementar tela de listagem de demandas</span>
-                <span class="id-demanda">DEM-0141</span>
-              </td>
+              <td><span class="titulo-demanda">Criar tela de listagem de demandas</span></td>
               <td><span class="tag-tipo">Tarefa</span></td>
               <td><span class="prioridade alta"><span class="ponto"></span>Alta</span></td>
               <td><span class="status-badge andamento"><span class="ponto"></span>Em andamento</span></td>
-              <td>DevTrack Core</td>
+              <td>Sistema de Demandas</td>
               <td>
                 <span class="responsavel">
                   <span class="avatar-mini funcionario">AS</span> Ana Silva
@@ -125,92 +114,35 @@
               </td>
               <td class="data-cell">09/08/26</td>
               <td class="data-cell">26/08/26</td>
-            </tr>
-
-            <tr class="status-revisao">
-              <td>
-                <span class="titulo-demanda">Criar endpoint de autenticação (login)</span>
-                <span class="id-demanda">DEM-0140</span>
-              </td>
-              <td><span class="tag-tipo">Tarefa</span></td>
-              <td><span class="prioridade alta"><span class="ponto"></span>Alta</span></td>
-              <td><span class="status-badge revisao"><span class="ponto"></span>Em revisão</span></td>
-              <td>DevTrack Core</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini administrador">LT</span> Letícia Torres
-                </span>
-              </td>
-              <td class="data-cell">05/08/26</td>
-              <td class="data-cell">25/08/26</td>
+              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
             </tr>
 
             <tr class="status-concluida">
-              <td>
-                <span class="titulo-demanda">Padronizar cores de prioridade no design</span>
-                <span class="id-demanda">DEM-0139</span>
-              </td>
+              <td><span class="titulo-demanda">Ajustar cores do sistema</span></td>
               <td><span class="tag-tipo">Melhoria</span></td>
               <td><span class="prioridade baixa"><span class="ponto"></span>Baixa</span></td>
               <td><span class="status-badge concluida"><span class="ponto"></span>Concluída</span></td>
-              <td>DevTrack Core</td>
+              <td>Sistema de Demandas</td>
               <td>
                 <span class="responsavel">
-                  <span class="avatar-mini funcionario">AS</span> Ana Silva
+                  <span class="avatar-mini administrador">LT</span> Letícia Torres
                 </span>
               </td>
               <td class="data-cell">30/07/26</td>
               <td class="data-cell">12/08/26</td>
+              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
             </tr>
 
             <tr class="status-aberta">
-              <td>
-                <span class="titulo-demanda">Documentar regras de transição de status</span>
-                <span class="id-demanda">DEM-0138</span>
-              </td>
+              <td><span class="titulo-demanda">Escrever documentação do sistema</span></td>
               <td><span class="tag-tipo">Documentação</span></td>
               <td><span class="prioridade media"><span class="ponto"></span>Média</span></td>
               <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>DevTrack Core</td>
+              <td>Sistema de Demandas</td>
               <td><span class="sem-responsavel">Sem responsável</span></td>
               <td class="data-cell">11/08/26</td>
               <td class="data-cell">02/09/26</td>
-            </tr>
-
-            <tr class="status-andamento">
-              <td>
-                <span class="titulo-demanda">Botão de cancelar demanda sem confirmação</span>
-                <span class="id-demanda">DEM-0136</span>
-              </td>
-              <td><span class="tag-tipo">Defeito</span></td>
-              <td><span class="prioridade media"><span class="ponto"></span>Média</span></td>
-              <td><span class="status-badge andamento"><span class="ponto"></span>Em andamento</span></td>
-              <td>DevTrack Mobile</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini gerente">JP</span> João Pedro
-                </span>
-              </td>
-              <td class="data-cell">06/08/26</td>
-              <td class="data-cell">24/08/26</td>
-            </tr>
-
-            <tr class="status-cancelada">
-              <td>
-                <span class="titulo-demanda">Tela de detalhes não exibe histórico completo</span>
-                <span class="id-demanda">DEM-0135</span>
-              </td>
-              <td><span class="tag-tipo">Defeito</span></td>
-              <td><span class="prioridade alta"><span class="ponto"></span>Alta</span></td>
-              <td><span class="status-badge cancelada"><span class="ponto"></span>Cancelada</span></td>
-              <td>DevTrack Mobile</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini administrador">LT</span> Letícia Torres
-                </span>
-              </td>
-              <td class="data-cell">28/07/26</td>
-              <td class="data-cell">15/08/26</td>
+              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
             </tr>
 
           </tbody>

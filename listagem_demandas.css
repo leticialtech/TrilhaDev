@@ -141,7 +141,7 @@ body {
   border-radius: 50%;
 }
 
-/* ---------- Barra de busca e filtros (visual, ainda sem funcionar) ---------- */
+/* ---------- Barra de busca, filtros e ordenação (visual, ainda sem funcionar) ---------- */
 .toolbar {
   display: flex;
   gap: 10px;
@@ -299,6 +299,18 @@ td {
 .data-cell {
   font-size: 13px;
   color: var(--texto-secundario);
+}
+
+/* ---------- Link "Ver detalhes" (exigido na seção 2.2.9 do escopo) ---------- */
+.link-detalhes {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--roxo-claro);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link-detalhes:hover {
+  text-decoration: underline;
 }
 
 /* ---------- Ajuste simples para telas pequenas ---------- */
