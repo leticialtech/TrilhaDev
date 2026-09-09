@@ -16,6 +16,7 @@
   --vermelho: #EF4444;
   --revisao: #22D3EE;
   --cinza-status: #6b6b76;
+  --border: #2A2E3A;
 }
 
 * {
@@ -100,6 +101,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  border: 1px solid var(--border);
   border-left: 4px solid var(--roxo);
 }
 
@@ -148,6 +150,7 @@ body {
 .painel {
   background: var(--grafite);
   border-radius: 15px;
+  border: 1px solid var(--border);
   padding: 20px;
 }
 
