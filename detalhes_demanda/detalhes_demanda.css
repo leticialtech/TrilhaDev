@@ -1,0 +1,555 @@
+/*
+  Autor: Nicolas Marques Linares - Aluno 5
+  RA: 24015266
+  Estilo da tela de Detalhes da Demanda
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas (demandas.app)
+
+  Todos os valores abaixo (cores, tipografia, raios e espacamentos) vem do
+  documento "IDENTIDADE VISUAL PI 2" acordado pela equipe.
+  Regra da identidade: nunca usar preto ou branco puros.
+*/
+
+/* ---------- Tokens da identidade visual (secao 4 do documento) ---------- */
+:root {
+  --bg: #0F1117;
+  --bg-sidebar: #151821;
+  --bg-card: #1A1D27;
+  --bg-card-hover: #202430;
+  --border: #2A2E3A;
+  --texto: #F1F5F9;
+  --texto-secundario: #8B93A7;
+  --roxo: #7C6FF2;
+  --roxo-claro: #9B91FF;
+  --status-aberta: #3B82F6;
+  --status-andamento: #F59E0B;
+  --status-revisao: #22D3EE;
+  --status-concluida: #22C55E;
+  --status-cancelada: #EF4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* ---------- Estrutura geral: sidebar + conteudo ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+}
+.sidebar .logo {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+.sidebar nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+}
+.sidebar nav a:hover {
+  color: var(--texto);
+}
+/* Item ativo do menu usa a cor de identidade */
+.sidebar nav a.ativo {
+  background: rgba(124, 111, 242, 0.15);
+  color: var(--roxo-claro);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 28px 36px;
+  max-width: 1200px;
+}
+
+/* ---------- Cabecalho da pagina ---------- */
+.cabecalho-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.cabecalho-pagina h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.link-voltar {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+}
+.link-voltar:hover {
+  color: var(--roxo-claro);
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar-topo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--roxo);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Badges de perfil (cores da secao 1 do documento) ---------- */
+.badge-perfil {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-perfil.administrador { background: #3D1F1F; color: #F59E9E; }
+.badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
+.badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
+
+/* ---------- Card padrao da identidade ---------- */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 14px;
+}
+
+.titulo-card {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contador {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+/* Texto de apoio dentro dos cards */
+.nota-card {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--texto-secundario);
+  margin: 0 0 12px;
+}
+.nota-regra {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Cabecalho da demanda ---------- */
+/* A cor de status nunca pinta o card inteiro: entra so como barra de 4px
+   na borda esquerda (regra fixa da identidade visual). */
+.card-demanda {
+  border-left: 4px solid transparent;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+.card-demanda.status-aberta     { border-left-color: var(--status-aberta); }
+.card-demanda.status-andamento  { border-left-color: var(--status-andamento); }
+.card-demanda.status-revisao    { border-left-color: var(--status-revisao); }
+.card-demanda.status-concluida  { border-left-color: var(--status-concluida); }
+.card-demanda.status-cancelada  { border-left-color: var(--status-cancelada); }
+
+.id-demanda {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--texto-secundario);
+}
+.titulo-demanda {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 4px 0 12px;
+}
+.linha-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Badges de status e prioridade ---------- */
+/* Fundo em versao escura e discreta da cor, texto na versao clara. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-badge .ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.status-badge.aberta     { background: rgba(59,130,246,0.15); color: var(--status-aberta); }
+.status-badge.andamento  { background: rgba(245,158,11,0.15); color: var(--status-andamento); }
+.status-badge.revisao    { background: rgba(34,211,238,0.15); color: var(--status-revisao); }
+.status-badge.concluida  { background: rgba(34,197,94,0.15);  color: var(--status-concluida); }
+.status-badge.cancelada  { background: rgba(239,68,68,0.15);  color: var(--status-cancelada); }
+.status-badge.aberta .ponto     { background: var(--status-aberta); }
+.status-badge.andamento .ponto  { background: var(--status-andamento); }
+.status-badge.revisao .ponto    { background: var(--status-revisao); }
+.status-badge.concluida .ponto  { background: var(--status-concluida); }
+.status-badge.cancelada .ponto  { background: var(--status-cancelada); }
+
+.prioridade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.prioridade .ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.prioridade.critica { color: #F87171; }
+.prioridade.critica .ponto { background: #F87171; }
+.prioridade.alta { color: #FB923C; }
+.prioridade.alta .ponto { background: #FB923C; }
+.prioridade.media { color: #FACC15; }
+.prioridade.media .ponto { background: #FACC15; }
+.prioridade.baixa { color: #94A3B8; }
+.prioridade.baixa .ponto { background: #94A3B8; }
+
+.tag-tipo {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Duas colunas: conteudo principal + lateral ---------- */
+.colunas {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.coluna-principal,
+.coluna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Descricao ---------- */
+.texto-descricao {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+.lista-descricao {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Historico de alteracoes (linha do tempo) ---------- */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 16px 22px;
+  border-left: 1px solid var(--border);
+}
+.timeline-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+/* Bolinha na cor do tipo de alteracao registrada */
+.timeline-ponto {
+  position: absolute;
+  left: -5px;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+}
+.cor-aberta      { background: var(--status-aberta); }
+.cor-andamento   { background: var(--status-andamento); }
+.cor-prioridade  { background: #FB923C; }
+.cor-responsavel { background: var(--roxo); }
+.cor-prazo       { background: var(--status-revisao); }
+
+.timeline-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.timeline-texto strong {
+  font-weight: 600;
+}
+.timeline-texto em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--roxo-claro);
+}
+.timeline-data {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Comentarios ---------- */
+.lista-comentarios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.comentario {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.comentario:first-child {
+  padding-top: 4px;
+  border-top: none;
+}
+.comentario-corpo {
+  min-width: 0;
+}
+.avatar-comentario {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* Mesmas cores dos badges de perfil, para o autor ser reconhecido de imediato */
+.avatar-comentario.administrador { background: #3D1F1F; color: #F59E9E; }
+.avatar-comentario.gerente       { background: #25213D; color: #9B91FF; }
+.avatar-comentario.funcionario   { background: #1E293B; color: #60A5FA; }
+
+.comentario-cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.comentario-autor {
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Data e hora sao obrigatorias em todo comentario (secao 2.2.6) */
+.comentario-data {
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+.comentario-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--texto);
+}
+
+/* ---------- Formulario de novo comentario ---------- */
+.novo-comentario {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.novo-comentario label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+.novo-comentario textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.novo-comentario textarea:focus {
+  outline: none;
+  border-color: var(--roxo);
+}
+.acoes-comentario {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* ---------- Informacoes da demanda ---------- */
+.lista-info {
+  margin: 0;
+}
+.info {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info:last-child {
+  border-bottom: none;
+}
+.lista-info dt {
+  font-size: 12px;
+  color: var(--texto-secundario);
+  margin-bottom: 3px;
+}
+.lista-info dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+.responsavel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.avatar-mini {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.avatar-mini.administrador { background: #3D1F1F; color: #F59E9E; }
+.avatar-mini.gerente       { background: #25213D; color: #9B91FF; }
+.avatar-mini.funcionario   { background: #1E293B; color: #60A5FA; }
+
+/* Aviso discreto de proximidade do prazo de finalizacao */
+.aviso-prazo {
+  font-size: 12px;
+  color: var(--status-andamento);
+}
+
+/* ---------- Botoes de acao ---------- */
+.grupo-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primario,
+.btn-secundario,
+.btn-perigo {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Cor de identidade nos botoes principais */
+.btn-primario {
+  background: var(--roxo);
+  border: 1px solid var(--roxo);
+  color: var(--texto);
+}
+.btn-primario:hover {
+  background: var(--roxo-claro);
+  border-color: var(--roxo-claro);
+}
+
+.btn-secundario {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--texto);
+}
+.btn-secundario:hover {
+  background: var(--bg-card-hover);
+}
+
+/* Cancelar usa a cor do status Cancelada, so no contorno e no texto */
+.btn-perigo {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--status-cancelada);
+}
+.btn-perigo:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: var(--status-cancelada);
+}
+
+/* Largura automatica quando o botao aparece dentro de um formulario */
+.acoes-comentario .btn-primario {
+  width: auto;
+}
+
+/* ---------- Ajuste para telas menores ---------- */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+  .colunas { grid-template-columns: 1fr; }
+}
