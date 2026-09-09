@@ -5,15 +5,16 @@
 
 :root {
   --fundo: #0F1117;
-  --grafite: #1c1c24;
+  --grafite: #1A1D27;
   --grafite-claro: #26262f;
   --texto: #F1F5F9;
   --texto-fraco: #8B93A7;
   --roxo: #7C6FF2;
   --azul: #3B82F6;
-  --laranja: #ffa94d;
-  --verde: #4cd97b;
+  --laranja: #F59E0B;
+  --verde: #22C55E;
   --vermelho: #EF4444;
+  --revisao: #22D3EE;
   --cinza-status: #6b6b76;
 }
 
@@ -117,6 +118,12 @@ body {
 .status-revisao { border-left-color: var(--roxo); }
 .status-concluida { border-left-color: var(--verde); }
 .status-cancelada { border-left-color: var(--cinza-status); }
+
+.barra-vertical.status-aberta { background: var(--azul); }
+.barra-vertical.status-andamento { background: var(--laranja); }
+.barra-vertical.status-revisao { background: var(--revisao); }
+.barra-vertical.status-concluida { background: var(--verde); }
+.barra-vertical.status-cancelada { background: var(--vermelho); }
 
 /* Painéis lado a lado */
 
@@ -225,7 +232,7 @@ body {
 .donut-tipo {
   background: conic-gradient(
     var(--roxo)   0% 35%,
-    var(--azul)   35% 60%,
+    var(--vermelho)   35% 60%,
     var(--verde)  60% 80%,
     var(--laranja) 80% 100%
   );
@@ -259,7 +266,7 @@ body {
 .prioridade-baixa { background: var(--verde); }
 
 .tipo-tarefa { background: var(--roxo); }
-.tipo-defeito { background: var(--azul); }
+.tipo-defeito { background: var(--vermelho); }
 .tipo-melhoria { background: var(--verde); }
 .tipo-documentacao { background: var(--laranja); }
 
