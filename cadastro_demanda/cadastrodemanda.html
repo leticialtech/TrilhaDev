@@ -1,141 +1,141 @@
 <!--
-  Autor: Luísa Moraes Miguel — Aluno 4
-  Tela: Cadastro e edição de demanda
-  Projeto Integrador II — Reunião 2
+  Autor: Luísa Moraes Miguel
+  RA: 26000274
+  Arquivo: cadastro-demanda.html
+  Descrição: Tela de Cadastro/Edição de Demanda seguindo requisitos para a Reunião 2, apenas com HTML/CSS, 
+  sem integração com backend/banco.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demanda · Sistema de Acompanhamento</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cadastrodemanda.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastrar Demanda · demandas.app</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="cadastrodemanda.css" />
 </head>
 <body>
 
-  <div class="topbar">
-    <span class="brand">sistema&nbsp;·&nbsp;demandas</span>
-  </div>
+  <div class="app-shell">
 
-  <form class="ticket">
-
-   
-    <aside class="stub">
-      <div class="stub-id">
-        DM-0231
-        <small>Aberta por Ana Ribeiro</small>
-      </div>
-
-      <div class="status-stamp">ABERTA</div>
-
-      <div class="stub-field">
-        Projeto
-        <span>Portal Interno</span>
-      </div>
-
-      <div class="stub-field">
-        Criada em
-        <span>28/08/2026 09:14</span>
-      </div>
-
-      <div class="stub-field">
-        Última atualização
-        <span>01/09/2026 17:40</span>
-      </div>
-
-      <p class="stub-note">
-        Data de criação e de atualização são preenchidas pelo sistema.
-      </p>
+    <aside class="sidebar">
+      <div class="logo">demandas.app</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="listagem_demandas.html" class="ativo">Demandas</a>
+        <a href="#">Equipe</a>
+      </nav>
     </aside>
 
-    <div class="form-body">
-      <h1>Detalhes da demanda</h1>
-      <p class="subtitle">Cadastro e edição de demanda.</p>
+    <main class="main">
 
-      <fieldset>
-        <div class="field">
-          <label for="titulo">Título</label>
-          <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro de login com e-mail em maiúsculas">
+      <p class="voltar"><a href="listagem_demandas.html">&larr; Voltar para Demandas</a></p>
+
+      <div class="cabecalho-pagina">
+        <h1>Cadastrar Demanda</h1>
+        <div class="perfil-topo">
+          <span class="badge-perfil gerente">Gerente</span>
+          <span class="avatar-topo">JP</span>
         </div>
-
-        <div class="field">
-          <label for="descricao">Descrição</label>
-          <textarea id="descricao" name="descricao" placeholder="Descreva o contexto, os passos para reproduzir ou o resultado esperado."></textarea>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="tipo">Tipo</label>
-            <select id="tipo" name="tipo">
-              <option value="" disabled selected>Selecione</option>
-              <option value="tarefa">Tarefa</option>
-              <option value="defeito">Defeito</option>
-              <option value="melhoria">Melhoria</option>
-              <option value="documentacao">Documentação</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="prioridade">Prioridade</label>
-            <select id="prioridade" name="prioridade">
-              <option value="" disabled selected>Selecione</option>
-              <option value="critica">Crítica</option>
-              <option value="alta">Alta</option>
-              <option value="media">Média</option>
-              <option value="baixa">Baixa</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="projeto">Projeto associado</label>
-            <select id="projeto" name="projeto">
-              <option value="" disabled selected>Selecione</option>
-              <option value="portal-interno">Portal Interno</option>
-              <option value="app-mobile">App Mobile</option>
-              <option value="integracao-pagamentos">Integração de Pagamentos</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="responsavel">Responsável</label>
-            <select id="responsavel" name="responsavel">
-              <option value="">Não atribuído</option>
-              <option value="ana">Ana Ribeiro</option>
-              <option value="joao">João Pereira</option>
-              <option value="maria">Maria Souza</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-              <option value="aberta" selected>Aberta</option>
-              <option value="andamento">Em andamento</option>
-              <option value="revisao">Em revisão</option>
-              <option value="concluida">Concluída</option>
-              <option value="cancelada">Cancelada</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="prazo">Prazo de finalização</label>
-            <input type="date" id="prazo" name="prazo">
-          </div>
-        </div>
-      </fieldset>
-
-      <div class="actions">
-        <button type="button" class="btn-ghost">Descartar</button>
-        <button type="submit" class="btn-primary">Salvar demanda</button>
       </div>
-    </div>
-  </form>
+
+      <p class="subtitulo">Projeto: Sistema de Vendas Online</p>
+
+      <form class="formulario" action="#" method="post">
+
+        <div class="coluna-principal">
+          <!-- Toda demanda nova nasce com status "Aberta" -> faixa azul -->
+          <section class="card status-aberta">
+            <h2 class="titulo-secao">Informações gerais</h2>
+
+            <div class="campo">
+              <label for="titulo">Título <span class="obrigatorio">*</span></label>
+              <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro no cálculo do frete" maxlength="120" required />
+            </div>
+
+            <div class="campo">
+              <label for="descricao">Descrição <span class="obrigatorio">*</span></label>
+              <textarea id="descricao" name="descricao" maxlength="1000" placeholder="Explique o contexto e, se for defeito, os passos para reproduzir" required></textarea>
+            </div>
+
+            <div class="campo">
+              <label for="projeto">Projeto associado <span class="obrigatorio">*</span></label>
+              <select id="projeto" name="projeto" required>
+                <option value="">Selecione um projeto</option>
+                <option>Sistema de Vendas Online</option>
+                <option>Portal do Aluno</option>
+                <option>App de Logística Interna</option>
+              </select>
+              <span class="ajuda">Os projetos são pré-cadastrados pelo Administrador do sistema.</span>
+            </div>
+
+            <div class="campo">
+              <label>Tipo da demanda <span class="obrigatorio">*</span></label>
+              <div class="opcoes-radio">
+                <label><input type="radio" name="tipo" value="tarefa" required /> Tarefa</label>
+                <label><input type="radio" name="tipo" value="defeito" /> Defeito</label>
+                <label><input type="radio" name="tipo" value="melhoria" /> Melhoria</label>
+                <label><input type="radio" name="tipo" value="documentacao" /> Documentação</label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="coluna-lateral">
+          <section class="card">
+            <h2 class="titulo-secao">Classificação e responsabilidade</h2>
+
+            <div class="campo">
+              <label>Prioridade <span class="obrigatorio">*</span></label>
+              <div class="opcoes-radio">
+                <label class="prioridade critica"><input type="radio" name="prioridade" value="critica" required /><span class="ponto"></span>Crítica</label>
+                <label class="prioridade alta"><input type="radio" name="prioridade" value="alta" /><span class="ponto"></span>Alta</label>
+                <label class="prioridade media"><input type="radio" name="prioridade" value="media" /><span class="ponto"></span>Média</label>
+                <label class="prioridade baixa"><input type="radio" name="prioridade" value="baixa" /><span class="ponto"></span>Baixa</label>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label>Status</label>
+              <span class="status-badge aberta"><span class="ponto"></span>Aberta</span>
+              <span class="ajuda">Toda demanda é criada automaticamente com status "Aberta".</span>
+            </div>
+
+            <div class="campo">
+              <label for="responsavel">
+                Responsável
+                <span class="dica">pode ficar em branco e ser definido depois</span>
+              </label>
+              <select id="responsavel" name="responsavel">
+                <option value="" selected>— Sem responsável definido —</option>
+                <option>Julia Santos</option>
+                <option>Marcos Lima</option>
+                <option>Carla Nogueira</option>
+                <option>Pedro Alves</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="prazo">Prazo de finalização</label>
+              <input type="date" id="prazo" name="prazo" />
+              <span class="ajuda aviso">
+                A data será validada em uma API de feriados nacionais antes de salvar; datas de feriado não serão aceitas.
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <div class="rodape-form">
+          <a href="listagem_demandas.html" class="botao botao-secundario">Cancelar</a>
+          <button type="submit" class="botao botao-primario">Criar demanda</button>
+        </div>
+
+      </form>
+    </main>
+  </div>
 
 </body>
 </html>

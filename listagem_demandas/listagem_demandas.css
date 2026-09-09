@@ -312,7 +312,9 @@ td {
 .link-detalhes:hover {
   text-decoration: underline;
 }
-
+.link-detalhes + .link-detalhes {
+  margin-left: 12px;
+}
 /* ---------- Ajuste simples para telas pequenas ---------- */
 @media (max-width: 900px) {
   .sidebar { display: none; }

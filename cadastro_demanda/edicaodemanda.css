@@ -1,0 +1,344 @@
+/*
+  Autor: Luísa Moraes Miguel
+  RA: 26000274
+  Arquivo: estilo.css
+  Descrição: Estilos da tela de Cadastro/Edição de Demanda, seguindo a
+  identidade visual. Usa Flexbox para o layout
+  (sidebar + conteúdo, colunas do formulário); sem CSS Grid e sem Bootstrap.
+*/
+
+:root {
+  --bg: #0F1117;
+  --bg-sidebar: #151821;
+  --bg-card: #1A1D27;
+  --bg-card-hover: #202430;
+  --border: #2A2E3A;
+  --texto: #F1F5F9;
+  --texto-secundario: #8B93A7;
+  --roxo: #7C6FF2;
+  --roxo-claro: #9B91FF;
+  --status-aberta: #3B82F6;
+  --status-andamento: #F59E0B;
+  --status-revisao: #22D3EE;
+  --status-concluida: #22C55E;
+  --status-cancelada: #EF4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------- Estrutura geral: sidebar + conteúdo (igual à Listagem) ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+}
+.sidebar .logo {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+.sidebar nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+}
+.sidebar nav a:hover {
+  color: var(--texto);
+}
+.sidebar nav a.ativo {
+  background: rgba(124, 111, 242, 0.15);
+  color: var(--roxo-claro);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 28px 36px;
+  max-width: 1200px;
+}
+
+/* ---------- Voltar para Demandas ---------- */
+.voltar {
+  margin: 0 0 12px 0;
+}
+.voltar a {
+  color: var(--texto-secundario);
+  font-size: 13px;
+  text-decoration: none;
+}
+.voltar a:hover {
+  color: var(--roxo-claro);
+}
+
+/* ---------- Cabeçalho da página (igual à Listagem) ---------- */
+.cabecalho-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.cabecalho-pagina h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar-topo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--roxo);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.subtitulo {
+  color: var(--texto-secundario);
+  font-size: 13px;
+  margin: 0 0 24px 0;
+}
+
+/* ---------- Badges de perfil (idênticos aos da Listagem) ---------- */
+.badge-perfil {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-perfil.administrador { background: #3D1F1F; color: #F59E9E; }
+.badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
+.badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
+
+/* ---------- Badge de status (idêntico ao da Listagem) ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-badge .ponto { width: 6px; height: 6px; border-radius: 50%; }
+.status-badge.aberta     { background: rgba(59,130,246,0.15);  color: var(--status-aberta); }
+.status-badge.andamento  { background: rgba(245,158,11,0.15);  color: var(--status-andamento); }
+.status-badge.revisao    { background: rgba(34,211,238,0.15);  color: var(--status-revisao); }
+.status-badge.concluida  { background: rgba(34,197,94,0.15);   color: var(--status-concluida); }
+.status-badge.cancelada  { background: rgba(239,68,68,0.15);   color: var(--status-cancelada); }
+.status-badge.aberta .ponto     { background: var(--status-aberta); }
+.status-badge.andamento .ponto  { background: var(--status-andamento); }
+.status-badge.revisao .ponto    { background: var(--status-revisao); }
+.status-badge.concluida .ponto  { background: var(--status-concluida); }
+.status-badge.cancelada .ponto  { background: var(--status-cancelada); }
+
+/* ---------- Prioridade (mesmas cores e mesmo componente da Listagem) ---------- */
+.prioridade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: 18px;
+  margin-bottom: 8px;
+}
+.prioridade input { margin-right: 2px; }
+.prioridade .ponto { width: 7px; height: 7px; border-radius: 50%; }
+.prioridade.critica { color: #F87171; }
+.prioridade.critica .ponto { background: #F87171; }
+.prioridade.alta { color: #FB923C; }
+.prioridade.alta .ponto { background: #FB923C; }
+.prioridade.media { color: #FACC15; }
+.prioridade.media .ponto { background: #FACC15; }
+.prioridade.baixa { color: #94A3B8; }
+.prioridade.baixa .ponto { background: #94A3B8; }
+
+/* ---------- Card do formulário ---------- */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  border-left: 4px solid var(--border);
+}
+
+/* Faixa de status na borda esquerda do card (mesma regra fixa da identidade
+   visual usada na Listagem: a cor de status nunca pinta o item inteiro) */
+.card.status-aberta     { border-left-color: var(--status-aberta); }
+.card.status-andamento  { border-left-color: var(--status-andamento); }
+.card.status-revisao    { border-left-color: var(--status-revisao); }
+.card.status-concluida  { border-left-color: var(--status-concluida); }
+.card.status-cancelada  { border-left-color: var(--status-cancelada); }
+
+.titulo-secao {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+}
+
+/* ---------- Colunas do formulário (Flexbox) ---------- */
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.coluna-principal { flex: 2 1 420px; }
+.coluna-lateral { flex: 1 1 280px; }
+
+/* ---------- Campos ---------- */
+.campo {
+  margin-bottom: 18px;
+}
+.campo:last-child {
+  margin-bottom: 0;
+}
+.campo label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--texto);
+}
+.campo .obrigatorio {
+  color: var(--status-cancelada);
+}
+.campo .dica {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+.ajuda {
+  display: block;
+  font-size: 12px;
+  color: var(--texto-secundario);
+  margin-top: 6px;
+}
+.ajuda.aviso {
+  color: var(--status-andamento);
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 14px;
+}
+input[type="text"]::placeholder,
+textarea::placeholder {
+  color: var(--texto-secundario);
+}
+input[type="text"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--roxo);
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.opcoes-radio label {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 400;
+  color: var(--texto);
+  margin-right: 18px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.opcoes-radio input {
+  margin-right: 6px;
+}
+
+/* ---------- Botões (border-radius 9px, conforme identidade visual) ---------- */
+.botao {
+  display: inline-block;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+.botao-primario {
+  background: var(--roxo);
+  color: var(--texto);
+}
+.botao-primario:hover {
+  background: var(--roxo-claro);
+}
+.botao-secundario {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--texto);
+}
+.botao-secundario:hover {
+  background: var(--bg-card-hover);
+}
+
+/* ---------- Rodapé de ações ---------- */
+.rodape-form {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 6px;
+}
+
+/* ---------- Responsivo (mesmo ponto de corte da Listagem) ---------- */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+}
+
+@media (max-width: 860px) {
+  .coluna-principal,
+  .coluna-lateral { flex: 1 1 100%; }
+}
