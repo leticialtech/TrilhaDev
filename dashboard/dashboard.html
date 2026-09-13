@@ -1,180 +1,114 @@
 <!--
-  Beatriz Borelli Valadares
-  Tela: Listagem de Demandas
-  Projeto Integrador II 
-  Reunião 2
+  Tela: Dashboard
+  Autor: Letícia Leme Medeiros - aluno 2
+  RA: 26001789
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas
+  Reunião 2: tela estática em HTML/CSS, sem integração com backend/banco.
+  Os números abaixo são dados fixos (mock) só para visualização do layout.
 -->
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demandas · demandas.app</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="listagem_demandas.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sistema de Demandas</title>
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
-  <div class="app-shell">
+  <header class="topbar">
+    <div class="logo">Nome<span>Nome</span></div>
+    <nav class="menu">
+      <a href="login.html">Login</a>
+      <a href="dashboard.html" class="ativo">Dashboard</a>
+      <a href="listagem_demandas.html">Demandas</a>
+      <a href="cadastro.html">Nova Demanda</a>
+      <a href="detalhes.html">Detalhes</a>
+    </nav>
+    <div class="usuario">Olá, Administrador</div>
+  </header>
 
-    <aside class="sidebar" id="sidebar">
+  <main class="conteudo">
+    <h1>Dashboard</h1>
 
-      <div class="logo">demandas.app</div>
-      <nav>
-        <a href="#">Cadastro</a>
-        <a href="../dashboard/dashboard.html">Dashboard</a>
-        <a href="listagem_demandas.html" class="ativo">Demandas</a>
-        <a href="cadastrodemanda.html">Cadastro de Demandas</a>
-        <a href="#">Detalhes de Demandas</a>
-      </nav>
-    </aside>
+    <section class="cards-resumo">
+      <div class="card">
+        <span class="card-label">Total de demandas</span>
+        <span class="card-numero">28</span>
+      </div>
+      <div class="card status-aberta">
+        <span class="card-label">Demandas críticas abertas</span>
+        <span class="card-numero">9</span>
+      </div>
+      <div class="card status-andamento">
+        <span class="card-label">Próximas do prazo</span>
+        <span class="card-numero">14</span>
+      </div>
+    </section>
 
-    <main class="main">
+    <section class="duas-colunas duas-colunas-desnivel">
 
-      <!-- Botão hamburguer: fica FORA da sidebar, senão ele some junto com ela em telas pequenas -->
-      <button class="hamburguer" id="btnMenu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <div class="cabecalho-pagina">
-        <h1>Demandas</h1>
-        <div class="perfil-topo">
-          <span class="badge-perfil gerente">Gerente</span>
-          <span class="avatar-topo">JP</span>
+      <div class="painel">
+        <h2>Quantidade por status</h2>
+        <div class="grafico-barras">
+          <div class="coluna-barra">
+            <div class="barra-vertical status-aberta" style="height: 100%;"></div>
+            <span class="valor-barra">9</span>
+            <span class="rotulo-barra">Aberta</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-andamento" style="height: 70%;"></div>
+            <span class="valor-barra">7</span>
+            <span class="rotulo-barra">Andamento</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-revisao" style="height: 44%;"></div>
+            <span class="valor-barra">4</span>
+            <span class="rotulo-barra">Revisão</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-concluida" style="height: 67%;"></div>
+            <span class="valor-barra">6</span>
+            <span class="rotulo-barra">Concluída</span>
+          </div>
+          <div class="coluna-barra">
+            <div class="barra-vertical status-cancelada" style="height: 22%;"></div>
+            <span class="valor-barra">2</span>
+            <span class="rotulo-barra">Cancelada</span>
+          </div>
         </div>
       </div>
 
-      <div class="status-filtros">
-        <span class="status-pill-filtro"><span class="ponto" style="background:#3B82F6"></span>Aberta</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#F59E0B"></span>Em andamento</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#22D3EE"></span>Em revisão</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#22C55E"></span>Concluída</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#EF4444"></span>Cancelada</span>
+      <div class="coluna-roscas">
+        <div class="painel">
+          <h2>Quantidade por prioridade</h2>
+          <div class="linha-rosca">
+            <div class="donut donut-prioridade"></div>
+            <ul class="legenda">
+              <li><span class="bolinha prioridade-critica"></span>Crítica</li>
+              <li><span class="bolinha prioridade-alta"></span>Alta</li>
+              <li><span class="bolinha prioridade-media"></span>Média</li>
+              <li><span class="bolinha prioridade-baixa"></span>Baixa</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="painel">
+          <h2>Quantidade por tipo</h2>
+          <div class="linha-rosca">
+            <div class="donut donut-tipo"></div>
+            <ul class="legenda">
+              <li><span class="bolinha tipo-tarefa"></span>Tarefa</li>
+              <li><span class="bolinha tipo-defeito"></span>Defeito</li>
+              <li><span class="bolinha tipo-melhoria"></span>Melhoria</li>
+              <li><span class="bolinha tipo-documentacao"></span>Documentação</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
-      <!-- Busca, filtros (mínimo 2, exigido na seção 2.3) e ordenação: só visual -->
-      <div class="toolbar">
-        <input type="text" placeholder="Buscar por título ou descrição...">
-        <select>
-          <option>Tipo</option>
-          <option>Tarefa</option>
-          <option>Defeito</option>
-          <option>Melhoria</option>
-          <option>Documentação</option>
-        </select>
-        <select>
-          <option>Prioridade</option>
-          <option>Crítica</option>
-          <option>Alta</option>
-          <option>Média</option>
-          <option>Baixa</option>
-        </select>
-        <select>
-          <option>Ordenar por</option>
-          <option>Prioridade</option>
-          <option>Data de criação</option>
-          <option>Prazo de finalização</option>
-          <option>Status</option>
-        </select>
-      </div>
-
-      <!-- Tabela com os dados fixos-->
-      <div class="lista-demandas">
-        <table>
-          <thead>
-            <tr>
-              <th>Título</th>
-              <th>Tipo</th>
-              <th>Prioridade</th>
-              <th>Status</th>
-              <th>Projeto</th>
-              <th>Responsável</th>
-              <th>Criado em</th>
-              <th>Prazo</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-
-            <tr class="status-aberta">
-              <td><span class="titulo-demanda">Corrigir erro no formulário de login</span></td>
-              <td><span class="tag-tipo">Defeito</span></td>
-              <td><span class="prioridade critica"><span class="ponto"></span>Crítica</span></td>
-              <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini gerente">JP</span> João Pedro
-                </span>
-              </td>
-              <td class="data-cell">10/08/26</td>
-              <td class="data-cell">27/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-andamento">
-              <td><span class="titulo-demanda">Criar tela de listagem de demandas</span></td>
-              <td><span class="tag-tipo">Tarefa</span></td>
-              <td><span class="prioridade alta"><span class="ponto"></span>Alta</span></td>
-              <td><span class="status-badge andamento"><span class="ponto"></span>Em andamento</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini funcionario">AS</span> Ana Silva
-                </span>
-              </td>
-              <td class="data-cell">09/08/26</td>
-              <td class="data-cell">26/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-concluida">
-              <td><span class="titulo-demanda">Ajustar cores do sistema</span></td>
-              <td><span class="tag-tipo">Melhoria</span></td>
-              <td><span class="prioridade baixa"><span class="ponto"></span>Baixa</span></td>
-              <td><span class="status-badge concluida"><span class="ponto"></span>Concluída</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini administrador">LT</span> Letícia Torres
-                </span>
-              </td>
-              <td class="data-cell">30/07/26</td>
-              <td class="data-cell">12/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-aberta">
-              <td><span class="titulo-demanda">Escrever documentação do sistema</span></td>
-              <td><span class="tag-tipo">Documentação</span></td>
-              <td><span class="prioridade media"><span class="ponto"></span>Média</span></td>
-              <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>Sistema de Demandas</td>
-              <td><span class="sem-responsavel">Sem responsável</span></td>
-              <td class="data-cell">11/08/26</td>
-              <td class="data-cell">02/09/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-
-    </main>
-  </div>
-
-  <!-- ===== JS do menu hamburguer ===== -->
-  <script>
-    const btnMenu = document.getElementById('btnMenu');
-    const sidebar = document.getElementById('sidebar');
-
-    btnMenu.addEventListener('click', function () {
-      sidebar.classList.toggle('aberta');
-    });
-  </script>
+    </section>
+  </main>
 
 </body>
 </html>
