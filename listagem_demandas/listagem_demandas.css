@@ -313,8 +313,47 @@ td {
   text-decoration: underline;
 }
 
-/* ---------- Ajuste simples para telas pequenas ---------- */
+/* ---------- Botão hamburguer (só some/aparece em telas pequenas) ---------- */
+.hamburguer {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+.hamburguer span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: var(--texto);
+  border-radius: 2px;
+}
+
+/* ---------- Ajuste para telas pequenas: sidebar vira menu deslizante ---------- */
 @media (max-width: 900px) {
-  .sidebar { display: none; }
-  .main { padding: 20px; }
+  .hamburguer {
+    display: flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 1000;
+  }
+
+  .sidebar.aberta {
+    transform: translateX(0);
+  }
+
+  .main {
+    padding: 20px;
+  }
 }
