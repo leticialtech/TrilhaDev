@@ -9,39 +9,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro de usuario</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" > <!-- Google Fonts para o projeto-->
-    <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" > 
+    <link rel="stylesheet" href="login.css"> 
   </head>
   <body>
     <main class="login">
+
+
         <header class="login-header">
             <h1>Sistema de demandas</h1>
-            <p> 
-                Cadastre-se para acessar o sistema
-            </p>
+            <p>Cadastre-se para acessar o sistema</p>
         </header>
-        <div class="login-content">
-                <form action="#" method="POST" class="login-form">
-                    <div class="form-group">    <!--Bootstrap-->    
-                        <label for="nome">Nome completo</label>
-                        <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite aqui" required>
+
+        <div class="container">
+
+            <div class="row justify-content-center">
+
+                <div class="login-wrapper col-12 col-lg-7">
+                    <div class="login-content">
+
+                        <form action="#" method="POST" class="login-form">
+
+                            <div class="form-group">    
+                                <label for="nome">Nome completo</label>
+                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite aqui" required>
+                            </div>
+
+ 
+                            <div class="form-group">   
+                                <label for="email">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Digite aqui" required>
+                            </div>
+
+
+                            <div class="form-group"> 
+                                <label for="senha">Senha</label>
+                                <input type="password" class="form-control" id="senha" name="senha" placeholder="Digite aqui" required>
+                            </div>
+
+                            <button type="submit" class="botao">Cadastrar</button> 
+                        </form>
+
                     </div>
-                    <div class="form-group">    <!--Bootstrap-->    
-                        <label for="email">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" placeholder="Digite aqui" required>
-                    </div>
-                <div class="form-group"> <!--Bootstrap--> 
-                    <label for="senha">Senha</label>
-                    <input type="password" class="form-control" id="senha" name="senha" placeholder="Digite aqui" required>
+
+                    <footer class="login-footer">
+                        <p>Já possui uma conta? <a href="../login/login.html">Faça login</a></p>
+                    </footer>
+
                 </div>
-                    <button type="submit" class="botao">Cadastrar</button>  <!--Bootstrap--> 
-                </form>
-                <footer class="login-footer">
-                    <p>Já possui uma conta? <a href="../login/login.html">Faça login</a></p>
-                </footer>
+            </div>
         </div>
     </main>
-    
   </body>
   </html>
