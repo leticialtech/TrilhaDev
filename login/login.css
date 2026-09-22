@@ -132,3 +132,17 @@ button[type="submit"]:hover {
     color:#6e65c8;
     cursor: click;
 }
+
+.esqueci-senha{
+    display: block;
+    text-align: right;
+    margin-top: 6px;
+    font-size: 0.60rem;
+    color: #7C6FF2;
+    text-decoration: none; 
+}
+
+.esqueci-senha:hover{
+    color:#6e65c8;
+    cursor: click;
+}
