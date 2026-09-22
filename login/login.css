@@ -100,6 +100,7 @@ body {
     padding: 10px 12px;
     font-family: inherit;
     font-size: 13px;
+    color: #ffffff;
 }
 
 /* botão */
@@ -145,4 +146,13 @@ button[type="submit"]:hover {
 .esqueci-senha:hover{
     color:#6e65c8;
     cursor: click;
+}
+
+.mensagem-erro{
+    color: #dc3545;
+    display: block;
+    margin-top: 4px;
+}
+.is-invalid{
+    border-color: #dc3545;
 }
