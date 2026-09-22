@@ -17,37 +17,41 @@
     <link rel="stylesheet" href="login.css"> 
 <body>
     <main class="login">
-
+        <!--Cabeçalho da tela-->
         <header class="login-header">
             <h1>Sistema de demandas</h1>
             <p>Acesse sua conta para continuar</p>
         </header>
 
+        <!-- Countainer do boostrap, centraliza o conteudo e aplica margens-->
         <div class="container">
-
             <div class="row justify-content-center">
-
                 <div class="login-wrapper col-12 col-lg-7">
 
-                    <div class="login-content">
+                    <!--Bloco que agrupa o conteúdo do formulario-->
+                    <div class="login-central">
 
-                        <form action="#" method="POST" class="login-form"> 
+                        <!-- formulário de login-->
+                        <form action="#" method="POST" class="login-formulario"> 
 
-                            <div class="form-group">
+                            <!-- Campo do email-->
+                            <div class="formulario-group">
                                 <label for="email">Email ou usuário</label>
                                 <input type="email" class="form-control" id="email" name="email" placeholder="Digite aqui" required>
                             </div>
 
-                            <div class="form-group">
+                            <!--Campo da senha-->
+                            <div class="formulario-group">
                                 <label for="senha">Senha</label>
                                 <input type="password" class="form-control" id="senha" name="senha" placeholder="Digite aqui" required>
                             </div>
 
+                            <!-- Botão de envio-->
                             <button type="submit" class="botao">Entrar</button>
                         </form>
-
                     </div>
 
+                    <!--Rodapé-->
                     <footer class="login-footer">
                         <p>Não possui uma conta? <a href="cadastro.html">Cadastre-se</a></p>
                     </footer>

@@ -17,18 +17,14 @@ Reunião 2
   --cinza-status: #6b6b76;
 }*/
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-} 
-
+/* Estilo geral */
 body {
     background: #0F1117;
     color: #F1F5F9;
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
+/* Cabeçalho */
 .login-header {
     display: flex;
     flex-direction: column;
@@ -51,7 +47,8 @@ body {
     display: block;
 }
 
-.login-form{
+/*formulario*/
+.login-formulario{
     width: 100%;
     background-color: #1c1c24;
     padding: 24px;
@@ -63,6 +60,7 @@ body {
 
 }
 
+/* envolve todo o login*/
 .login-wrapper {
     width: 100%;
     display: flex;
@@ -72,7 +70,8 @@ body {
     margin: 40px auto 0;
 }
 
-.login-content {
+/* retangulo central */
+.login-central {
     width: 100%;
     max-width: 450px;
     display: flex;
@@ -84,26 +83,26 @@ body {
     gap: 20px;
 }
 
-
-.form-group label {
+/* escrita em cima da caixa "digite aqui"*/
+.formulario-group label {
     display: block;
     margin-bottom: 6px;
     font-size: 14px;
     color: #c4b2bf;
 }
 
-.form-group input{
+/* retangulos do "digite aqui"*/
+.formulario-group input{
     width:100%;
     background:#0F1117;
     border: 1px solid #26262f;
     border-radius: 9px;
     padding: 10px 12px;
-    color: #F1F5F9;
     font-family: inherit;
     font-size: 13px;
 }
 
-
+/* botão */
 button[type="submit"] {
     background-color: #7C6FF2;
     color: #F1F5F9;
@@ -111,11 +110,13 @@ button[type="submit"] {
     padding: 10px 12px;
     font-size: 14px;
 }
+/* botao quando o mouse fica em cima */
 button[type="submit"]:hover {
     background-color: #6e65c8;
     cursor: pointer;
 }
 
+/* rodapé */
 .login-footer{
     text-align: center;
     margin-top: 20px;
