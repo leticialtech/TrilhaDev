@@ -100,7 +100,7 @@ body {
     padding: 10px 12px;
     font-family: inherit;
     font-size: 13px;
-    color: #ffffff;
+    color: #c4b2bf;
 }
 
 /* botão */
@@ -152,6 +152,7 @@ button[type="submit"]:hover {
     color: #dc3545;
     display: block;
     margin-top: 4px;
+
 }
 .is-invalid{
     border-color: #dc3545;
