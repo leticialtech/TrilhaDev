@@ -1,4 +1,4 @@
-// Tela: Esqueci a senha
+// Tela: nova senha
 // Reunião 3 - Validação em Java
 // Autor: Sabrina Prates dos Santos
 

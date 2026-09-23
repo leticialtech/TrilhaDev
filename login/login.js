@@ -7,7 +7,6 @@
 document.addEventListener("DOMContentLoaded", function(){
     //definindo campos que serão validados
     const form = document.querySelector(".login-formulario");
-    const campoUsuario = document.getElementById("nome");
     const campoEmail = document.getElementById("email");
     const campoSenha = document.getElementById("senha");
 
@@ -17,7 +16,6 @@ document.addEventListener("DOMContentLoaded", function(){
     function validarFormulario(evento){
 
         // guarda o resultado (true/ false) de cada validação
-        // const usuariovalido = validarUsuario();
         const emailvalido = validarEmail();
         const senhavalida = validarSenha();
         
@@ -26,19 +24,6 @@ document.addEventListener("DOMContentLoaded", function(){
             evento.preventDefault();
         }
     }
-
-    //Validação do campo nome: nao pode estar vazio e precisa ter pelo menos 3 letras
-    // function validarUsuario(){
-    //     const usuario= campoUsuario.value.trim(); //trim remove espaçoes
-
-    //     if (usuario===""){
-    //         mostrarErro(campoUsuario, "Usuario inválido");
-    //         return false;
-    //     }
-
-    //     limparErro(campoUsuario);
-    //     return true;
-    // }
 
     //Validação do campo do email: não pode estar vazio e precisa ter um formato valido
     function validarEmail(){

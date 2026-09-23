@@ -5,13 +5,14 @@
 // Este arquivo verifica o preenchimento do campo de email cadastrado
 
 document.addEventListener("DOMContentLoaded", function(){
-    //definindo campo que será validado
+    
+    //campo que será validado
     const form = document.querySelector(".login-formulario");
     const campoEmail = document.getElementById("email");
 
     form.addEventListener("submit", validarFormulario);
 
-    //chama a validação e decide se o envio continua
+    //cparte da validação
     function validarFormulario(evento){
 
         const emailValido = validarEmail();
