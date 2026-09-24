@@ -1,6 +1,6 @@
 //Servidor Basico backend
 //Reunião 3 - Configuração do ambiente Node.js
-//Autor: Sabrina Prates dos Santos
+//Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
 
 import express from "express";
 
