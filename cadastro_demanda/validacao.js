@@ -5,7 +5,7 @@
   Descrição: Validações em JavaScript da tela de Cadastro/Edição de Demanda (Reunião 3).
   Usado tanto por cadastro-demanda.html quanto por edicao-demanda.html, já que os
   dois formulários têm os mesmos campos (só a edição tem um campo "status" a mais).
-  Sem envio real para backend ainda — só a validação no lado do cliente pedida nesta etapa.
+  Sem envio real para backend ainda, só a validação no lado do cliente pedida nesta etapa.
 
   Campos que NÃO recebem validação aqui porque não existem nesta tela: e-mail e senha
   (fazem parte da tela de Login/Cadastro de usuário, não desta).
