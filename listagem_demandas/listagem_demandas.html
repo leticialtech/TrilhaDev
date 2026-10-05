@@ -2,7 +2,7 @@
   Beatriz Borelli Valadares
   Tela: Listagem de Demandas
   Projeto Integrador II 
-  Reunião 2
+  Reunião 3
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -55,18 +55,18 @@
         <span class="status-pill-filtro"><span class="ponto" style="background:#EF4444"></span>Cancelada</span>
       </div>
 
-      <!-- Busca, filtros só visual -->
+      <!-- Busca, filtro funcionado -->
       <div class="toolbar">
-        <input type="text" placeholder="Buscar por título ou descrição...">
-        <select>
-          <option>Tipo</option>
+        <input type="text" id="busca" maxlength="100" placeholder="Buscar por título, projeto ou responsável...">
+        <select id="filtroTipo">
+          <option value="">Todos os tipos</option>
           <option>Tarefa</option>
           <option>Defeito</option>
           <option>Melhoria</option>
           <option>Documentação</option>
         </select>
-        <select>
-          <option>Prioridade</option>
+        <select id="filtroPrioridade">
+          <option value="">Todas as Prioridades</option>
           <option>Crítica</option>
           <option>Alta</option>
           <option>Média</option>
@@ -80,6 +80,8 @@
           <option>Status</option>
         </select>
       </div>
+
+      <span id="erroBusca" style="color:#EF4444; font-size:13px;"></span>
 
       <div class="lista-demandas">
         <table>
@@ -96,7 +98,7 @@
               <th></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="corpoTabela">
 
             <tr class="status-aberta">
               <td><span class="titulo-demanda">Corrigir erro no formulário de login</span></td>
@@ -163,6 +165,7 @@
 
           </tbody>
         </table>
+        <p id="semResultado" style="display:none; text-align:center; padding:24px; color:#8B93A7;">Nenhuma demanda encontrada.</p>
       </div>
 
     </main>
@@ -177,6 +180,7 @@
       sidebar.classList.toggle('aberta');
     });
   </script>
+  <script src="listagem_demandas.js"></script>
 
 </body>
 </html>
