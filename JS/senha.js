@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", function(){
         const email = campoEmail.value.trim();
 
         if(email === ""){
-            mostrarErro(campoEmail, "Email inválido");
+            mostrarErro(campoEmail, "Este campo precisa ser preenchido");
             return false;
         }
 
@@ -36,8 +36,12 @@ document.addEventListener("DOMContentLoaded", function(){
         const temArroba = email.includes("@");
         const temPonto = email.includes(".", email.indexOf("@"));
 
-        if(!temArroba || !temPonto){
-            mostrarErro(campoEmail, "Digite um email válido");
+        if(!temArroba ){
+            mostrarErro(campoEmail, "O email precisa ter @");
+            return false;
+        }
+        if(!temPonto){
+            mostrarErro(campoEmail, "O email precisa finalizar com '.com' ");
             return false;
         }
 
