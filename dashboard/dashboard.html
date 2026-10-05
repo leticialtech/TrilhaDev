@@ -4,7 +4,8 @@
   RA: 26001789
   Projeto Integrador II - Sistema de Acompanhamento de Demandas
   Reunião 2: tela estática em HTML/CSS, sem integração com backend/banco.
-  Os números abaixo são dados fixos (mock) só para visualização do layout.
+  Reunião 3: os números passaram a ser calculados pelo dashboard.js
+  a partir de dados fixos (mock), até a API de demandas existir.
 -->
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -16,6 +17,7 @@
 </head>
 <body>
 
+  <!-- Cabeçalho com logo, menu de navegação entre telas e usuário logado -->
   <header class="topbar">
     <div class="logo">Nome<span>Nome</span></div>
     <nav class="menu">
@@ -31,47 +33,51 @@
   <main class="conteudo">
     <h1>Dashboard</h1>
 
+    <!-- Cards de resumo. Os números (ids) são preenchidos pelo dashboard.js -->
     <section class="cards-resumo">
       <div class="card">
         <span class="card-label">Total de demandas</span>
-        <span class="card-numero">28</span>
+        <span class="card-numero" id="total-demandas">28</span>
       </div>
       <div class="card status-aberta">
         <span class="card-label">Demandas críticas abertas</span>
-        <span class="card-numero">9</span>
+        <span class="card-numero" id="criticas-abertas">9</span>
       </div>
       <div class="card status-andamento">
         <span class="card-label">Próximas do prazo</span>
-        <span class="card-numero">14</span>
+        <span class="card-numero" id="proximas-prazo">14</span>
       </div>
     </section>
 
     <section class="duas-colunas duas-colunas-desnivel">
 
+      <!-- Gráfico de barras: quantidade de demandas por status.
+           O atributo data-status liga cada coluna ao seu status no JS,
+           que ajusta a altura da barra e o número exibido -->
       <div class="painel">
         <h2>Quantidade por status</h2>
         <div class="grafico-barras">
-          <div class="coluna-barra">
+          <div class="coluna-barra" data-status="Aberta">
             <div class="barra-vertical status-aberta" style="height: 100%;"></div>
             <span class="valor-barra">9</span>
             <span class="rotulo-barra">Aberta</span>
           </div>
-          <div class="coluna-barra">
+          <div class="coluna-barra" data-status="Em andamento">
             <div class="barra-vertical status-andamento" style="height: 70%;"></div>
             <span class="valor-barra">7</span>
             <span class="rotulo-barra">Andamento</span>
           </div>
-          <div class="coluna-barra">
+          <div class="coluna-barra" data-status="Em revisão">
             <div class="barra-vertical status-revisao" style="height: 44%;"></div>
             <span class="valor-barra">4</span>
             <span class="rotulo-barra">Revisão</span>
           </div>
-          <div class="coluna-barra">
+          <div class="coluna-barra" data-status="Concluída">
             <div class="barra-vertical status-concluida" style="height: 67%;"></div>
             <span class="valor-barra">6</span>
             <span class="rotulo-barra">Concluída</span>
           </div>
-          <div class="coluna-barra">
+          <div class="coluna-barra" data-status="Cancelada">
             <div class="barra-vertical status-cancelada" style="height: 22%;"></div>
             <span class="valor-barra">2</span>
             <span class="rotulo-barra">Cancelada</span>
@@ -80,6 +86,7 @@
       </div>
 
       <div class="coluna-roscas">
+        <!-- Rosca de prioridades: as fatias são montadas pelo JS na div .donut-prioridade -->
         <div class="painel">
           <h2>Quantidade por prioridade</h2>
           <div class="linha-rosca">
@@ -93,6 +100,7 @@
           </div>
         </div>
 
+        <!-- Rosca de tipos: as fatias são montadas pelo JS na div .donut-tipo -->
         <div class="painel">
           <h2>Quantidade por tipo</h2>
           <div class="linha-rosca">
@@ -109,6 +117,9 @@
 
     </section>
   </main>
+
+  <!-- Script no final do body para os elementos acima já existirem quando ele rodar -->
+  <script src="dashboard.js"></script>
 
 </body>
 </html>
