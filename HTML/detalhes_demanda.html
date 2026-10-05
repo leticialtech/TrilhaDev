@@ -3,16 +3,17 @@
   RA: 24015266
   Tela: Detalhes da Demanda
   Projeto Integrador II - Sistema de Acompanhamento de Demandas (demandas.app)
-  Reuniao 2: tela estatica em HTML/CSS, sem integracao com backend/banco.
-  Todos os dados exibidos sao fixos (mock), apenas para visualizacao do layout.
+  Reuniao 2: estrutura da tela em HTML/CSS.
+  Reuniao 3: validacoes e comportamento em JavaScript (arquivo JS/detalhes_demanda.js).
+  Os dados exibidos ainda sao fixos (mock), sem integracao com backend/banco.
 
   Requisitos atendidos (Documento de Visao):
     2.2.5 - informacoes da demanda (os 10 campos minimos)
     2.2.6 - comentarios (autor + data e hora)
     2.2.7 - historico de alteracoes
     2.2.8 - visualizar detalhes, editar, atualizar status e cancelar demanda
-    2.2.4 - ciclo de vida: apenas as transicoes validas sao oferecidas
-    2.1   - as acoes visiveis dependem do perfil do usuario logado
+    2.2.4 - ciclo de vida: apenas as transicoes validas sao aceitas
+    2.1   - as acoes permitidas dependem do perfil do usuario logado
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -22,7 +23,8 @@
 <title>Detalhes da demanda &middot; demandas.app</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="detalhes_demanda.css">
+<!-- Desde a reorganizacao do projeto, os estilos ficam na pasta CSS -->
+<link rel="stylesheet" href="../CSS/detalhes_demanda.css">
 </head>
 <body>
 
@@ -32,9 +34,9 @@
     <aside class="sidebar">
       <div class="logo">demandas.app</div>
       <nav>
-        <a href="../dashboard/dashboard.html">Dashboard</a>
+        <a href="dashboard.html">Dashboard</a>
         <!-- "Demandas" segue ativo porque esta tela e uma subpagina da listagem -->
-        <a href="../listagem_demandas/listagem_demandas.html" class="ativo">Demandas</a>
+        <a href="listagem_demandas.html" class="ativo">Demandas</a>
         <a href="#">Equipe</a>
       </nav>
     </aside>
@@ -44,10 +46,10 @@
       <!-- Cabecalho da pagina: titulo da pagina | badge de perfil + avatar -->
       <header class="cabecalho-pagina">
         <div class="cabecalho-texto">
-          <a class="link-voltar" href="../listagem_demandas/listagem_demandas.html">&larr; Voltar para a listagem</a>
+          <a class="link-voltar" href="listagem_demandas.html">&larr; Voltar para a listagem</a>
           <h1>Detalhes da demanda</h1>
         </div>
-        <!-- Usuario logado neste mock: perfil Gerente, por isso todas as acoes aparecem -->
+        <!-- Usuario logado neste mock: perfil Gerente (definido em JS/detalhes_demanda.js) -->
         <div class="perfil-topo">
           <span class="badge-perfil gerente">Gerente</span>
           <span class="avatar-topo">JP</span>
@@ -55,12 +57,13 @@
       </header>
 
       <!-- Identificacao da demanda. A cor do status entra apenas como barra de 4px
-           na borda esquerda, conforme a regra fixa da identidade visual. -->
-      <section class="card card-demanda status-andamento">
+           na borda esquerda, conforme a regra fixa da identidade visual.
+           A classe status-... e trocada pelo JavaScript quando o status muda. -->
+      <section class="card card-demanda status-andamento" id="card-demanda">
         <span class="id-demanda">DM-0142</span>
         <h2 class="titulo-demanda">Criar tela de listagem de demandas</h2>
         <div class="linha-badges">
-          <span class="status-badge andamento"><span class="ponto"></span>Em andamento</span>
+          <span class="status-badge andamento" id="badge-status"><span class="ponto"></span>Em andamento</span>
           <span class="prioridade alta"><span class="ponto"></span>Prioridade alta</span>
           <span class="tag-tipo">Tarefa</span>
         </div>
@@ -87,14 +90,15 @@
           </section>
 
           <!-- Historico de alteracoes (secao 2.2.7). Gerado automaticamente pelo sistema,
-               no formato de frase indicado no escopo. Ordem: mais recente primeiro. -->
+               no formato de frase indicado no escopo. Ordem: mais recente primeiro.
+               Novas entradas sao inseridas no topo pelo JavaScript. -->
           <section class="card">
             <h3 class="titulo-card">Histórico de alterações</h3>
             <p class="nota-card">
               Registrado automaticamente pelo sistema. O histórico nunca é apagado, mesmo que a
               demanda seja cancelada.
             </p>
-            <ul class="timeline">
+            <ul class="timeline" id="lista-historico">
               <li class="timeline-item">
                 <span class="timeline-ponto cor-andamento"></span>
                 <p class="timeline-texto">
@@ -138,9 +142,9 @@
 
           <!-- Comentarios (secao 2.2.6): cada comentario guarda o usuario e a data e hora -->
           <section class="card">
-            <h3 class="titulo-card">Comentários <span class="contador">3</span></h3>
+            <h3 class="titulo-card">Comentários <span class="contador" id="contador-comentarios">3</span></h3>
 
-            <ul class="lista-comentarios">
+            <ul class="lista-comentarios" id="lista-comentarios">
               <li class="comentario">
                 <span class="avatar-comentario funcionario">AS</span>
                 <div class="comentario-corpo">
@@ -187,11 +191,17 @@
               </li>
             </ul>
 
-            <!-- Campo de novo comentario: ainda sem acao no backend nesta etapa -->
-            <form class="novo-comentario" action="#" method="POST">
+            <!-- Novo comentario. "novalidate" desliga os baloes padrao do navegador,
+                 porque as mensagens de erro em portugues sao mostradas pelo JavaScript.
+                 O maxlength e uma segunda barreira: o JS tambem confere o tamanho. -->
+            <form class="novo-comentario" id="form-comentario" action="#" method="POST" novalidate>
               <label for="comentario">Novo comentário</label>
-              <textarea id="comentario" name="comentario"
+              <textarea id="comentario" name="comentario" maxlength="500"
                 placeholder="Registre uma dúvida, observação ou atualização sobre o andamento."></textarea>
+              <div class="linha-contador">
+                <span class="erro-validacao" id="erro-comentario" role="alert"></span>
+                <span class="contador-caracteres" id="contador-caracteres">0/500</span>
+              </div>
               <div class="acoes-comentario">
                 <button type="submit" class="btn-primario">Publicar comentário</button>
               </div>
@@ -228,7 +238,7 @@
               </div>
               <div class="info">
                 <dt>Status</dt>
-                <dd><span class="status-badge andamento"><span class="ponto"></span>Em andamento</span></dd>
+                <dd><span class="status-badge andamento" id="info-status"><span class="ponto"></span>Em andamento</span></dd>
               </div>
               <div class="info">
                 <dt>Data de criação</dt>
@@ -236,11 +246,11 @@
               </div>
               <div class="info">
                 <dt>Última atualização</dt>
-                <dd>12/08/2026 14:22</dd>
+                <dd id="info-atualizacao">12/08/2026 14:22</dd>
               </div>
               <div class="info">
                 <dt>Prazo de finalização</dt>
-                <dd>26/08/2026 <span class="aviso-prazo">faltam 14 dias</span></dd>
+                <dd>26/08/2026</dd>
               </div>
             </dl>
             <p class="nota-card">
@@ -249,31 +259,47 @@
             </p>
           </section>
 
-          <!-- Acoes permitidas (secoes 2.2.8, 2.2.4 e 2.1).
-               O status atual e "Em andamento", entao o ciclo de vida permite apenas
-               enviar para revisao ou cancelar a demanda. -->
+          <!-- Acoes (secoes 2.2.8, 2.2.4 e 2.1).
+               O seletor lista os cinco status do escopo; o JavaScript so aceita
+               a mudanca se ela for uma transicao valida do ciclo de vida e
+               permitida para o perfil do usuario logado. -->
           <section class="card">
             <h3 class="titulo-card">Ações</h3>
-            <p class="nota-card">
-              Status atual: <strong>Em andamento</strong>. Somente as transições previstas no
-              ciclo de vida da demanda são oferecidas.
-            </p>
+
+            <form class="form-status" id="form-status" action="#" method="POST" novalidate>
+              <label for="novo-status">Alterar status</label>
+              <select id="novo-status" name="novo-status">
+                <option value="">Selecione o novo status</option>
+                <option value="aberta">Aberta</option>
+                <option value="andamento">Em andamento</option>
+                <option value="revisao">Em revisão</option>
+                <option value="concluida">Concluída</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+              <span class="erro-validacao" id="erro-status" role="alert"></span>
+              <p class="nota-card nota-transicoes" id="nota-transicoes">
+                Status atual: <strong>Em andamento</strong>.
+              </p>
+              <button type="submit" class="btn-primario">Aplicar status</button>
+            </form>
+
+            <!-- Mensagem de confirmacao exibida depois de uma acao bem-sucedida -->
+            <p class="mensagem-sucesso" id="mensagem-acao" role="status"></p>
 
             <div class="grupo-acoes">
-              <button type="button" class="btn-primario">Enviar para revisão</button>
-              <a class="btn-secundario" href="../cadastro_demanda/cadastrodemanda.html">Editar demanda</a>
-              <button type="button" class="btn-perigo">Cancelar demanda</button>
+              <a class="btn-secundario" href="edicaodemanda.html" id="btn-editar">Editar demanda</a>
+              <button type="button" class="btn-perigo" id="btn-cancelar">Cancelar demanda</button>
             </div>
 
             <p class="nota-card nota-regra">
-              O botão "Concluir" não aparece aqui: pelo ciclo de vida, uma demanda em andamento
-              precisa passar pelo status <em>Em revisão</em> antes de ser concluída. Voltar para
-              <em>Aberta</em> também não é permitido.
+              Pelo ciclo de vida, uma demanda precisa passar por <em>Em revisão</em> antes de ser
+              concluída, e não pode voltar de <em>Em andamento</em> para <em>Aberta</em>.
+              O cancelamento é permitido em qualquer status, exceto <em>Concluída</em>.
             </p>
             <p class="nota-card nota-regra">
-              Para o perfil <strong>Funcionário</strong>, apenas "Enviar para revisão" ficaria
-              visível: concluir, cancelar, alterar prioridade e trocar o responsável são ações
-              restritas ao Gerente e ao Administrador.
+              Para o perfil <strong>Funcionário</strong>, só são aceitas as transições de
+              <em>Aberta</em> para <em>Em andamento</em> e de <em>Em andamento</em> para
+              <em>Em revisão</em>. Concluir e cancelar são ações do Gerente e do Administrador.
             </p>
           </section>
 
@@ -283,5 +309,7 @@
     </main>
   </div>
 
+  <!-- Comportamento e validacoes da tela (Reuniao 3) -->
+  <script src="../JS/detalhes_demanda.js"></script>
 </body>
 </html>

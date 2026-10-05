@@ -328,6 +328,10 @@ body {
 .cor-prioridade  { background: #FB923C; }
 .cor-responsavel { background: var(--roxo); }
 .cor-prazo       { background: var(--status-revisao); }
+/* Cores usadas nas entradas de historico criadas pelo JavaScript */
+.cor-revisao     { background: var(--status-revisao); }
+.cor-concluida   { background: var(--status-concluida); }
+.cor-cancelada   { background: var(--status-cancelada); }
 
 .timeline-texto {
   margin: 0;
@@ -483,12 +487,6 @@ body {
 .avatar-mini.gerente       { background: #25213D; color: #9B91FF; }
 .avatar-mini.funcionario   { background: #1E293B; color: #60A5FA; }
 
-/* Aviso discreto de proximidade do prazo de finalizacao */
-.aviso-prazo {
-  font-size: 12px;
-  color: var(--status-andamento);
-}
-
 /* ---------- Botoes de acao ---------- */
 .grupo-acoes {
   display: flex;
@@ -545,6 +543,94 @@ body {
 /* Largura automatica quando o botao aparece dentro de um formulario */
 .acoes-comentario .btn-primario {
   width: auto;
+}
+
+/* Botoes e seletor desativados quando a demanda chega a um status final */
+.btn-primario:disabled,
+.btn-perigo:disabled,
+.form-status select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primario:disabled:hover {
+  background: var(--roxo);
+  border-color: var(--roxo);
+}
+.btn-perigo:disabled:hover {
+  background: transparent;
+  border-color: var(--border);
+}
+
+/* ---------- Alterar status (Reuniao 3) ---------- */
+.form-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.form-status label {
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+.form-status select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 14px;
+}
+.form-status select:focus {
+  outline: none;
+  border-color: var(--roxo);
+}
+.nota-transicoes {
+  margin: 0;
+}
+
+/* ---------- Mensagens de validacao (Reuniao 3) ---------- */
+/* Mesmos nomes de classe usados no validacao.js da equipe */
+.erro-validacao {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--status-cancelada);
+}
+.erro-validacao:empty {
+  display: none;
+}
+
+/* Campo com erro: borda na cor do status Cancelada */
+.campo-invalido,
+.campo-invalido:focus {
+  border-color: var(--status-cancelada);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+/* Confirmacao de acao concluida com sucesso */
+.mensagem-sucesso {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--status-concluida);
+}
+.mensagem-sucesso:empty {
+  display: none;
+}
+
+/* Linha abaixo do campo de comentario: erro a esquerda, contador a direita */
+.linha-contador {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 6px;
+}
+.contador-caracteres {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--texto-secundario);
+  white-space: nowrap;
 }
 
 /* ---------- Ajuste para telas menores ---------- */
