@@ -29,12 +29,12 @@ document.addEventListener("DOMContentLoaded", function(){
         const senha = campoNovaSenha.value;
 
         if(senha === ""){
-            mostrarErro(campoNovaSenha, "A senha é obrigatória");
+            mostrarErro(campoNovaSenha, "Preencha este campo para prosseguir");
             return false;
         }
 
         if(senha.length < 8){
-            mostrarErro(campoNovaSenha, "A senha não possui a quantidade de digitos correta");
+            mostrarErro(campoNovaSenha, "A senha deve possuir 8 digitos");
             return false;
         }
 

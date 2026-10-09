@@ -4,6 +4,8 @@
 
 // Este arquivo verifica o preenchimento dos campos do cadastro: nome, email e senha
 
+console.log("login.js carregou");
+
 document.addEventListener("DOMContentLoaded", function(){
     //definindo campos que serão validados
     const form = document.querySelector(".login-formulario");
@@ -30,16 +32,20 @@ document.addEventListener("DOMContentLoaded", function(){
         const email = campoEmail.value.trim();
 
         if(email===""){
-            mostrarErro(campoEmail, "Email inválido");
+            mostrarErro(campoEmail, "Preencha este campo para continuar");
             return false;
         }
 
         //Verifica se tem @ e o ponto após ele ex @gamil.com
         const temArroba = email.includes("@");
-        const temPonto = email.includes(".", email.indexOf("@"));
+        const temPonto = email.includes(".com", email.indexOf("@"));
 
-        if(!temArroba || !temPonto){
-            mostrarErro(campoEmail, "Digite um email valido");
+        if(!temArroba ){
+            mostrarErro(campoEmail, "O email precisa ter @");
+            return false;
+        }
+        if(!temPonto){
+            mostrarErro(campoEmail, "O email precisa finalizar com '.com' ");
             return false;
         }
 
@@ -52,13 +58,13 @@ document.addEventListener("DOMContentLoaded", function(){
         const senha = campoSenha.value;
 
         if(senha === ""){
-            mostrarErro(campoSenha, "A senha é obrigatória");
+            mostrarErro(campoSenha, "Preencha este campo para continuar");
             return false;
         }
 
         if(senha.length < 8){
-            mostrarErro(campoSenha, "A senha não possui a quantidade de digitos correta");
-            return false;
+            mostrarErro(campoSenha, "A senha precisa possuir 8 dígitos");
+            return false; 
         }
 
         //Variáveis para cada tipo de caractere
@@ -68,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
         
         if(!temNumero || !temMaiuscula || !temMinuscula ){
-            mostrarErro(campoSenha,"A senha tem letra maiuscula, minuscula e número");
+            mostrarErro(campoSenha,"A senha deve possuir letra maiuscula, minuscula e número");
             return false;
         }
 
