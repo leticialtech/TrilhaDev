@@ -1,0 +1,674 @@
+{
+  "info": {
+    "_postman_id": "2bb9fd55-ae3a-5be6-a5e0-506d03f845e5",
+    "name": "PI-II TIME12 - Detalhes da Demanda (Aluno 5)",
+    "description": "Autor: Nicolas Marques Linares - Aluno 5 (RA 24015266)\nProjeto Integrador II - Reunião 4: API com Express e TypeScript\n\nRequisições de teste das rotas GET /demandas/:id, GET /demandas/:id/comentarios e POST /demandas/:id/comentarios, com situações válidas e de erro.\nO código HTTP esperado está entre colchetes no nome de cada requisição.\nAntes de executar, inicie o servidor com: npm start",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Situações válidas",
+      "item": [
+        {
+          "name": "[200] Detalhes de uma demanda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Retorna os 10 campos do escopo 2.2.5, com projeto e responsável.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[200] Demanda sem responsável",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "O responsável pode ficar em branco: vem como null.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[200] Demanda cancelada e sem prazo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Status Cancelada e prazoFinalizacao null.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "6"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[200] Comentários da demanda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Lista do mais recente para o mais antigo, com autor e data/hora.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[200] Demanda sem comentários",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Devolve uma lista vazia [].",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/4/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "4",
+                "comentarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[201] Registrar comentário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Cria o comentário. O servidor define o id e a data/hora.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 2,\n  \"texto\": \"Tabela revisada, pode seguir para a próxima etapa.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[201] Servidor ignora id e data enviados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mesmo enviando id e dataHora, o servidor usa o próximo id livre e a hora atual.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"texto\": \"Tentando forjar a data do comentário\",\n  \"id\": 1,\n  \"dataHora\": \"2000-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Situações de erro",
+      "item": [
+        {
+          "name": "[404] Demanda inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A demanda 999 não existe.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[400] Id inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "O id precisa ser um número inteiro positivo.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[404] Comentários de demanda inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Não lista comentários de demanda que não existe.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "comentarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[404] Comentário em demanda inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Retorna 404 quando a demanda não existe.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"texto\": \"Comentário para uma demanda que não existe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Texto vazio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Impede comentário com texto vazio.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"texto\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Texto só com espaços",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Espaços não contam como texto.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"texto\": \"      \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Texto curto demais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mínimo de 5 caracteres.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 1,\n  \"texto\": \"ok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Sem usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Todo comentário precisa estar ligado a um usuário.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Comentário sem autor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Usuário inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O usuário 99 não existe.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 99,\n  \"texto\": \"Comentário de usuário fantasma\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] JSON mal formado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O corpo não é um JSON válido.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/2/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "2",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"texto\": sem aspas }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
