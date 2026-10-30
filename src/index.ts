@@ -1,0 +1,34 @@
+//Servidor Basico backend
+//Reunião 3 - Configuração do ambiente Node.js
+// Reunião 4 - API com Express e TypeScript (estrutura e registro das rotas)
+//Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
+
+import express, {Request, Response } from "express";
+// Arquivos de rotas (pasta src/rotas)
+import rotasLogin from "./rotas/login";
+
+const app = express();
+const PORT = 3000;
+
+app.use(express.json()); // lê o JSON enviado no corpo da requisição
+
+app.listen(PORT, () => {
+    console.log(`Servidor ativo na porta ${PORT}`);
+});
+// Rota inicial: confirma que o servidor está no ar
+app.get("/", (req: Request, res: Response) => {
+    return res.status(200).json({ message: "Servidor do PI-II-TIME12 funcionando!" });
+});
+
+// Rotas de cada integrante
+app.use(rotasLogin);
+
+// Rota inexistente
+app.use((req: Request, res: Response) => {
+    return res.status(404).json({ message: "Rota não encontrada" });
+});
+
+// Liga o servidor na porta definida
+app.listen(PORT, () => {
+    console.log(`Servidor ativo na porta ${PORT}`);
+});

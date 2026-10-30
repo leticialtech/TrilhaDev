@@ -1,0 +1,20 @@
+// Configuração do TypeScript - PI-II-TIME12 (mesma das aulas)
+// Reunião 4 - API com Express e TypeScript 
+// Autora: Sabrina Prates dos Santos
+// Compila o código de "src" para JavaScript na pasta "lib"
+{
+    "extends": "@tsconfig/recommended/tsconfig.json",
+    "compilerOptions": {
+      "rootDir": "src",
+      "outDir": "lib",
+      "sourceMap": true,
+      "noImplicitAny": true,
+      "noImplicitReturns": true,
+      "noEmitOnError": true,
+      "strictNullChecks": true,
+      "noUnusedLocals": true
+    },
+    "compileOnSave": true,
+    "include": ["src/**/*"],
+    "exclude": ["**/*.spec.ts"]
+}
