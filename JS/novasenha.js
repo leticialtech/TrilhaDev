@@ -1,5 +1,5 @@
 // Tela: nova senha
-// Reunião 3 - Validação em Java
+// Reunião 3 - Validação em JavaScript
 // Autor: Sabrina Prates dos Santos
 
 // Este arquivo verifica o preenchimento e a confirmação da nova senha

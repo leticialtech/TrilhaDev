@@ -23,13 +23,13 @@ document.addEventListener("DOMContentLoaded", function(){
         
         // cancela o envio do formulario caso alguma validação falhe
         if( !emailvalido || !senhavalida){
-            evento.preventDefault();
+            evento.preventDefault(); // é o que vai impedir o envio direto do formulário
         }
     }
 
     //Validação do campo do email: não pode estar vazio e precisa ter um formato valido
     function validarEmail(){
-        const email = campoEmail.value.trim();
+        const email = campoEmail.value.trim();//trim - apaga espaços em branco no inicio e no final do campo
 
         if(email===""){
             mostrarErro(campoEmail, "Preencha este campo para continuar");
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
     //Validação da senha: minimo 8 caracteres, com maiusculas, minusculas e número
     function validarSenha(){
-        const senha = campoSenha.value;
+        const senha = campoSenha.value.trim();//trim - apaga espaços em branco no inicio e no final do campo
 
         if(senha === ""){
             mostrarErro(campoSenha, "Preencha este campo para continuar");
@@ -100,10 +100,10 @@ document.addEventListener("DOMContentLoaded", function(){
 
     // Remove a marcação de erro do campo quando ele passa a ser válido
     function limparErro(campo) {
-        campo.classList.remove("is-invalid"); // tira a borda vermelha do campo
+        campo.classList.remove("is-invalid"); 
 
         const elementoErro = campo.parentElement.querySelector(".mensagem-erro"); // procura a span de erro
-        if (elementoErro) { // se ela existir
+        if (elementoErro) {
             elementoErro.innerText = ""; // apaga o texto do erro
         }
     }
