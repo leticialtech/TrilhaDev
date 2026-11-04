@@ -3,6 +3,8 @@
 // Autor: Sabrina Prates dos Santos
 
 // Este arquivo verifica o preenchimento dos campos do cadastro: nome, email e senha
+//Envia os dados para a API (POST/login). Se o login der certo,
+//guarda o usuário logado (sessao.js) e redireciona para dashboard. Se der errado, mostra a mensagem de erro da API.
 
 console.log("login.js carregou");
 
@@ -16,16 +18,55 @@ document.addEventListener("DOMContentLoaded", function(){
 
     //chama as 3 validações e decide se o envio continua
     function validarFormulario(evento){
+        evento.preventDefault(); // impede o envio do formulário para validar os campos antes
 
         // guarda o resultado (true/ false) de cada validação
         const emailvalido = validarEmail();
         const senhavalida = validarSenha();
         
+        // se todas as validações forem verdadeiras, envia os dados para a API
+        if(emailvalido && senhavalida){
+            fazerLogin(); // 
+        }
         // cancela o envio do formulario caso alguma validação falhe
         if( !emailvalido || !senhavalida){
             evento.preventDefault(); // é o que vai impedir o envio direto do formulário
         }
     }
+
+    //Envia os dados para a API (POST/login). Se o login der certo, guarda o usuário logado (sessao.js) 
+    //e redireciona para dashboard. Se der errado, mostra a mensagem de erro da API.
+    async function fazerLogin(){
+        const dadosLogin = {
+            email: campoEmail.value.trim(),
+            senha: campoSenha.value.trim()
+        };
+
+        try {
+            //API_URL esta definida no sessao.js
+            const resposta = await fetch(API_URL + "/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json" // avisa que o corpo da requisição é JSON
+                },
+                body: JSON.stringify(dadosLogin)
+            });
+
+            const resultado = await resposta.json(); // le o JSON que a API devolveu
+
+            if (!resposta.ok) {
+                mostrarErro(campoSenha, resultado.message);
+                return;
+            }
+            salvarUsuarioLogado(resultado.usuario); // guarda o usuário logado
+            window.location.href = "dashboard.html"; // redireciona para a tela de dashboard
+        } catch (erro) {
+            // Se houver algum erro de conexão com a API, mostra uma mensagem de erro
+            mostrarErro(campoSenha, "Não foi possível conectar ao servidor. Tente novamente mais tarde.");
+        }
+
+    }
+
 
     //Validação do campo do email: não pode estar vazio e precisa ter um formato valido
     function validarEmail(){
