@@ -3,7 +3,7 @@
 // Autora: Sabrina Prates dos Santos
 //
 // O que este arquivo faz:
-// Define o "molde" dos dados do sistema, aisando erros nas escritas e seguindo o Documento de Visão.
+// Define o "molde" dos dados do sistema, avisando erros nas escritas e seguindo o Documento de Visão.
 // - "type": lista os únicos valores aceitos em um campo (ex.: os 5 status).
 // - "interface": diz quais campos cada registro tem (usuário, projeto, demanda, comentário).
 

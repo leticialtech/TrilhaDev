@@ -4,14 +4,16 @@
 //Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
 
 import express, {Request, Response } from "express";
+import cors from "cors"; // Importa o middleware CORS
 // Arquivos de rotas (pasta src/rotas)
 import rotasLogin from "./rotas/login";
 
 const app = express();
+
 const PORT = 3000;
 
 app.use(express.json()); // lê o JSON enviado no corpo da requisição
-
+app.use(cors()); // Habilita o CORS para todas as rotas
 app.listen(PORT, () => {
     console.log(`Servidor ativo na porta ${PORT}`);
 });
