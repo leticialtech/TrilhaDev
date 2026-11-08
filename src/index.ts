@@ -14,7 +14,9 @@ const PORT = 3000;
 
 app.use(express.json()); // lê o JSON enviado no corpo da requisição
 app.use(cors()); // Habilita o CORS para todas as rotas
-
+app.listen(PORT, () => {
+    console.log(`Servidor ativo na porta ${PORT}`);
+});
 // Rota inicial: confirma que o servidor está no ar
 app.get("/", (req: Request, res: Response) => {
     return res.status(200).json({ message: "Servidor do PI-II-TIME12 funcionando!" });

@@ -4,7 +4,8 @@
   "description": "",
   "main": "lib/index.js",
   "scripts": {
-    "start": "npx tsc-watch --onSuccess \"node ./lib/index.js\"",
+     "start": "npx tsc-watch --onSuccess \"node --env-file=.env ./lib/index.js\"",
+    "testar-banco": "tsc && node --env-file=.env ./lib/banco/testarConexao.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -12,13 +13,15 @@
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "oracledb": "^26.0.0"
   },
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.13",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
+    "@types/oracledb": "^26.0.1",
     "tsc-watch": "^7.2.1",
     "typescript": "^7.0.2"
   }
