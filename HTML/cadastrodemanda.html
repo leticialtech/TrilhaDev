@@ -1,10 +1,11 @@
 <!--
   Autor: Luísa Moraes Miguel
   RA: 26000274
-  Arquivo: cadastro-demanda.html
-  Descrição: Tela de CADASTRO de uma nova demanda (campos vazios, status fixo
-  em "Aberta"). Usa cadastrodemanda.css para o visual e validacao.js para as
-  validações da Reunião 3. Sem integração com backend/banco nesta etapa.
+  Arquivo: cadastrodemanda.html
+  Descrição: Tela de CADASTRO de demanda (o status nasce sempre como "Aberta"). Os projetos e
+  responsáveis vêm do banco pela API (demanda-api.js), sem dados fixos no HTML.
+  Fica na pasta HTML, junto da Listagem (listagem_demandas.html). Usa ../CSS/cadastrodemanda.css
+  para o visual e ../JS/validacao.js e ../JS/demanda-api.js para validação e integração com a API.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -13,147 +14,127 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cadastrar Demanda · demandas.app</title>
 
+  <!-- Carrega a fonte Inter do Google Fonts, usada em toda a identidade visual do grupo. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Bloco acima: carrega a fonte Inter do Google Fonts, usada em toda a
-       identidade visual do grupo (definida no documento de identidade). -->
 
+  <!-- Estilos desta tela (pasta CSS, irmã da pasta HTML). -->
   <link rel="stylesheet" href="../CSS/cadastrodemanda.css" />
-  <!-- Liga o arquivo de estilos desta tela. -->
 </head>
 <body>
 
+  <!-- Estrutura geral: menu lateral + conteúdo principal lado a lado (Flexbox no CSS). -->
   <div class="app-shell">
 
-    <!-- ---------- SIDEBAR: menu lateral fixo, igual em todas as telas internas ---------- -->
+    <!-- Menu lateral, igual ao das demais telas internas. A classe "ativo" marca a seção atual. -->
     <aside class="sidebar">
       <div class="logo">demandas.app</div>
       <nav>
         <a href="dashboard.html">Dashboard</a>
-        <a href="listagem_demandas.html" class="ativo">Demandas</a>
-        <a href="#">Equipe</a>
+        <a href="listagem_demandas.html">Demandas</a>
+        <a href="cadastrodemanda.html" class="ativo">Cadastro de Demandas</a>
       </nav>
     </aside>
-    <!-- "Demandas" está marcado com a classe "ativo" porque é a seção em que
-         esta tela (cadastro de demanda) está inserida. -->
 
     <main class="main">
 
+      <!-- Link para voltar à Listagem sem usar o botão "Voltar" do navegador. -->
       <p class="voltar"><a href="listagem_demandas.html">&larr; Voltar para Demandas</a></p>
-      <!-- Link de volta para a Listagem, de onde o usuário normalmente chega
-           até esta tela (botão "Nova demanda" ou similar). -->
 
-      <!-- ---------- CABEÇALHO DA PÁGINA: título + identificação do usuário logado ---------- -->
+      <!-- Cabeçalho: título da tela + identificação do usuário logado. -->
       <div class="cabecalho-pagina">
         <h1>Cadastrar Demanda</h1>
+        <!-- Perfil e iniciais ficam vazios aqui; o demanda-api.js preenche com o usuário logado. -->
         <div class="perfil-topo">
-          <span class="badge-perfil gerente">Gerente</span>
-          <span class="avatar-topo">JP</span>
+          <span class="badge-perfil" id="badge-perfil"></span>
+          <span class="avatar-topo" id="avatar-usuario"></span>
         </div>
       </div>
-      <!-- O badge de perfil e o avatar são fixos nesta etapa (dado de exemplo);
-           quando houver login de verdade, virão do usuário autenticado. -->
 
-      <p class="subtitulo">Projeto: Sistema de Vendas Online</p>
-      <!-- Mostra para qual projeto a demanda está sendo cadastrada. -->
+      <!-- Subtítulo: texto simples de orientação. -->
+      <p class="subtitulo">Preencha os dados da nova demanda</p>
 
-      <!-- ---------- FORMULÁRIO DE CADASTRO ---------- -->
+      <!-- Formulário. O validacao.js intercepta o envio e valida; o demanda-api.js envia à API. -->
       <form class="formulario">
 
-        <!-- Coluna principal: dados descritivos da demanda -->
+        <!-- Coluna principal: dados descritivos da demanda. -->
         <div class="coluna-principal">
-          <!-- Toda demanda nova nasce com status "Aberta" -> faixa azul -->
+          <!-- Card principal. Toda demanda nova nasce com status "Aberta", por isso a faixa azul. -->
           <section class="card status-aberta">
             <h2 class="titulo-secao">Informações gerais</h2>
 
+            <!-- Título (obrigatório; mínimo e máximo de caracteres validados no validacao.js). -->
             <div class="campo">
               <label for="titulo">Título <span class="obrigatorio">*</span></label>
               <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro no cálculo do frete" maxlength="120" required />
             </div>
-            <!-- Campo de texto livre com o título da demanda (item 2.2.5 do
-                 escopo). Obrigatório; a validação de tamanho mínimo/máximo
-                 fica a cargo do validacao.js. -->
 
+            <!-- Descrição (obrigatória; texto longo com tamanho validado no validacao.js). -->
             <div class="campo">
               <label for="descricao">Descrição <span class="obrigatorio">*</span></label>
               <textarea id="descricao" name="descricao" maxlength="1000" placeholder="Explique o contexto e, se for defeito, os passos para reproduzir" required></textarea>
             </div>
-            <!-- Campo de texto longo com os detalhes da demanda. Também
-                 obrigatório, com validação de tamanho no JavaScript. -->
 
+            <!-- Projeto: as opções são carregadas do banco por GET /projetos (demanda-api.js). -->
             <div class="campo">
               <label for="projeto">Projeto associado <span class="obrigatorio">*</span></label>
               <select id="projeto" name="projeto" required>
-                <option value="">Selecione um projeto</option>
-                <option>Sistema de Vendas Online</option>
-                <option>Portal do Aluno</option>
-                <option>App de Logística Interna</option>
+                <option value="">Carregando projetos...</option>
               </select>
               <span class="ajuda">Os projetos são pré-cadastrados pelo Administrador do sistema.</span>
             </div>
-            <!-- Lista fixa de projetos (mock). Conforme o escopo, os projetos
-                 já vêm pré-cadastrados no banco, então aqui é só uma escolha,
-                 não um cadastro de projeto novo. -->
 
+            <!-- Tipo: os "value" são exatamente os aceitos pela API (src/tipos.ts), com acento e maiúscula. -->
             <div class="campo">
               <label>Tipo da demanda <span class="obrigatorio">*</span></label>
               <div class="opcoes-radio">
-                <label><input type="radio" name="tipo" value="tarefa" required /> Tarefa</label>
-                <label><input type="radio" name="tipo" value="defeito" /> Defeito</label>
-                <label><input type="radio" name="tipo" value="melhoria" /> Melhoria</label>
-                <label><input type="radio" name="tipo" value="documentacao" /> Documentação</label>
+                <label><input type="radio" name="tipo" value="Tarefa" /> Tarefa</label>
+                <label><input type="radio" name="tipo" value="Defeito" /> Defeito</label>
+                <label><input type="radio" name="tipo" value="Melhoria" /> Melhoria</label>
+                <label><input type="radio" name="tipo" value="Documentação" /> Documentação</label>
               </div>
             </div>
-            <!-- Grupo de rádio com os 4 tipos de demanda previstos no item
-                 2.2.1 do escopo. Só um pode ser escolhido por vez (mesmo
-                 "name" em todos os inputs). -->
           </section>
         </div>
 
-        <!-- Coluna lateral: classificação e responsabilidade da demanda -->
+        <!-- Coluna lateral: classificação, status, responsável e prazo. -->
         <div class="coluna-lateral">
           <section class="card">
             <h2 class="titulo-secao">Classificação e responsabilidade</h2>
 
+            <!-- Prioridade: mesmos valores aceitos pela API; cada opção tem a cor da identidade visual. -->
             <div class="campo">
               <label>Prioridade <span class="obrigatorio">*</span></label>
               <div class="opcoes-radio">
-                <label class="prioridade critica"><input type="radio" name="prioridade" value="critica" required /><span class="ponto"></span>Crítica</label>
-                <label class="prioridade alta"><input type="radio" name="prioridade" value="alta" /><span class="ponto"></span>Alta</label>
-                <label class="prioridade media"><input type="radio" name="prioridade" value="media" /><span class="ponto"></span>Média</label>
-                <label class="prioridade baixa"><input type="radio" name="prioridade" value="baixa" /><span class="ponto"></span>Baixa</label>
+                <label class="prioridade critica"><input type="radio" name="prioridade" value="Crítica" /><span class="ponto"></span>Crítica</label>
+                <label class="prioridade alta"><input type="radio" name="prioridade" value="Alta" /><span class="ponto"></span>Alta</label>
+                <label class="prioridade media"><input type="radio" name="prioridade" value="Média" /><span class="ponto"></span>Média</label>
+                <label class="prioridade baixa"><input type="radio" name="prioridade" value="Baixa" /><span class="ponto"></span>Baixa</label>
               </div>
             </div>
-            <!-- Grupo de rádio com as 4 prioridades do item 2.2.2 do escopo.
-                 Cada opção usa a classe ".prioridade" + a cor correspondente,
-                 vinda da identidade visual do grupo. -->
 
+            <!-- Status: no cadastro não é escolha do usuário; é só informativo. O servidor
+                 sempre cria a demanda como "Aberta" (item 2.2.3 do escopo). -->
             <div class="campo">
               <label>Status</label>
               <span class="status-badge aberta"><span class="ponto"></span>Aberta</span>
               <span class="ajuda">Toda demanda é criada automaticamente com status "Aberta".</span>
             </div>
-            <!-- Aqui não existe um <select>: o status de uma demanda NOVA é
-                 sempre "Aberta" por regra do sistema (item 2.2.3), então é só
-                 mostrado como informação, não como escolha do usuário. -->
 
+            <!-- Responsável (opcional): as opções vêm do banco por GET /usuarios (demanda-api.js).
+                 Pode ficar em branco e ser definido depois. -->
             <div class="campo">
               <label for="responsavel">
                 Responsável
                 <span class="dica">pode ficar em branco e ser definido depois</span>
               </label>
               <select id="responsavel" name="responsavel">
-                <option value="" selected>— Sem responsável definido —</option>
-                <option>Julia Santos</option>
-                <option>Marcos Lima</option>
-                <option>Carla Nogueira</option>
-                <option>Pedro Alves</option>
+                <option value="">— Sem responsável definido —</option>
               </select>
             </div>
-            <!-- Campo opcional (o escopo permite criar a demanda sem
-                 responsável definido e atribuir depois), por isso não tem
-                 "required" nem validação de obrigatoriedade no JS. -->
 
+            <!-- Prazo (opcional): o validacao.js confere a data; o servidor recusa feriado nacional
+                 usando uma API externa. -->
             <div class="campo">
               <label for="prazo">Prazo de finalização</label>
               <input type="date" id="prazo" name="prazo" />
@@ -161,28 +142,26 @@
                 A data será validada em uma API de feriados nacionais antes de salvar; datas de feriado não serão aceitas.
               </span>
             </div>
-            <!-- Campo de data opcional. A checagem de feriado via API externa
-                 é da etapa de backend; nesta etapa o validacao.js só confere
-                 se a data (quando preenchida) não está no passado. -->
           </section>
         </div>
 
-        <!-- ---------- RODAPÉ DE AÇÕES: cancelar ou confirmar o cadastro ---------- -->
+        <!-- Rodapé de ações do formulário. -->
         <div class="rodape-form">
+          <!-- Link simples: descarta o cadastro e volta para a Listagem, sem enviar nada. -->
           <a href="listagem_demandas.html" class="botao botao-secundario">Cancelar</a>
+          <!-- Dispara o "submit", interceptado pelo validacao.js (valida) e depois pelo
+               demanda-api.js (envia o POST à API). -->
           <button type="submit" class="botao botao-primario">Criar demanda</button>
         </div>
-        <!-- "Cancelar" é um link simples de volta à Listagem (não envia o
-             formulário). O botão "Criar demanda" é o que dispara o evento
-             "submit" interceptado pelo validacao.js. -->
-
       </form>
     </main>
   </div>
 
-  <script src="../js/validacao.js"></script>
-  <!-- Carrega as validações da Reunião 3. Fica no final do <body> para
-       garantir que todos os elementos do formulário já existam na página
-       no momento em que o script tenta encontrá-los. -->
+  <!-- Scripts no final do body, para o formulário já existir. A ORDEM importa:
+       sessao.js (usuário logado e cabeçalhos), validacao.js (valida e dispara o evento
+       "formulario-valido") e, por último, demanda-api.js (escuta o evento e envia à API). -->
+  <script src="../JS/sessao.js"></script>
+  <script src="../JS/validacao.js"></script>
+  <script src="../JS/demanda-api.js"></script>
 </body>
 </html>

@@ -31,3 +31,10 @@ app.use((req: Request, res: Response) => {
 app.listen(PORT, () => {
     console.log(`Servidor ativo na porta ${PORT}`);
 });
+// junto dos outros imports de rotas (onde está o import do rotasLogin):
+import rotasCadastroDemanda from "./rotas/cadastroDemanda";
+import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
+
+// junto do app.use(rotasLogin), ANTES da rota 404 ("Rota não encontrada"):
+app.use(rotasCadastroDemanda);
+app.use(rotasEdicaoDemanda);
