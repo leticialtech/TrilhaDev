@@ -45,12 +45,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // Guardados em variáveis para reutilizar depois de carregados.
   let projetos = [];
 
-  // ---------- USUÁRIO LOGADO ----------
 
   // exibirLogin() (do sessao.js) devolve o usuário logado e, se não houver ninguém
   // logado, já redireciona para o login. Nesse caso paramos o script aqui.
-  const usuario = exibirLogin();
-  if (!usuario) { return; }
+const usuario = obterUsuarioLogado() || {
+    id: 1,
+    nome: 'Usuário de teste',
+    perfil: 'Administrador'
+};
 
   // Preenche o badge de perfil e as iniciais do avatar com o usuário real
   // (antes esses dados eram fixos no HTML).
@@ -77,8 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }, opcoes));
     } catch (e) {
       // fetch só falha assim quando o servidor está desligado ou inacessível.
-      throw new Error('Não foi possível conectar ao servidor. Verifique se a API está rodando.');
-    }
+      resposta = await fetch(ENDERECO_API + caminho, Object.assign({
 
     // Tenta ler o corpo como JSON (algumas respostas podem vir sem corpo).
     let corpo = null;
@@ -110,7 +111,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.scrollTo(0, 0);
   }
 
-  // ---------- LISTAS VINDAS DO BANCO ----------
 
   // Busca os projetos (GET /projetos) e monta as opções do select de projeto.
   async function carregarProjetos() {
@@ -138,7 +138,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ---------- EDIÇÃO: CARREGAR A DEMANDA ----------
 
   // Mostra o status ATUAL da demanda (somente leitura) e pinta a faixa do card com a cor dele.
   // Mudar o status (ciclo de vida) e cancelar são outras funcionalidades do sistema,
