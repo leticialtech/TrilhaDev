@@ -7,10 +7,7 @@
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
   e mostra na tela os erros retornados pela API.
 
-  DEPENDE DO sessao.js (Sabrina): usa obterUsuarioLogado(), exibirLogin(),
-  criarCabecalhos() e a constante API_URL definidos lá. Por isso o sessao.js
-  precisa ser carregado ANTES deste arquivo no HTML.
-  A API devolve erros no formato { "message": "..." } (como em rotas/login.ts).
+
 */
 
 // Espera o HTML carregar antes de procurar os elementos da página.
@@ -45,41 +42,49 @@ document.addEventListener('DOMContentLoaded', function () {
   // Guardados em variáveis para reutilizar depois de carregados.
   let projetos = [];
 
+  // ---------- USUÁRIO LOGADO ----------
 
   // exibirLogin() (do sessao.js) devolve o usuário logado e, se não houver ninguém
   // logado, já redireciona para o login. Nesse caso paramos o script aqui.
-const usuario = obterUsuarioLogado() || {
-    id: 1,
-    nome: 'Usuário de teste',
-    perfil: 'Administrador'
-};
+  let usuario = exibirLogin();
+  if (!usuario) { return; }
+
+  // Se o login tiver guardado a resposta inteira da API ({ message, usuario }),
+  // usamos o usuário que está dentro dela.
+  if (usuario.usuario) { usuario = usuario.usuario; }
 
   // Preenche o badge de perfil e as iniciais do avatar com o usuário real
-  // (antes esses dados eram fixos no HTML).
-  const badge = document.getElementById('badge-perfil');
-  if (badge) {
-    badge.textContent = usuario.perfil;
-    badge.classList.add(CLASSE_PERFIL[usuario.perfil] || 'membro');
-  }
-  const avatar = document.getElementById('avatar-usuario');
-  if (avatar) {
-    // Pega a primeira letra dos dois primeiros nomes (ex.: "Carla Mendes" -> "CM").
-    avatar.textContent = usuario.nome.split(' ').slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase();
+  // (antes esses dados eram fixos no HTML). Está num try/catch para que um dado
+  // faltando aqui NUNCA impeça o carregamento dos projetos mais abaixo.
+  try {
+    const badge = document.getElementById('badge-perfil');
+    if (badge && usuario.perfil) {
+      badge.textContent = usuario.perfil;
+      badge.classList.add(CLASSE_PERFIL[usuario.perfil] || 'membro');
+    }
+    const avatar = document.getElementById('avatar-usuario');
+    if (avatar && usuario.nome) {
+      // Pega a primeira letra dos dois primeiros nomes (ex.: "Carla Mendes" -> "CM").
+      avatar.textContent = usuario.nome.split(' ').slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase();
+    }
+  } catch (e) {
+    console.error('Não foi possível preencher o perfil do usuário:', e);
   }
 
   // ---------- COMUNICAÇÃO COM A API ----------
 
-  // Função única para todas as chamadas: usa criarCabecalhos() (sessao.js), que manda o JSON e o usuario-id
+  // Função única para todas as chamadas: manda o JSON e o cabeçalho usuario-id (o mesmo do sessao.js)
   // e transforma qualquer erro em uma exceção com a mensagem a ser mostrada na tela.
   async function chamarApi(caminho, opcoes) {
     let resposta;
     try {
       resposta = await fetch(API_URL + caminho, Object.assign({
-        headers: criarCabecalhos()
+        headers: { 'Content-Type': 'application/json', 'usuario-id': String(usuario.id) }
       }, opcoes));
     } catch (e) {
       // fetch só falha assim quando o servidor está desligado ou inacessível.
-      resposta = await fetch(ENDERECO_API + caminho, Object.assign({
+      throw new Error('Não foi possível conectar ao servidor. Verifique se a API está rodando.');
+    }
 
     // Tenta ler o corpo como JSON (algumas respostas podem vir sem corpo).
     let corpo = null;
@@ -111,11 +116,28 @@ const usuario = obterUsuarioLogado() || {
     window.scrollTo(0, 0);
   }
 
+  // ---------- LISTAS VINDAS DO BANCO ----------
 
   // Busca os projetos (GET /projetos) e monta as opções do select de projeto.
+  // Aceita a resposta como lista direta ([...]) ou dentro de um objeto ({ projetos: [...] })
+  // e os nomes de campo em minúsculas (id, nome) ou maiúsculas (ID, NOME, como o Oracle devolve).
   async function carregarProjetos() {
-    projetos = await chamarApi('/projetos');
+    const resposta = await chamarApi('/projetos');
+    const lista = Array.isArray(resposta) ? resposta : ((resposta && resposta.projetos) || []);
+
+    projetos = lista.map(function (p) {
+      return { id: p.id !== undefined ? p.id : p.ID, nome: p.nome !== undefined ? p.nome : p.NOME };
+    });
+
     const select = document.getElementById('projeto');
+    select.innerHTML = '';
+
+    // Sem projetos cadastrados: avisa em vez de deixar o select vazio.
+    if (projetos.length === 0) {
+      select.innerHTML = '<option value="">Nenhum projeto cadastrado</option>';
+      return;
+    }
+
     select.innerHTML = '<option value="">Selecione um projeto</option>';
     projetos.forEach(function (p) {
       const op = document.createElement('option');
@@ -138,6 +160,7 @@ const usuario = obterUsuarioLogado() || {
     });
   }
 
+  // ---------- EDIÇÃO: CARREGAR A DEMANDA ----------
 
   // Mostra o status ATUAL da demanda (somente leitura) e pinta a faixa do card com a cor dele.
   // Mudar o status (ciclo de vida) e cancelar são outras funcionalidades do sistema,
@@ -233,17 +256,26 @@ const usuario = obterUsuarioLogado() || {
 
   // ---------- INICIALIZAÇÃO ----------
 
-  // Ao abrir a tela: carrega as listas do banco e, na edição, a demanda a editar.
-  // Qualquer falha aparece na caixa de mensagem da tela.
+  // Ao abrir a tela: primeiro os projetos (sozinhos, para nada mais impedir a lista de aparecer);
+  // depois os responsáveis e, na edição, a demanda a editar.
+  // Qualquer falha aparece na caixa de mensagem da tela e no Console.
   (async function iniciar() {
     try {
       await carregarProjetos();
+    } catch (erro) {
+      console.error(erro);
+      document.getElementById('projeto').innerHTML = '<option value="">Erro ao carregar projetos</option>';
+      mostrarMensagem('Não foi possível carregar os projetos: ' + erro.message, 'erro');
+    }
+
+    try {
       await carregarResponsaveis();
       if (emEdicao) {
         if (!idDemanda) { throw new Error('Demanda não informada. Abra a edição pela Listagem.'); }
         await preencherFormulario();
       }
     } catch (erro) {
+      console.error(erro);
       mostrarMensagem(erro.message, 'erro');
     }
   })();
