@@ -1,5 +1,7 @@
 // Validação dos dados de uma demanda - PI-II-TIME12
 // Autora: Luísa Moraes Miguel (Aluna 4) - RA 26000274
+// Reunião 5 - validarCampos() separada da checagem em memória para a edição usar o banco Oracle:
+// Letícia Leme Medeiros (Aluna 2) - RA 26001789
 //
 // O que este arquivo faz:
 // Concentra as validações feitas NO SERVIDOR para os dados de uma demanda, para
@@ -7,6 +9,13 @@
 // As validações em JavaScript das telas não substituem estas: a API rejeita dados
 // inválidos mesmo que a requisição não venha das telas do sistema.
 // Salvar em src/validacoes/validarDemanda.ts.
+//
+// São duas funções:
+// - validarCampos(): confere os campos (obrigatórios, tamanhos, valores permitidos, data).
+//   Não procura projeto nem responsável em lugar nenhum: quem chama confere no banco
+//   (é o que a edição faz, em rotas/edicaoDemanda.ts);
+// - validarDemanda(): validarCampos() + confere projeto e responsável nos dados em
+//   memória (dadosTeste). É a usada pelo cadastro enquanto ele não grava no banco.
 
 import { usuarios, projetos } from "../dados/dadosTeste";
 import { TIPOS, PRIORIDADES, TipoDemanda, Prioridade } from "../tipos";
@@ -29,8 +38,16 @@ export interface DadosDemanda {
 // O resultado é OU um erro (mensagem para devolver com status 400) OU os dados válidos
 export type ResultadoValidacao = { erro: string } | { dados: DadosDemanda };
 
-// Confere o corpo recebido; devolve a primeira mensagem de erro encontrada ou os dados válidos
-export function validarDemanda(corpo: any): ResultadoValidacao {
+// Aceita um id como número ou texto (4 ou "4"); recusa 0, -1, 2.5, "abc", true...
+function idValido(valor: unknown): boolean {
+    return (typeof valor === "number" || typeof valor === "string")
+        && /^\d+$/.test(String(valor))
+        && Number(valor) > 0;
+}
+
+// Confere os campos do corpo recebido; devolve a primeira mensagem de erro encontrada ou os dados válidos.
+// O projeto e o responsável só são conferidos como números aqui: se existem, quem chama confere.
+export function validarCampos(corpo: any): ResultadoValidacao {
     const { titulo, descricao, tipo, prioridade, projetoId, responsavelId, prazo } = corpo || {};
 
     // Título: obrigatório (texto não vazio) e com tamanho máximo
@@ -65,23 +82,21 @@ export function validarDemanda(corpo: any): ResultadoValidacao {
         return { erro: "Prioridade inválida. Use: " + PRIORIDADES.join(", ") };
     }
 
-    // Projeto: obrigatório e precisa existir
+    // Projeto: obrigatório e precisa ser o número (id) de um projeto
     if (projetoId === undefined || projetoId === null || projetoId === "") {
         return { erro: "O projeto é obrigatório" };
     }
-    const projeto = projetos.find((item) => item.id === Number(projetoId));
-    if (!projeto) {
+    if (!idValido(projetoId)) {
         return { erro: "O projeto informado não existe" };
     }
 
-    // Responsável: opcional; se informado, o usuário precisa existir
+    // Responsável: opcional; se informado, precisa ser o número (id) de um usuário
     let idResponsavel: number | null = null;
     if (responsavelId !== undefined && responsavelId !== null && responsavelId !== "") {
-        const responsavel = usuarios.find((item) => item.id === Number(responsavelId));
-        if (!responsavel) {
+        if (!idValido(responsavelId)) {
             return { erro: "O responsável informado não existe" };
         }
-        idResponsavel = responsavel.id;
+        idResponsavel = Number(responsavelId);
     }
 
     // Prazo: opcional; se informado, precisa estar no formato AAAA-MM-DD e ser uma data real
@@ -102,9 +117,28 @@ export function validarDemanda(corpo: any): ResultadoValidacao {
             descricao: descricao.trim(),
             tipo: tipo as TipoDemanda,
             prioridade: prioridade as Prioridade,
-            projetoId: projeto.id,
+            projetoId: Number(projetoId),
             responsavelId: idResponsavel,
             prazo: prazoFinal
         }
     };
+}
+
+// Validação usada pelo cadastro (POST /demandas), que ainda guarda as demandas em memória:
+// confere os campos e, nas listas do dadosTeste, se o projeto e o responsável existem.
+export function validarDemanda(corpo: any): ResultadoValidacao {
+    const resultado = validarCampos(corpo);
+    if ("erro" in resultado) {
+        return resultado;
+    }
+
+    const { projetoId, responsavelId } = resultado.dados;
+    if (!projetos.find((item) => item.id === projetoId)) {
+        return { erro: "O projeto informado não existe" };
+    }
+    if (responsavelId !== null && !usuarios.find((item) => item.id === responsavelId)) {
+        return { erro: "O responsável informado não existe" };
+    }
+
+    return resultado;
 }
