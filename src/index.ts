@@ -13,8 +13,6 @@ import rotasDashboard from "./rotas/dashboard";
 import rotasCadastroDemanda from "./rotas/cadastroDemanda";
 import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 import rotasListagemDemandas from "./rotas/listagemDemandas";
-import rotasCadastroDemanda from "./rotas/cadastroDemanda";
-import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 
 const app = express();
 
