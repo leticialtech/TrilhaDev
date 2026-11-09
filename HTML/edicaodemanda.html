@@ -1,200 +1,265 @@
+
 <!--
   Autor: Luísa Moraes Miguel
   RA: 26000274
-  Arquivo: edicao-demanda.html
-  Descrição: Tela de EDIÇÃO de uma demanda existente (campos preenchidos com
-  dados de exemplo). Usa edicaodemanda.css para o visual e validacao.js para
-  as validações da Reunião 3. Sem integração com backend/banco nesta etapa.
-  Aberta a partir de um botão "Editar" na Listagem de Demandas, em nova aba
-  (target="_blank").
+  Arquivo: edicaodemanda.html
+  Descrição: Tela de edição de demanda integrada à API.
 -->
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editar Demanda · demandas.app</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Bloco acima: carrega a fonte Inter do Google Fonts, usada em toda a
-       identidade visual do grupo. -->
+    <title>Editar Demanda · demandas.app</title>
 
-  <link rel="stylesheet" href="../CSS/edicaodemanda.css" />
-  <!-- Liga o arquivo de estilos desta tela. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../CSS/edicaodemanda.css" />
 </head>
+
 <body>
 
-  <div class="app-shell">
+    <div class="app-shell">
 
-    <!-- ---------- SIDEBAR: menu lateral fixo, igual em todas as telas internas ---------- -->
-    <aside class="sidebar">
-      <div class="logo">demandas.app</div>
-      <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="listagem_demandas.html" class="ativo">Demandas</a>
-        <a href="#">Equipe</a>
-      </nav>
-    </aside>
-    <!-- "Demandas" fica marcado como ativo porque editar uma demanda também
-         faz parte dessa seção do sistema. -->
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
 
-    <main class="main">
+            <div class="logo">demandas.app</div>
 
-      <p class="voltar"><a href="listagem_demandas.html">&larr; Voltar para Demandas</a></p>
-      <!-- Link de volta para a Listagem. Como esta tela normalmente abre em
-           uma aba nova, esse link serve para fechar o fluxo sem usar o botão
-           "Voltar" do navegador. -->
+            <nav>
+                <a href="login.html">Login</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="listagem_demandas.html" class="ativo">Demandas</a>
+                <a href="cadastrodemanda.html">Nova Demanda</a>
+                <a href="detalhes.html">Detalhes</a>
+            </nav>
 
-      <!-- ---------- CABEÇALHO DA PÁGINA: título + identificação do usuário logado ---------- -->
-      <div class="cabecalho-pagina">
-        <h1>Editar Demanda</h1>
-        <div class="perfil-topo">
-          <span class="badge-perfil gerente">Gerente</span>
-          <span class="avatar-topo">JP</span>
-        </div>
-      </div>
-      <!-- Badge de perfil e avatar fixos nesta etapa (dado de exemplo); virão
-           do usuário autenticado quando o login estiver integrado. -->
+        </aside>
 
-      <p class="subtitulo">Projeto: Sistema de Vendas Online &middot; DEV-1042</p>
-      <!-- Mostra a qual projeto e a qual identificador de demanda esta edição
-           se refere (DEV-1042 é um dado de exemplo, viria do banco depois). -->
+        <main class="main">
 
-      <!-- ---------- FORMULÁRIO DE EDIÇÃO (já preenchido) ---------- -->
-      <form class="formulario">
+            <p class="voltar">
+                <a href="listagem_demandas.html">&larr; Voltar para Demandas</a>
+            </p>
 
-        <!-- Coluna principal: dados descritivos da demanda -->
-        <div class="coluna-principal">
-          <!--
-            Faixa de 4px na borda esquerda = status atual da demanda
-            (mesma regra fixa aplicada na tabela da tela de Listagem).
-            Trocar a classe conforme o status: status-aberta / status-andamento /
-            status-revisao / status-concluida / status-cancelada
-          -->
-          <section class="card status-andamento">
-            <h2 class="titulo-secao">Informações gerais</h2>
+            <!-- CABEÇALHO -->
+            <div class="cabecalho-pagina">
 
-            <div class="campo">
-              <label for="titulo">Título <span class="obrigatorio">*</span></label>
-              <input type="text" id="titulo" name="titulo" value="Corrigir erro no cálculo do frete" maxlength="120" required />
+                <h1>Editar Demanda</h1>
+
+                <div class="perfil-topo">
+                    <span class="badge-perfil" id="badge-perfil"></span>
+                    <span class="avatar-topo" id="avatar-usuario"></span>
+                </div>
+
             </div>
-            <!-- Mesmo campo de título do cadastro, mas aqui já vem preenchido
-                 com o "value" da demanda que está sendo editada. -->
 
-            <div class="campo">
-              <label for="descricao">Descrição <span class="obrigatorio">*</span></label>
-              <textarea id="descricao" name="descricao" maxlength="1000" required>O frete calculado para CEPs da região Sul está sendo somado em duplicidade quando o carrinho possui mais de um item. Reproduzir: adicionar 2 itens do mesmo vendedor e informar um CEP da região Sul no checkout.</textarea>
-            </div>
-            <!-- Descrição já preenchida com o texto atual da demanda, dentro
-                 das tags <textarea>...</textarea> (não dá pra usar "value"
-                 em textarea, por isso o texto fica entre as tags). -->
+            <p class="subtitulo">Carregando demanda...</p>
 
-            <div class="campo">
-              <label for="projeto">Projeto associado <span class="obrigatorio">*</span></label>
-              <select id="projeto" name="projeto" required>
-                <option selected>Sistema de Vendas Online</option>
-                <option>Portal do Aluno</option>
-                <option>App de Logística Interna</option>
-              </select>
-              <span class="ajuda">Os projetos são pré-cadastrados pelo Administrador do sistema.</span>
-            </div>
-            <!-- Mesma lista de projetos do cadastro, já com o projeto atual
-                 da demanda marcado como "selected". -->
+            <!-- FORMULÁRIO -->
+            <form class="formulario">
 
-            <div class="campo">
-              <label>Tipo da demanda <span class="obrigatorio">*</span></label>
-              <div class="opcoes-radio">
-                <label><input type="radio" name="tipo" value="tarefa" /> Tarefa</label>
-                <label><input type="radio" name="tipo" value="defeito" checked /> Defeito</label>
-                <label><input type="radio" name="tipo" value="melhoria" /> Melhoria</label>
-                <label><input type="radio" name="tipo" value="documentacao" /> Documentação</label>
-              </div>
-            </div>
-            <!-- Mesmo grupo de tipos do cadastro, com "Defeito" marcado
-                 ("checked") por ser o tipo atual desta demanda de exemplo. -->
-          </section>
-        </div>
+                <!-- COLUNA PRINCIPAL -->
+                <div class="coluna-principal">
 
-        <!-- Coluna lateral: classificação, responsabilidade e status -->
-        <div class="coluna-lateral">
-          <section class="card">
-            <h2 class="titulo-secao">Classificação e responsabilidade</h2>
+                    <section class="card status-aberta">
 
-            <div class="campo">
-              <label>Prioridade <span class="obrigatorio">*</span></label>
-              <div class="opcoes-radio">
-                <label class="prioridade critica"><input type="radio" name="prioridade" value="critica" /><span class="ponto"></span>Crítica</label>
-                <label class="prioridade alta"><input type="radio" name="prioridade" value="alta" checked /><span class="ponto"></span>Alta</label>
-                <label class="prioridade media"><input type="radio" name="prioridade" value="media" /><span class="ponto"></span>Média</label>
-                <label class="prioridade baixa"><input type="radio" name="prioridade" value="baixa" /><span class="ponto"></span>Baixa</label>
-              </div>
-            </div>
-            <!-- Mesmo grupo de prioridades do cadastro, com "Alta" marcada
-                 por ser a prioridade atual desta demanda de exemplo. -->
+                        <h2 class="titulo-secao">Informações gerais</h2>
 
-            <div class="campo">
-              <label for="status">Status</label>
-              <select id="status" name="status">
-                <option>Aberta</option>
-                <option selected>Em andamento</option>
-                <option>Em revisão</option>
-                <option>Concluída</option>
-                <option>Cancelada</option>
-              </select>
-            </div>
-            <!-- Diferente do cadastro: aqui o status É editável, porque a
-                 demanda já existe e pode avançar no fluxo (item 2.2.4 do
-                 escopo). As regras de transição completas (quem pode mudar
-                 de qual status para qual) ficam para uma etapa futura; por
-                 enquanto o validacao.js só confere se o valor escolhido é um
-                 dos cinco status válidos. -->
+                        <div class="campo">
 
-            <div class="campo">
-              <label for="responsavel">
-                Responsável
-                <span class="dica">pode ficar em branco e ser definido depois</span>
-              </label>
-              <select id="responsavel" name="responsavel">
-                <option value="">— Sem responsável definido —</option>
-                <option selected>Julia Santos</option>
-                <option>Marcos Lima</option>
-                <option>Carla Nogueira</option>
-                <option>Pedro Alves</option>
-              </select>
-            </div>
-            <!-- Mesmo campo opcional do cadastro, aqui já com "Julia Santos"
-                 marcada como responsável atual da demanda de exemplo. -->
+                            <label for="titulo">
+                                Título <span class="obrigatorio">*</span>
+                            </label>
 
-            <div class="campo">
-              <label for="prazo">Prazo de finalização</label>
-              <input type="date" id="prazo" name="prazo" value="2026-09-04" />
-              <span class="ajuda aviso">
-                A data será validada em uma API de feriados nacionais antes de salvar; datas de feriado não serão aceitas.
-              </span>
-            </div>
-            <!-- Mesmo campo de prazo do cadastro, já preenchido com a data
-                 atual da demanda. A validação no JS confere se, ao alterar
-                 essa data, ela não fica no passado. -->
-          </section>
-        </div>
+                            <input
+                                type="text"
+                                id="titulo"
+                                name="titulo"
+                                maxlength="120"
+                                required
+                            />
 
-        <!-- ---------- RODAPÉ DE AÇÕES: cancelar ou confirmar a edição ---------- -->
-        <div class="rodape-form">
-          <a href="listagem_demandas.html" class="botao botao-secundario">Cancelar</a>
-          <button type="submit" class="botao botao-primario">Salvar alterações</button>
-        </div>
-        <!-- "Cancelar" descarta as mudanças e volta à Listagem. "Salvar
-             alterações" dispara o evento "submit" interceptado pelo
-             validacao.js, que confere os dados antes de deixar prosseguir. -->
+                        </div>
 
-      </form>
-    </main>
-  </div>
+                        <div class="campo">
 
-  <script src="../js/validacao.js"></script>
-  <!-- Carrega as validações da Reunião 3 (mesmo arquivo usado pelo cadastro,
-       já que os dois formulários compartilham os mesmos campos). Fica no
-       final do <body> para garantir que o formulário já exista na página. -->
+                            <label for="descricao">
+                                Descrição <span class="obrigatorio">*</span>
+                            </label>
+
+                            <textarea
+                                id="descricao"
+                                name="descricao"
+                                maxlength="1000"
+                                required
+                            ></textarea>
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label for="projeto">
+                                Projeto associado <span class="obrigatorio">*</span>
+                            </label>
+
+                            <select id="projeto" name="projeto" required>
+                                <option value="">Carregando projetos...</option>
+                            </select>
+
+                            <span class="ajuda">
+                                Os projetos são pré-cadastrados pelo Administrador do sistema.
+                            </span>
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label>
+                                Tipo da demanda <span class="obrigatorio">*</span>
+                            </label>
+
+                            <div class="opcoes-radio">
+
+                                <label>
+                                    <input type="radio" name="tipo" value="Tarefa" />
+                                    Tarefa
+                                </label>
+
+                                <label>
+                                    <input type="radio" name="tipo" value="Defeito" />
+                                    Defeito
+                                </label>
+
+                                <label>
+                                    <input type="radio" name="tipo" value="Melhoria" />
+                                    Melhoria
+                                </label>
+
+                                <label>
+                                    <input type="radio" name="tipo" value="Documentação" />
+                                    Documentação
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- COLUNA LATERAL -->
+                <div class="coluna-lateral">
+
+                    <section class="card">
+
+                        <h2 class="titulo-secao">Classificação e responsabilidade</h2>
+
+                        <div class="campo">
+
+                            <label>
+                                Prioridade <span class="obrigatorio">*</span>
+                            </label>
+
+                            <div class="opcoes-radio">
+
+                                <label class="prioridade critica">
+                                    <input type="radio" name="prioridade" value="Crítica" />
+                                    <span class="ponto"></span>
+                                    Crítica
+                                </label>
+
+                                <label class="prioridade alta">
+                                    <input type="radio" name="prioridade" value="Alta" />
+                                    <span class="ponto"></span>
+                                    Alta
+                                </label>
+
+                                <label class="prioridade media">
+                                    <input type="radio" name="prioridade" value="Média" />
+                                    <span class="ponto"></span>
+                                    Média
+                                </label>
+
+                                <label class="prioridade baixa">
+                                    <input type="radio" name="prioridade" value="Baixa" />
+                                    <span class="ponto"></span>
+                                    Baixa
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label for="status">Status</label>
+
+                            <select id="status" name="status" disabled></select>
+
+                            <span class="ajuda">
+                                O status atual é só informativo nesta tela.
+                            </span>
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label for="responsavel">
+                                Responsável
+                                <span class="dica">pode ficar em branco e ser definido depois</span>
+                            </label>
+
+                            <select id="responsavel" name="responsavel">
+                                <option value="">— Sem responsável definido —</option>
+                            </select>
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label for="prazo">Prazo de finalização</label>
+
+                            <input type="date" id="prazo" name="prazo" />
+
+                            <span class="ajuda aviso">
+                                A data será validada em uma API de feriados nacionais antes de salvar; datas de feriado não serão aceitas.
+                            </span>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- BOTÕES -->
+                <div class="rodape-form">
+
+                    <a href="listagem_demandas.html" class="botao botao-secundario">
+                        Voltar sem salvar
+                    </a>
+
+                    <button type="submit" class="botao botao-primario">
+                        Salvar alterações
+                    </button>
+
+                </div>
+
+            </form>
+
+        </main>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../JS/sessao.js"></script>
+    <script src="../JS/validacao.js"></script>
+    <script src="../JS/demanda-api.js"></script>
+
 </body>
 </html>

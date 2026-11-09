@@ -1,0 +1,43 @@
+//Servidor Basico backend
+//Reunião 3 - Configuração do ambiente Node.js
+// Reunião 4 - API com Express e TypeScript (estrutura e registro das rotas)
+//Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
+
+import express, {Request, Response } from "express";
+import cors from "cors"; // Importa o middleware CORS
+// Arquivos de rotas (pasta src/rotas)
+import rotasLogin from "./rotas/login";
+import rotasDashboard from "./rotas/dashboard";
+
+const app = express();
+
+const PORT = 3000;
+
+app.use(express.json()); // lê o JSON enviado no corpo da requisição
+app.use(cors()); // Habilita o CORS para todas as rotas
+
+// Rota inicial: confirma que o servidor está no ar
+app.get("/", (req: Request, res: Response) => {
+    return res.status(200).json({ message: "Servidor do PI-II-TIME12 funcionando!" });
+});
+
+// Rotas de cada integrante
+app.use(rotasLogin);
+app.use(rotasDashboard);
+
+// Rota inexistente
+app.use((req: Request, res: Response) => {
+    return res.status(404).json({ message: "Rota não encontrada" });
+});
+
+// Liga o servidor na porta definida
+app.listen(PORT, () => {
+    console.log(`Servidor ativo na porta ${PORT}`);
+});
+// junto dos outros imports de rotas (onde está o import do rotasLogin):
+import rotasCadastroDemanda from "./rotas/cadastroDemanda";
+import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
+
+// junto do app.use(rotasLogin), ANTES da rota 404 ("Rota não encontrada"):
+app.use(rotasCadastroDemanda);
+app.use(rotasEdicaoDemanda);

@@ -2,66 +2,59 @@
   Autor: Luísa Moraes Miguel
   RA: 26000274
   Arquivo: validacao.js
-  Descrição: Validações em JavaScript da tela de Cadastro/Edição de Demanda (Reunião 3).
-  Usado tanto por cadastro-demanda.html quanto por edicao-demanda.html, já que os
-  dois formulários têm os mesmos campos (só a edição tem um campo "status" a mais).
-  Sem envio real para backend ainda, só a validação no lado do cliente pedida nesta etapa.
-
-  Campos que NÃO recebem validação aqui porque não existem nesta tela: e-mail e senha
-  (fazem parte da tela de Login/Cadastro de usuário, não desta).
+  Descrição: Validações em JavaScript da tela de Cadastro/Edição de Demanda
+  (Reunião 3, ajustado na Reunião 5). Usado por cadastrodemanda.html e
+  edicaodemanda.html, que têm os mesmos campos (só a edição tem o campo "status").
+  Quando tudo está válido, dispara o evento "formulario-valido", que o
+  demanda-api.js escuta para enviar os dados à API.
+  Estas validações NÃO substituem as do servidor.
 */
 
-// Espera todo o HTML da página carregar antes de procurar os elementos do formulário.
-// Sem isso, o script poderia rodar antes do <form> existir na página e travar.
+// Espera todo o HTML carregar antes de procurar os elementos do formulário.
+// Sem isso, o script poderia rodar antes de o <form> existir e travar.
 document.addEventListener('DOMContentLoaded', function () {
 
-  // Pega o formulário da página pela classe usada tanto no cadastro quanto na edição.
+  // Pega o formulário pela classe usada tanto no cadastro quanto na edição.
   const formulario = document.querySelector('.formulario');
-  // Se por algum motivo a página não tiver formulário, o script simplesmente para aqui.
-  if (!formulario) {
-    return;
-  }
+  // Se a página não tiver formulário, o script simplesmente para aqui.
+  if (!formulario) { return; }
 
-  // Listas com os únicos valores que o sistema aceita para tipo e prioridade,
-  // conforme os itens 2.2.1 e 2.2.2 do documento de escopo do sistema.
-  const TIPOS_VALIDOS = ['tarefa', 'defeito', 'melhoria', 'documentacao'];
-  const PRIORIDADES_VALIDAS = ['critica', 'alta', 'media', 'baixa'];
-  // Lista com os únicos status aceitos, conforme o item 2.2.3 do escopo.
+  // ---------- CONSTANTES DE REGRAS ----------
+
+  // Listas dos únicos valores aceitos. São iguais às da API (src/tipos.ts),
+  // com acento e maiúscula, senão o servidor recusaria os dados.
+  const TIPOS_VALIDOS = ['Tarefa', 'Defeito', 'Melhoria', 'Documentação'];
+  const PRIORIDADES_VALIDAS = ['Crítica', 'Alta', 'Média', 'Baixa'];
   const STATUS_VALIDOS = ['Aberta', 'Em andamento', 'Em revisão', 'Concluída', 'Cancelada'];
 
-  // Tamanhos mínimo/máximo aceitos para título e descrição da demanda.
-  // O máximo já existe como atributo maxlength no HTML; aqui repetimos o valor
-  // só para poder escrever a mensagem de erro certa quando ultrapassar o limite.
+  // Tamanhos mínimo e máximo de título e descrição. O máximo também existe
+  // como atributo maxlength no HTML; repetimos aqui só para montar a mensagem de erro.
   const TITULO_MIN = 5;
   const TITULO_MAX = 120;
   const DESCRICAO_MIN = 20;
   const DESCRICAO_MAX = 1000;
 
-  // Desliga a validação automática do navegador (os balõezinhos padrão),
-  // porque vamos mostrar nossas próprias mensagens de erro em português.
+  // Desliga os balões padrão do navegador, pois mostramos mensagens próprias em português.
   formulario.setAttribute('novalidate', 'true');
 
-  // Registra a função que roda toda vez que alguém tenta enviar o formulário.
+  // ---------- VALIDAÇÃO NO ENVIO ----------
+
+  // Roda toda vez que alguém tenta enviar o formulário.
   formulario.addEventListener('submit', function (evento) {
 
-    // Impede o navegador de enviar/recarregar a página imediatamente.
-    // Só deixamos isso acontecer de verdade se tudo estiver válido (lá no final).
+    // Impede o envio automático do navegador; só seguimos se tudo estiver válido (no final).
     evento.preventDefault();
 
-    // Apaga as mensagens de erro de uma tentativa de envio anterior, se houver,
-    // para não ficar acumulando erros antigos a cada novo clique em "Salvar"/"Criar".
+    // Apaga os erros da tentativa anterior para não acumular mensagens antigas.
     limparErros();
 
-    // Variável que guarda se o formulário inteiro está válido até agora.
-    // Começa como "true" e vira "false" assim que a primeira regra for quebrada.
+    // Guarda se o formulário está válido; vira false na primeira regra quebrada.
     let valido = true;
 
-    // ---------- TÍTULO ----------
+    // ----- Bloco TÍTULO: obrigatório e com tamanho mínimo/máximo -----
     const campoTitulo = document.getElementById('titulo');
+    // trim() tira espaços do início/fim, para não aceitar título só com espaços.
     const valorTitulo = campoTitulo.value.trim();
-    // "trim()" remove espaços em branco do início/fim, pra alguém não conseguir
-    // enviar um título só com espaços e passar despercebido como preenchido.
-
     if (valorTitulo.length === 0) {
       mostrarErro(campoTitulo, 'O título é obrigatório.');
       valido = false;
@@ -72,13 +65,10 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarErro(campoTitulo, 'O título pode ter no máximo ' + TITULO_MAX + ' caracteres.');
       valido = false;
     }
-    // Bloco acima garante que o título não fique vazio e respeite o tamanho
-    // mínimo/máximo definido para a demanda.
 
-    // ---------- DESCRIÇÃO ----------
+    // ----- Bloco DESCRIÇÃO: mesma lógica do título -----
     const campoDescricao = document.getElementById('descricao');
     const valorDescricao = campoDescricao.value.trim();
-
     if (valorDescricao.length === 0) {
       mostrarErro(campoDescricao, 'A descrição é obrigatória.');
       valido = false;
@@ -89,92 +79,72 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarErro(campoDescricao, 'A descrição pode ter no máximo ' + DESCRICAO_MAX + ' caracteres.');
       valido = false;
     }
-    // Mesma lógica do título, aplicada à descrição da demanda.
 
-    // ---------- PROJETO ASSOCIADO ----------
+    // ----- Bloco PROJETO: não aceita a opção em branco -----
+    // As opções vêm do banco (GET /projetos); a primeira tem value="" e significa "nada escolhido".
     const campoProjeto = document.getElementById('projeto');
-
     if (campoProjeto.value.trim().length === 0) {
       mostrarErro(campoProjeto, 'Selecione um projeto.');
       valido = false;
     }
-    // Garante que a opção em branco ("Selecione um projeto") não seja aceita
-    // como uma escolha válida no cadastro.
 
-    // ---------- TIPO DA DEMANDA ----------
+    // ----- Bloco TIPO: algum rádio marcado e com valor aceito pelo sistema -----
     const tipoMarcado = formulario.querySelector('input[name="tipo"]:checked');
     const grupoTipo = document.querySelector('input[name="tipo"]').closest('.campo');
-
     if (!tipoMarcado || !TIPOS_VALIDOS.includes(tipoMarcado.value)) {
       mostrarErroGrupo(grupoTipo, 'Selecione um tipo de demanda válido.');
       valido = false;
     }
-    // Verifica duas coisas ao mesmo tempo: se algum rádio foi marcado, e se o
-    // valor marcado está dentro da lista de tipos aceitos pelo sistema
-    // (Tarefa, Defeito, Melhoria ou Documentação).
 
-    // ---------- PRIORIDADE ----------
+    // ----- Bloco PRIORIDADE: mesma verificação do tipo -----
     const prioridadeMarcada = formulario.querySelector('input[name="prioridade"]:checked');
     const grupoPrioridade = document.querySelector('input[name="prioridade"]').closest('.campo');
-
     if (!prioridadeMarcada || !PRIORIDADES_VALIDAS.includes(prioridadeMarcada.value)) {
       mostrarErroGrupo(grupoPrioridade, 'Selecione uma prioridade válida.');
       valido = false;
     }
-    // Mesma verificação do tipo, mas para a prioridade (Crítica, Alta, Média ou Baixa).
 
-    // ---------- STATUS ----------
-    // Este campo só existe na tela de EDIÇÃO. Na tela de CADASTRO o status vem
-    // fixo como "Aberta" (não é um <select>), por isso testamos se o elemento existe.
+    // ----- Bloco STATUS: só existe na EDIÇÃO -----
+    // No cadastro o status é fixo ("Aberta") e não há <select>, por isso testamos se o elemento existe.
     const campoStatus = document.getElementById('status');
-
     if (campoStatus && !STATUS_VALIDOS.includes(campoStatus.value)) {
       mostrarErro(campoStatus, 'Selecione um status válido.');
       valido = false;
     }
-    // Garante que, quando existir o seletor de status, o valor escolhido seja
-    // um dos cinco status previstos no escopo do sistema.
 
-    // ---------- PRAZO DE FINALIZAÇÃO ----------
+    // ----- Bloco PRAZO: opcional; se preenchido, deve ser data válida e não estar no passado -----
     const campoPrazo = document.getElementById('prazo');
-
     if (campoPrazo.value) {
       const dataPrazo = new Date(campoPrazo.value + 'T00:00:00');
       const hoje = new Date();
+      // Zera a hora de "hoje" para comparar só a data.
       hoje.setHours(0, 0, 0, 0);
-      // "setHours(0,0,0,0)" zera a hora de "hoje" para comparar só a data,
-      // sem o horário atual atrapalhar a comparação.
+
+      // Na edição o prazo original pode já ter passado; só reclamamos de data no passado
+      // se o usuário ALTEROU o prazo (data-original guarda o valor carregado do banco).
+      const prazoAlterado = campoPrazo.value !== (campoPrazo.dataset.original || '');
 
       if (isNaN(dataPrazo.getTime())) {
         mostrarErro(campoPrazo, 'Informe uma data válida.');
         valido = false;
-      } else if (dataPrazo < hoje) {
+      } else if (dataPrazo < hoje && prazoAlterado) {
         mostrarErro(campoPrazo, 'O prazo não pode ser uma data no passado.');
         valido = false;
       }
     }
-    // O prazo é opcional (o escopo permite definir depois), então só validamos
-    // o formato e a consistência da data quando o campo estiver preenchido.
-    // A verificação de feriado por API fica para uma etapa futura, como o
-    // próprio roteiro da Reunião 3 avisa.
+    // Feriado nacional NÃO é checado aqui: é validado pelo servidor com uma API externa.
 
-    // ---------- RESULTADO FINAL ----------
+    // ----- Bloco RESULTADO FINAL -----
+    // Tudo certo: avisa o demanda-api.js (por um evento), que faz o envio à API.
+    // Se algo estiver errado, o envio já foi bloqueado pelo preventDefault() lá em cima.
     if (valido) {
-      alert('Formulário válido! Redirecionando para a lista de demandas...');
-      // Ainda não existe backend, então não há dados de verdade sendo salvos.
-      // Este redirecionamento só simula o que aconteceria depois de criar/editar
-      // a demanda com sucesso: voltar para a tela de Listagem.
-      window.location.href = 'listagem_demandas.html';
+      formulario.dispatchEvent(new Event('formulario-valido'));
     }
-    // Se "valido" continuar "true" depois de todas as checagens acima, o
-    // formulário pode seguir; caso contrário, o envio já foi bloqueado lá no
-    // "evento.preventDefault()" no começo da função.
   });
 
   // ---------- FUNÇÕES AUXILIARES ----------
 
-  // Mostra uma mensagem de erro logo abaixo de um campo (input/select/textarea)
-  // e deixa a borda dele vermelha, pra chamar atenção visualmente.
+  // Mostra a mensagem de erro logo abaixo de um campo e deixa a borda vermelha.
   function mostrarErro(campo, mensagem) {
     campo.classList.add('campo-invalido');
     const erro = document.createElement('span');
@@ -182,12 +152,9 @@ document.addEventListener('DOMContentLoaded', function () {
     erro.textContent = mensagem;
     campo.insertAdjacentElement('afterend', erro);
   }
-  // "insertAdjacentElement('afterend', erro)" coloca a mensagem de erro logo
-  // depois do campo na estrutura do HTML, sem precisar reescrever a página toda.
 
-  // Mesma ideia da função acima, mas usada para os grupos de rádio (tipo e
-  // prioridade), onde o erro precisa aparecer depois do grupo inteiro de opções,
-  // e não depois de um único input.
+  // Igual à anterior, mas para grupos de rádio (tipo e prioridade): o erro vai
+  // depois do grupo inteiro, e não depois de um único input.
   function mostrarErroGrupo(grupoCampo, mensagem) {
     const erro = document.createElement('span');
     erro.className = 'erro-validacao';
@@ -195,17 +162,9 @@ document.addEventListener('DOMContentLoaded', function () {
     grupoCampo.appendChild(erro);
   }
 
-  // Remove todas as mensagens de erro e as bordas vermelhas deixadas por uma
-  // tentativa de envio anterior, preparando o formulário para uma nova checagem.
+  // Remove todas as mensagens e bordas vermelhas deixadas por um envio anterior.
   function limparErros() {
-    document.querySelectorAll('.erro-validacao').forEach(function (elemento) {
-      elemento.remove();
-    });
-    document.querySelectorAll('.campo-invalido').forEach(function (elemento) {
-      elemento.classList.remove('campo-invalido');
-    });
+    document.querySelectorAll('.erro-validacao').forEach(function (e) { e.remove(); });
+    document.querySelectorAll('.campo-invalido').forEach(function (e) { e.classList.remove('campo-invalido'); });
   }
-  // Essas duas buscas (querySelectorAll) pegam, respectivamente, todas as
-  // mensagens de erro e todos os campos marcados como inválidos na tela.
-
 });
