@@ -6,6 +6,9 @@
   Reunião 2: tela estática em HTML/CSS, sem integração com backend/banco.
   Reunião 3: os números passaram a ser calculados pelo dashboard.js
   a partir de dados fixos (mock), até a API de demandas existir.
+  Reunião 5: a tela não tem mais nenhum número fixo. O dashboard.js busca
+  os indicadores em GET /dashboard (API Express), que lê o banco Oracle,
+  e preenche os cards, os gráficos e as listas. Enquanto carrega, aparece "–".
 -->
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -24,28 +27,31 @@
       <a href="login.html">Login</a>
       <a href="dashboard.html" class="ativo">Dashboard</a>
       <a href="listagem_demandas.html">Demandas</a>
-      <a href="cadastro.html">Nova Demanda</a>
-      <a href="detalhes.html">Detalhes</a>
+      <a href="cadastrodemanda.html">Nova Demanda</a>
     </nav>
     <div class="usuario">Olá, Administrador</div>
   </header>
 
   <main class="conteudo">
-    <h1>Dashboard</h1>
+    <h1 id="titulo-dashboard">Dashboard</h1>
+
+    <!-- Mensagem de erro da API (400, 404, 500 ou servidor fora do ar).
+         Fica escondida e o dashboard.js mostra quando algo dá errado. -->
+    <p id="mensagem-erro" class="mensagem-erro" role="alert" hidden></p>
 
     <!-- Cards de resumo. Os números (ids) são preenchidos pelo dashboard.js -->
     <section class="cards-resumo">
       <div class="card">
         <span class="card-label">Total de demandas</span>
-        <span class="card-numero" id="total-demandas">28</span>
+        <span class="card-numero" id="total-demandas">–</span>
       </div>
       <div class="card status-aberta">
         <span class="card-label">Demandas críticas abertas</span>
-        <span class="card-numero" id="criticas-abertas">9</span>
+        <span class="card-numero" id="criticas-abertas">–</span>
       </div>
       <div class="card status-andamento">
         <span class="card-label">Próximas do prazo</span>
-        <span class="card-numero" id="proximas-prazo">14</span>
+        <span class="card-numero" id="proximas-prazo">–</span>
       </div>
     </section>
 
@@ -58,44 +64,45 @@
         <h2>Quantidade por status</h2>
         <div class="grafico-barras">
           <div class="coluna-barra" data-status="Aberta">
-            <div class="barra-vertical status-aberta" style="height: 100%;"></div>
-            <span class="valor-barra">9</span>
+            <div class="barra-vertical status-aberta"></div>
+            <span class="valor-barra">–</span>
             <span class="rotulo-barra">Aberta</span>
           </div>
           <div class="coluna-barra" data-status="Em andamento">
-            <div class="barra-vertical status-andamento" style="height: 70%;"></div>
-            <span class="valor-barra">7</span>
+            <div class="barra-vertical status-andamento"></div>
+            <span class="valor-barra">–</span>
             <span class="rotulo-barra">Andamento</span>
           </div>
           <div class="coluna-barra" data-status="Em revisão">
-            <div class="barra-vertical status-revisao" style="height: 44%;"></div>
-            <span class="valor-barra">4</span>
+            <div class="barra-vertical status-revisao"></div>
+            <span class="valor-barra">–</span>
             <span class="rotulo-barra">Revisão</span>
           </div>
           <div class="coluna-barra" data-status="Concluída">
-            <div class="barra-vertical status-concluida" style="height: 67%;"></div>
-            <span class="valor-barra">6</span>
+            <div class="barra-vertical status-concluida"></div>
+            <span class="valor-barra">–</span>
             <span class="rotulo-barra">Concluída</span>
           </div>
           <div class="coluna-barra" data-status="Cancelada">
-            <div class="barra-vertical status-cancelada" style="height: 22%;"></div>
-            <span class="valor-barra">2</span>
+            <div class="barra-vertical status-cancelada"></div>
+            <span class="valor-barra">–</span>
             <span class="rotulo-barra">Cancelada</span>
           </div>
         </div>
       </div>
 
       <div class="coluna-roscas">
-        <!-- Rosca de prioridades: as fatias são montadas pelo JS na div .donut-prioridade -->
+        <!-- Rosca de prioridades: as fatias são montadas pelo JS na div .donut-prioridade
+             e a quantidade de cada uma aparece na legenda (data-qtd-prioridade) -->
         <div class="painel">
           <h2>Quantidade por prioridade</h2>
           <div class="linha-rosca">
             <div class="donut donut-prioridade"></div>
             <ul class="legenda">
-              <li><span class="bolinha prioridade-critica"></span>Crítica</li>
-              <li><span class="bolinha prioridade-alta"></span>Alta</li>
-              <li><span class="bolinha prioridade-media"></span>Média</li>
-              <li><span class="bolinha prioridade-baixa"></span>Baixa</li>
+              <li><span class="bolinha prioridade-critica"></span>Crítica <strong class="qtd" data-qtd-prioridade="Crítica">–</strong></li>
+              <li><span class="bolinha prioridade-alta"></span>Alta <strong class="qtd" data-qtd-prioridade="Alta">–</strong></li>
+              <li><span class="bolinha prioridade-media"></span>Média <strong class="qtd" data-qtd-prioridade="Média">–</strong></li>
+              <li><span class="bolinha prioridade-baixa"></span>Baixa <strong class="qtd" data-qtd-prioridade="Baixa">–</strong></li>
             </ul>
           </div>
         </div>
@@ -106,20 +113,42 @@
           <div class="linha-rosca">
             <div class="donut donut-tipo"></div>
             <ul class="legenda">
-              <li><span class="bolinha tipo-tarefa"></span>Tarefa</li>
-              <li><span class="bolinha tipo-defeito"></span>Defeito</li>
-              <li><span class="bolinha tipo-melhoria"></span>Melhoria</li>
-              <li><span class="bolinha tipo-documentacao"></span>Documentação</li>
+              <li><span class="bolinha tipo-tarefa"></span>Tarefa <strong class="qtd" data-qtd-tipo="Tarefa">–</strong></li>
+              <li><span class="bolinha tipo-defeito"></span>Defeito <strong class="qtd" data-qtd-tipo="Defeito">–</strong></li>
+              <li><span class="bolinha tipo-melhoria"></span>Melhoria <strong class="qtd" data-qtd-tipo="Melhoria">–</strong></li>
+              <li><span class="bolinha tipo-documentacao"></span>Documentação <strong class="qtd" data-qtd-tipo="Documentação">–</strong></li>
             </ul>
           </div>
         </div>
       </div>
 
     </section>
+
+    <!-- Listas das demandas que pedem atenção. Cada título leva para a tela de detalhes. -->
+    <section class="duas-colunas">
+      <div class="painel">
+        <h2>Demandas críticas em aberto</h2>
+        <ul class="lista-demandas" id="lista-criticas">
+          <li class="lista-vazia">Carregando...</li>
+        </ul>
+      </div>
+      <div class="painel">
+        <h2>Próximas do prazo</h2>
+        <ul class="lista-demandas" id="lista-prazo">
+          <li class="lista-vazia">Carregando...</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Critérios usados nos indicadores (o texto vem da API) -->
+    <section class="criterios" aria-label="Critérios dos indicadores">
+      <p><strong>Em aberto:</strong> <span id="criterio-aberto">–</span></p>
+      <p><strong>Próximas do prazo:</strong> <span id="criterio-prazo">–</span></p>
+    </section>
   </main>
 
   <!-- Script no final do body para os elementos acima já existirem quando ele rodar -->
-  <script src="../js/dashboard.js"></script>
+  <script src="../JS/dashboard.js"></script>
 
 </body>
 </html>
