@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
-  "scripts": {
-     "start": "npx tsc-watch --onSuccess \"node --env-file=.env ./lib/index.js\"",
+    "scripts": {
+    "start": "npx tsc-watch --onSuccess \"node --env-file=.env ./lib/index.js\"",
     "testar-banco": "tsc && node --env-file=.env ./lib/banco/testarConexao.js",
+    "testar-permissoes": "tsc && node --env-file=.env ./lib/testes/testarPermissoes.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
