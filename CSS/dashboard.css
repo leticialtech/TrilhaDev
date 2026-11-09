@@ -1,6 +1,8 @@
 /*
   Estilo: Dashboard
   Autor: Letícia Leme Medeiros 26001789
+  Reunião 5: as roscas começam cinzas (sem dados fixos) e foram incluídos
+  os estilos da mensagem de erro, das listas de demandas e dos critérios.
 */
 
 :root {
@@ -138,7 +140,19 @@ body {
 
 .duas-colunas-desnivel {
   grid-template-columns: 1.3fr 1fr;
-  align-items: start;
+  align-items: stretch; /* as duas colunas ficam com a mesma altura */
+}
+
+/* O painel de status estica até o fim das duas roscas,
+   e o gráfico de barras cresce para ocupar o espaço que sobra */
+.duas-colunas-desnivel > .painel {
+  display: flex;
+  flex-direction: column;
+}
+
+.duas-colunas-desnivel .grafico-barras {
+  flex: 1;
+  min-height: 220px;
 }
 
 .coluna-roscas {
@@ -221,24 +235,11 @@ body {
   border-radius: 50%;
 }
 
-/* Fatias: crítica, alta, média, baixa */
-.donut-prioridade {
-  background: conic-gradient(
-    var(--vermelho) 0% 15%,
-    var(--laranja)  15% 40%,
-    var(--azul)     40% 75%,
-    var(--verde)    75% 100%
-  );
-}
-
-/* Fatias: tarefa, defeito, melhoria, documentação */
+/* As roscas começam cinzas; o dashboard.js monta as fatias com os dados da API
+   (ordem das fatias: crítica, alta, média, baixa / tarefa, defeito, melhoria, documentação) */
+.donut-prioridade,
 .donut-tipo {
-  background: conic-gradient(
-    var(--roxo)   0% 35%,
-    var(--vermelho)   35% 60%,
-    var(--verde)  60% 80%,
-    var(--laranja) 80% 100%
-  );
+  background: var(--grafite-claro);
 }
 
 .legenda {
@@ -254,6 +255,14 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Quantidade ao lado de cada item da legenda */
+.legenda .qtd {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--texto);
+  font-weight: 600;
 }
 
 .bolinha {
@@ -273,9 +282,83 @@ body {
 .tipo-melhoria { background: var(--verde); }
 .tipo-documentacao { background: var(--laranja); }
 
+/* Mensagem de erro da API (aparece só quando algo dá errado) */
+
+.mensagem-erro {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid var(--vermelho);
+  border-left: 4px solid var(--vermelho);
+  border-radius: 10px;
+  color: var(--texto);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+/* Listas de demandas críticas e próximas do prazo */
+
+.lista-demandas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.lista-demandas li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lista-demandas li:last-child {
+  border-bottom: none;
+}
+
+.lista-demandas a {
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lista-demandas a:hover,
+.lista-demandas a:focus-visible {
+  color: var(--roxo);
+  text-decoration: underline;
+}
+
+.info-demanda {
+  font-size: 12px;
+  color: var(--texto-fraco);
+}
+
+.lista-demandas .lista-vazia {
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+/* Critérios dos indicadores, no rodapé da página */
+
+.criterios {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-fraco);
+}
+
+.criterios strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
 /* Responsivo */
 
 @media (max-width: 700px) {
+  .conteudo {
+    padding: 20px 16px;
+  }
   .duas-colunas,
   .duas-colunas-desnivel {
     grid-template-columns: 1fr;

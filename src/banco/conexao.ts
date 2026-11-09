@@ -136,3 +136,11 @@ export async function encerrarBanco(): Promise<void> {
         poolPronto = undefined;
     }
 }
+
+// Empresta uma conexão do pool, para quem precisa usar conexao.execute() direto
+// (é o que o login e as permissões usam, pelo src/db.ts).
+// Quem pegar a conexão precisa devolver no final com: await conexao.close();
+export async function obterConexao(): Promise<oracledb.Connection> {
+    const pool = await obterPool();
+    return pool.getConnection();
+}
