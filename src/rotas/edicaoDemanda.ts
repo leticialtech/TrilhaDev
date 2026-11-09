@@ -12,8 +12,10 @@
 // - a data da última atualização é sempre definida pelo banco (SYSTIMESTAMP), nunca pela tela,
 //   e só muda quando alguma informação foi alterada de verdade (item 2.2.5).
 //   Clicar em "Salvar" sem mudar nada não mexe na data;
-// - a data de criação e o status nunca mudam por aqui (mudar status e cancelar são
-//   outras funcionalidades);
+// - a data de criação e o status nunca mudam por aqui;
+// - o prazo não pode ser uma data no passado nem cair em feriado nacional (consultado na
+//   BrasilAPI, em validacoes/validarDemanda.ts). Essas duas regras só são conferidas quando
+//   o prazo foi alterado: uma demanda antiga pode ter um prazo que já venceu;
 // - quem pode editar (item 2.1): o Administrador edita qualquer demanda, o Líder de Projeto
 //   só as dos projetos em que participa e o Membro da Equipe não edita.
 //
@@ -24,10 +26,12 @@
 //   403 - perfil sem permissão ou usuário fora do projeto da demanda
 //   404 - a demanda não existe
 //   500 - o banco de dados não respondeu
+//   503 - a API de feriados (BrasilAPI) não respondeu
 //
-// AINDA FALTA (outros cards do GitHub Projects), nos pontos marcados com "GANCHO":
-// - verificar se o prazo cai em feriado nacional (API externa, item 2.2.5);
-// - registrar o histórico das alterações de responsável, prioridade e prazo (item 2.2.7).
+// FICAM PARA AS OUTRAS FUNCIONALIDADES DA REUNIÃO 5 (cards próprios no GitHub Projects):
+// - alterar o STATUS (ciclo de vida) e cancelar: este PUT mantém o status como está;
+// - registrar o histórico das alterações de responsável, prioridade e prazo (item 2.2.7),
+//   no ponto marcado com "GANCHO" abaixo.
 
 import { Router, Request, Response } from "express";
 import { executar, transacao } from "../banco/conexao";
@@ -78,15 +82,15 @@ async function usuarioExiste(id: number): Promise<boolean> {
     return linhas.length > 0;
 }
 
-   // Lê o número da demanda na URL (/demandas/4 -> 4).
-   // Devolve null quando não é um número inteiro positivo (ex.: /demandas/abc).
-   // O tipo é "string | string[]" porque é assim que o Express 5 declara os parâmetros da URL.
-   function lerId(texto: string | string[]): number | null {
-       if (typeof texto !== "string" || !/^\d+$/.test(texto) || Number(texto) === 0) {
-           return null;
-       }
-       return Number(texto);
-   }
+// Lê o número da demanda na URL (/demandas/4 -> 4).
+// Devolve null quando não é um número inteiro positivo (ex.: /demandas/abc).
+// O tipo é "string | string[]" porque é assim que o Express 5 declara os parâmetros da URL.
+function lerId(texto: string | string[]): number | null {
+    if (typeof texto !== "string" || !/^\d+$/.test(texto) || Number(texto) === 0) {
+        return null;
+    }
+    return Number(texto);
+}
 
 const MENSAGEM_ID_INVALIDO = "O número da demanda deve ser um inteiro positivo. Exemplo: /demandas/1";
 
@@ -158,8 +162,17 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
             return;
         }
 
-        // VALIDAÇÕES dos campos: as mesmas do cadastro (validacoes/validarDemanda.ts)
-        const resultado = validarCampos(req.body);
+        // VALIDAÇÕES dos campos: as mesmas do cadastro (validacoes/validarDemanda.ts),
+        // incluindo prazo no passado e feriado nacional (só se o prazo foi alterado)
+        let resultado;
+        try {
+            resultado = await validarCampos(req.body, atual.prazo);
+        } catch {
+            res.status(503).json({
+                message: "Não foi possível consultar os feriados nacionais. Tente novamente mais tarde."
+            });
+            return;
+        }
         if ("erro" in resultado) {
             res.status(400).json({ message: resultado.erro });
             return;
@@ -179,8 +192,6 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
             res.status(400).json({ message: "O responsável informado não existe" });
             return;
         }
-
-        // GANCHO: aqui entra a checagem de feriado nacional no prazo (novos.prazo)
 
         // Nada mudou? Então não grava, e a data da última atualização continua a mesma
         const mudou =

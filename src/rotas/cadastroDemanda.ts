@@ -19,9 +19,18 @@ router.get("/projetos", (req: Request, res: Response) => {
 });
 
 // POST /demandas: cria uma demanda nova
-router.post("/demandas", (req: Request, res: Response) => {
+router.post("/demandas", async (req: Request, res: Response) => {
     // Valida tudo no servidor (título, descrição, tipo, prioridade, projeto, responsável e prazo)
-    const resultado = validarDemanda(req.body);
+    let resultado;
+
+    try {
+        resultado = await validarDemanda(req.body);
+    } catch {
+        return res.status(503).json({
+            message: "Não foi possível consultar os feriados nacionais. Tente novamente mais tarde."
+        });
+    }
+
     if ("erro" in resultado) {
         return res.status(400).json({ message: resultado.erro });
     }

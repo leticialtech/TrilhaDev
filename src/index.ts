@@ -6,12 +6,15 @@
 
 import express, {Request, Response } from "express";
 import cors from "cors"; // Importa o middleware CORS
+
 // Arquivos de rotas (pasta src/rotas)
 import rotasLogin from "./rotas/login";
 import rotasDashboard from "./rotas/dashboard";
 import rotasCadastroDemanda from "./rotas/cadastroDemanda";
 import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 import rotasListagemDemandas from "./rotas/listagemDemandas";
+import rotasCadastroDemanda from "./rotas/cadastroDemanda";
+import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 
 const app = express();
 
@@ -31,6 +34,8 @@ app.use(rotasDashboard);
 app.use(rotasCadastroDemanda);
 app.use(rotasEdicaoDemanda);
 app.use(rotasListagemDemandas);
+app.use(rotasCadastroDemanda);
+app.use(rotasEdicaoDemanda);
 
 // Rota inexistente
 app.use((req: Request, res: Response) => {

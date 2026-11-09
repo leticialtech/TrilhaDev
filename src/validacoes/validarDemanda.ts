@@ -10,8 +10,12 @@
 // inválidos mesmo que a requisição não venha das telas do sistema.
 // Salvar em src/validacoes/validarDemanda.ts.
 //
-// São duas funções:
-// - validarCampos(): confere os campos (obrigatórios, tamanhos, valores permitidos, data).
+// O prazo não pode ser uma data no passado nem cair em feriado nacional (item 2.2.5).
+// Os feriados são consultados na BrasilAPI. Se a BrasilAPI não responder, as funções
+// abaixo lançam um erro, e a rota devolve 503 ("tente novamente mais tarde").
+//
+// São duas funções (as duas são async por causa da consulta de feriados):
+// - validarCampos(): confere os campos (obrigatórios, tamanhos, valores permitidos, prazo).
 //   Não procura projeto nem responsável em lugar nenhum: quem chama confere no banco
 //   (é o que a edição faz, em rotas/edicaoDemanda.ts);
 // - validarDemanda(): validarCampos() + confere projeto e responsável nos dados em
@@ -19,6 +23,7 @@
 
 import { usuarios, projetos } from "../dados/dadosTeste";
 import { TIPOS, PRIORIDADES, TipoDemanda, Prioridade } from "../tipos";
+import * as https from "https";
 
 // Tamanhos máximos (os mesmos do maxlength usado nos formulários)
 const TITULO_MAX = 120;
@@ -45,9 +50,58 @@ function idValido(valor: unknown): boolean {
         && Number(valor) > 0;
 }
 
+// Consulta os feriados nacionais do ano informado na BrasilAPI
+function consultarFeriadoNacional(prazo: string): Promise<{ date: string; name: string } | null> {
+    return new Promise((resolve, reject) => {
+        const ano = prazo.slice(0, 4);
+        const url = `https://brasilapi.com.br/api/feriados/v1/${ano}`;
+
+        const requisicao = https.get(url, (resposta) => {
+            let corpoResposta = "";
+
+            resposta.setEncoding("utf8");
+
+            resposta.on("data", (parte: string) => {
+                corpoResposta += parte;
+            });
+
+            resposta.on("end", () => {
+                if (resposta.statusCode !== 200) {
+                    return reject(new Error("Não foi possível consultar os feriados nacionais"));
+                }
+
+                try {
+                    const feriados = JSON.parse(corpoResposta) as { date: string; name: string }[];
+
+                    if (!Array.isArray(feriados)) {
+                        return reject(new Error("Resposta inválida da API de feriados"));
+                    }
+
+                    const feriado = feriados.find((item) => item.date === prazo);
+                    resolve(feriado || null);
+                } catch {
+                    reject(new Error("Não foi possível interpretar a resposta da API de feriados"));
+                }
+            });
+        });
+
+        // Evita que a requisição fique aguardando indefinidamente
+        requisicao.setTimeout(8000, () => {
+            requisicao.destroy(new Error("Tempo esgotado ao consultar os feriados"));
+        });
+
+        requisicao.on("error", reject);
+    });
+}
+
 // Confere os campos do corpo recebido; devolve a primeira mensagem de erro encontrada ou os dados válidos.
 // O projeto e o responsável só são conferidos como números aqui: se existem, quem chama confere.
-export function validarCampos(corpo: any): ResultadoValidacao {
+//
+// prazoAtual: usado só na edição, com o prazo que a demanda já tem no banco.
+// Se o prazo não foi alterado, não conferimos de novo se é passado ou feriado:
+// uma demanda antiga pode ter um prazo que já venceu, e isso não pode impedir de editar
+// o título, por exemplo (a tela de edição faz a mesma coisa em validacao.js).
+export async function validarCampos(corpo: any, prazoAtual: string | null = null): Promise<ResultadoValidacao> {
     const { titulo, descricao, tipo, prioridade, projetoId, responsavelId, prazo } = corpo || {};
 
     // Título: obrigatório (texto não vazio) e com tamanho máximo
@@ -104,10 +158,30 @@ export function validarCampos(corpo: any): ResultadoValidacao {
     if (prazo !== undefined && prazo !== null && prazo !== "") {
         const formatoOk = typeof prazo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(prazo);
         const data = formatoOk ? new Date(prazo) : null;
+
         // Compara de volta para recusar datas impossíveis (ex.: 2026-02-30)
         if (!data || isNaN(data.getTime()) || data.toISOString().slice(0, 10) !== prazo) {
             return { erro: "Prazo inválido. Use o formato AAAA-MM-DD com uma data real" };
         }
+
+        // Passado e feriado só são conferidos quando o prazo é novo ou foi alterado
+        if (prazo !== prazoAtual) {
+            // Não permite prazo anterior à data atual
+            const agora = new Date();
+            const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+
+            if (prazo < hoje) {
+                return { erro: "O prazo não pode ser uma data no passado" };
+            }
+
+            // Consulta a BrasilAPI para verificar se o prazo é um feriado nacional
+            const feriado = await consultarFeriadoNacional(prazo);
+
+            if (feriado) {
+                return { erro: `O prazo não pode ser um feriado nacional: ${feriado.name}` };
+            }
+        }
+
         prazoFinal = prazo;
     }
 
@@ -126,8 +200,8 @@ export function validarCampos(corpo: any): ResultadoValidacao {
 
 // Validação usada pelo cadastro (POST /demandas), que ainda guarda as demandas em memória:
 // confere os campos e, nas listas do dadosTeste, se o projeto e o responsável existem.
-export function validarDemanda(corpo: any): ResultadoValidacao {
-    const resultado = validarCampos(corpo);
+export async function validarDemanda(corpo: any): Promise<ResultadoValidacao> {
+    const resultado = await validarCampos(corpo);
     if ("erro" in resultado) {
         return resultado;
     }
