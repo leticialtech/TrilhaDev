@@ -4,46 +4,34 @@
   Arquivo: detalhes_demanda.js
   Tela: Detalhes da Demanda (HTML/detalhes_demanda.html)
   Projeto Integrador II - Reuniao 3: validacoes em JavaScript
+                          Reuniao 5: integracao da tela com a API
 
   O que este arquivo faz:
-    1. Novo comentario (escopo 2.2.6): impede envio vazio ou so com espacos,
-       confere o tamanho minimo e maximo e, se estiver tudo certo, adiciona o
-       comentario na lista com o nome do usuario e a data/hora do registro.
-    2. Alterar status (escopo 2.2.3 e 2.2.4): aceita apenas os cinco status
-       previstos e somente as transicoes validas do ciclo de vida da demanda.
-    3. Perfil do usuario (escopo 2.1): o Funcionario so pode fazer as
-       transicoes Aberta -> Em andamento e Em andamento -> Em revisao.
-    4. Cancelar demanda (escopo 2.2.8): pede confirmacao antes, porque a
-       demanda nao e excluida, apenas passa para o status Cancelada.
-    Toda mudanca de status gera uma entrada no historico (escopo 2.2.7).
+    1. Carrega a demanda (GET /demandas/:id) e os comentarios
+       (GET /demandas/:id/comentarios) e preenche a tela com os dados do banco.
+       O id vem do endereco da pagina: detalhes_demanda.html?id=3
+    2. Novo comentario (escopo 2.2.6): valida o texto (vazio, minimo e maximo)
+       e envia para POST /demandas/:id/comentarios. O comentario so aparece na
+       lista depois que a API confirma que ele foi gravado.
+    3. Alterar status e cancelar (escopo 2.2.4, 2.2.8 e 2.1): continuam as
+       validacoes da Reuniao 3 (transicoes do ciclo de vida e regras do perfil).
+       PENDENTE: a API ainda nao tem rota para gravar a mudanca de status nem o
+       cancelamento, entao a tela avisa isso em vez de fingir que salvou.
+    Toda mensagem de erro da API (400, 401, 403, 404, 500) aparece na tela,
+    e nao so no console.
 
-  Ainda nao existe integracao com o backend: os dados ficam so na pagina
-  e voltam ao estado inicial quando ela e recarregada.
+  Usa as funcoes do JS/sessao.js (Sabrina): exibirLogin(), criarCabecalhos() e API_URL.
 */
 
 document.addEventListener('DOMContentLoaded', function () {
 
   // ===================================================================
-  // DADOS DA TELA (mock)
+  // CONSTANTES DA TELA
   // ===================================================================
 
-  // Usuario logado neste mock. Para testar as regras do perfil Funcionario,
-  // basta trocar o perfil para 'funcionario' e recarregar a pagina.
-  const USUARIO_LOGADO = {
-    nome: 'João Pedro',
-    iniciais: 'JP',
-    perfil: 'gerente'          // 'administrador', 'gerente' ou 'funcionario'
-  };
-
-  // Nome exibido de cada perfil (o mesmo usado nos badges da identidade visual)
-  const NOMES_PERFIL = {
-    administrador: 'Administrador',
-    gerente: 'Gerente',
-    funcionario: 'Funcionário'
-  };
-
   // Os unicos cinco status aceitos pelo sistema (escopo 2.2.3).
-  // A chave e o valor usado no <select>; o nome e o texto mostrado na tela.
+  // A chave e o valor usado no <select> e nas classes do CSS; o valor e o nome
+  // que a API usa e que aparece na tela.
   const STATUS = {
     aberta:    'Aberta',
     andamento: 'Em andamento',
@@ -62,24 +50,41 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelada: []
   };
 
-  // Transicoes que o Funcionario pode fazer (escopo 2.1.3 e 2.2.4).
-  // As demais ficam restritas ao Gerente e ao Administrador.
-  const TRANSICOES_FUNCIONARIO = {
+  // Transicoes que o Membro da Equipe pode fazer (escopo 2.1.3 e 2.2.4),
+  // e so nas demandas em que ele e o responsavel.
+  // As demais ficam restritas ao Lider de Projeto e ao Administrador.
+  const TRANSICOES_MEMBRO = {
     aberta:    ['andamento'],
     andamento: ['revisao']
   };
 
+  // Classe do CSS de cada perfil (cores dos badges e avatares)
+  const CLASSE_PERFIL = {
+    'Administrador':    'administrador',
+    'Líder de Projeto': 'lider',
+    'Membro da Equipe': 'membro'
+  };
+
+  // Classe do CSS de cada prioridade
+  const CLASSE_PRIORIDADE = {
+    'Crítica': 'critica',
+    'Alta':    'alta',
+    'Média':   'media',
+    'Baixa':   'baixa'
+  };
+
   // Limites do comentario. O maximo tambem esta no atributo maxlength do HTML;
   // repetimos aqui para mostrar a mensagem certa e para nao depender so do HTML.
+  // A API confere os mesmos limites.
   const COMENTARIO_MIN = 5;
   const COMENTARIO_MAX = 500;
-
-  // Status com que a demanda chega na tela (o mesmo que esta no HTML)
-  let statusAtual = 'andamento';
 
   // ===================================================================
   // ELEMENTOS DA PAGINA
   // ===================================================================
+
+  const avisoPagina     = document.getElementById('aviso-pagina');
+  const conteudoDemanda = document.getElementById('conteudo-demanda');
 
   const formComentario      = document.getElementById('form-comentario');
   const campoComentario     = document.getElementById('comentario');
@@ -87,25 +92,119 @@ document.addEventListener('DOMContentLoaded', function () {
   const contadorCaracteres  = document.getElementById('contador-caracteres');
   const listaComentarios    = document.getElementById('lista-comentarios');
   const contadorComentarios = document.getElementById('contador-comentarios');
+  const botaoComentar       = document.getElementById('btn-comentar');
 
-  const formStatus      = document.getElementById('form-status');
-  const campoStatus     = document.getElementById('novo-status');
-  const erroStatus      = document.getElementById('erro-status');
-  const notaTransicoes  = document.getElementById('nota-transicoes');
-  const mensagemAcao    = document.getElementById('mensagem-acao');
-  const botaoCancelar   = document.getElementById('btn-cancelar');
-
-  const cardDemanda     = document.getElementById('card-demanda');
-  const badgeStatus     = document.getElementById('badge-status');
-  const infoStatus      = document.getElementById('info-status');
-  const infoAtualizacao = document.getElementById('info-atualizacao');
-  const listaHistorico  = document.getElementById('lista-historico');
-
-  // Mostra, ja ao abrir a pagina, quais status podem vir a seguir
-  atualizarNotaTransicoes();
+  const formStatus     = document.getElementById('form-status');
+  const campoStatus    = document.getElementById('novo-status');
+  const erroStatus     = document.getElementById('erro-status');
+  const notaTransicoes = document.getElementById('nota-transicoes');
+  const mensagemAcao   = document.getElementById('mensagem-acao');
+  const botaoEditar    = document.getElementById('btn-editar');
+  const botaoCancelar  = document.getElementById('btn-cancelar');
 
   // ===================================================================
-  // 1. NOVO COMENTARIO
+  // INICIO: usuario logado e id da demanda
+  // ===================================================================
+
+  // Sem login, o exibirLogin() manda para a tela de login
+  const usuario = exibirLogin();
+  if (!usuario) {
+    return;
+  }
+  mostrarUsuarioNoTopo(usuario);
+
+  // Le o ?id= do endereco. So aceita numero inteiro positivo (a API confere de novo).
+  const textoId = new URLSearchParams(window.location.search).get('id');
+  if (!textoId || !/^[1-9][0-9]*$/.test(textoId)) {
+    mostrarAvisoPagina('Nenhuma demanda selecionada. Abra os detalhes a partir da listagem de demandas.');
+    return;
+  }
+  const idDemanda = Number(textoId);
+
+  // Dados da demanda que vieram da API (preenchido em carregarDemanda)
+  let demanda = null;
+  // Status atual como chave do STATUS ('aberta', 'andamento'...)
+  let statusAtual = null;
+
+  carregarDemanda();
+
+  // ===================================================================
+  // 1. CARREGAR A DEMANDA E OS COMENTARIOS
+  // ===================================================================
+
+  async function carregarDemanda() {
+    try {
+      demanda = await chamarApi('/demandas/' + idDemanda);
+    } catch (erro) {
+      // 401, 403, 404, API desligada...: a mensagem aparece no lugar da demanda
+      mostrarAvisoPagina(erro.message);
+      return;
+    }
+
+    preencherDemanda(demanda);
+    avisoPagina.hidden = true;
+    conteudoDemanda.hidden = false;
+
+    carregarComentarios();
+  }
+
+  // Coloca cada campo da demanda no seu lugar na tela.
+  // Tudo entra com textContent: um texto vindo do banco nunca e executado como HTML.
+  function preencherDemanda(d) {
+    document.title = d.titulo + ' · demandas.app';
+
+    texto('codigo-demanda', 'DM-' + String(d.id).padStart(4, '0'));
+    texto('titulo-demanda', d.titulo);
+    texto('texto-descricao', d.descricao);
+    texto('tag-tipo', d.tipo);
+    texto('info-tipo', d.tipo);
+    texto('info-projeto', d.projeto);
+    texto('info-criacao', formatarDataHora(d.dataCriacao));
+    texto('info-atualizacao', formatarDataHora(d.dataAtualizacao));
+    texto('info-prazo', d.prazo ? formatarData(d.prazo) : 'Sem prazo definido');
+
+    // Prioridade: os dois badges (cabecalho e card de informacoes)
+    const classePrioridade = CLASSE_PRIORIDADE[d.prioridade] || '';
+    preencherBadge('badge-prioridade', 'prioridade ' + classePrioridade, 'Prioridade ' + d.prioridade.toLowerCase());
+    preencherBadge('info-prioridade', 'prioridade ' + classePrioridade, d.prioridade);
+
+    // Responsavel: pode estar em branco (escopo 2.2.5)
+    const campoResponsavel = document.getElementById('info-responsavel');
+    campoResponsavel.textContent = '';
+    if (d.responsavel) {
+      const caixa = criar('span', 'responsavel');
+      caixa.append(criar('span', 'avatar-mini ' + classePerfil(d.responsavelPerfil), iniciais(d.responsavel)), d.responsavel);
+      campoResponsavel.append(caixa);
+    } else {
+      campoResponsavel.textContent = 'Sem responsável';
+    }
+
+    // Status e acoes permitidas para o perfil de quem esta logado
+    aplicarStatus(chaveDoStatus(d.status));
+
+    if (podeGerenciar()) {
+      botaoEditar.href = 'edicaodemanda.html?id=' + d.id;
+      botaoEditar.hidden = false;
+      botaoCancelar.hidden = false;
+    }
+  }
+
+  async function carregarComentarios() {
+    try {
+      const comentarios = await chamarApi('/demandas/' + idDemanda + '/comentarios');
+      listaComentarios.textContent = '';
+      comentarios.forEach(function (comentario) {
+        listaComentarios.append(criarItemComentario(comentario));
+      });
+      atualizarContadorComentarios();
+    } catch (erro) {
+      listaComentarios.textContent = '';
+      listaComentarios.append(criar('li', 'lista-vazia erro', erro.message));
+    }
+  }
+
+  // ===================================================================
+  // 2. NOVO COMENTARIO
   // ===================================================================
 
   // Contador de caracteres atualizado enquanto o usuario digita.
@@ -115,84 +214,93 @@ document.addEventListener('DOMContentLoaded', function () {
     limparErro(campoComentario, erroComentario);
   });
 
-  formComentario.addEventListener('submit', function (evento) {
+  formComentario.addEventListener('submit', async function (evento) {
     // Impede o envio padrao do formulario: quem decide se pode enviar e a validacao
     evento.preventDefault();
 
     // trim() remove os espacos do inicio e do fim. Assim, um comentario
     // digitado so com espacos ou quebras de linha conta como vazio.
-    const texto = campoComentario.value.trim();
+    const textoComentario = campoComentario.value.trim();
 
-    if (texto.length === 0) {
+    if (textoComentario.length === 0) {
       mostrarErro(campoComentario, erroComentario, 'Escreva o comentário antes de publicar.');
       return;
     }
-    if (texto.length < COMENTARIO_MIN) {
+    if (textoComentario.length < COMENTARIO_MIN) {
       mostrarErro(campoComentario, erroComentario,
         'O comentário precisa ter pelo menos ' + COMENTARIO_MIN + ' caracteres.');
       return;
     }
-    if (texto.length > COMENTARIO_MAX) {
+    if (textoComentario.length > COMENTARIO_MAX) {
       mostrarErro(campoComentario, erroComentario,
         'O comentário pode ter no máximo ' + COMENTARIO_MAX + ' caracteres.');
       return;
     }
 
-    // Chegou aqui: comentario valido
-    adicionarComentario(texto);
+    // Chegou aqui: comentario valido. Envia para a API.
+    // O botao fica desativado ate a resposta, para nao gravar o mesmo comentario duas vezes.
+    botaoComentar.disabled = true;
+    try {
+      const novo = await chamarApi('/demandas/' + idDemanda + '/comentarios', {
+        method: 'POST',
+        body: JSON.stringify({ texto: textoComentario })
+      });
 
-    // Limpa o formulario para um proximo comentario.
-    // (o erro e apagado aqui porque o reset() nao dispara o evento 'input')
-    formComentario.reset();
-    contadorCaracteres.textContent = '0/' + COMENTARIO_MAX;
-    limparErro(campoComentario, erroComentario);
+      // A API devolve o comentario gravado, com autor e data/hora do servidor.
+      // A lista mostra o mais recente primeiro, entao o novo entra no topo.
+      const vazio = listaComentarios.querySelector('.lista-vazia');
+      if (vazio) {
+        vazio.remove();
+      }
+      listaComentarios.prepend(criarItemComentario(novo));
+      atualizarContadorComentarios();
+
+      // Limpa o formulario para um proximo comentario.
+      // (o erro e apagado aqui porque o reset() nao dispara o evento 'input')
+      formComentario.reset();
+      contadorCaracteres.textContent = '0/' + COMENTARIO_MAX;
+      limparErro(campoComentario, erroComentario);
+    } catch (erro) {
+      // Mensagem da API (ex.: 400 texto invalido, 404 demanda nao existe) embaixo do campo
+      mostrarErro(campoComentario, erroComentario, erro.message);
+    } finally {
+      botaoComentar.disabled = false;
+    }
   });
 
-  // Monta o novo comentario com a mesma estrutura dos comentarios do HTML.
-  // O texto e colocado com textContent (e nao innerHTML) para que qualquer
-  // codigo digitado pelo usuario apareca como texto e nunca seja executado.
-  function adicionarComentario(texto) {
-    const item = document.createElement('li');
-    item.className = 'comentario';
+  // Monta um item da lista de comentarios a partir do que a API devolveu:
+  // { id, texto, dataHora, usuarioId, usuario, perfil }
+  function criarItemComentario(comentario) {
+    const classe = classePerfil(comentario.perfil);
 
-    const avatar = document.createElement('span');
-    avatar.className = 'avatar-comentario ' + USUARIO_LOGADO.perfil;
-    avatar.textContent = USUARIO_LOGADO.iniciais;
+    const item = criar('li', 'comentario');
+    const avatar = criar('span', 'avatar-comentario ' + classe, iniciais(comentario.usuario));
 
-    const corpo = document.createElement('div');
-    corpo.className = 'comentario-corpo';
+    const cabecalho = criar('div', 'comentario-cabecalho');
+    cabecalho.append(
+      criar('span', 'comentario-autor', comentario.usuario),
+      criar('span', 'badge-perfil ' + classe, comentario.perfil),
+      // Data e hora sao obrigatorias em todo comentario (escopo 2.2.6)
+      criar('span', 'comentario-data', formatarDataHora(comentario.dataHora))
+    );
 
-    const cabecalho = document.createElement('div');
-    cabecalho.className = 'comentario-cabecalho';
+    const corpo = criar('div', 'comentario-corpo');
+    corpo.append(cabecalho, criar('p', 'comentario-texto', comentario.texto));
 
-    const autor = document.createElement('span');
-    autor.className = 'comentario-autor';
-    autor.textContent = USUARIO_LOGADO.nome;
-
-    const badge = document.createElement('span');
-    badge.className = 'badge-perfil ' + USUARIO_LOGADO.perfil;
-    badge.textContent = NOMES_PERFIL[USUARIO_LOGADO.perfil];
-
-    // Data e hora sao obrigatorias em todo comentario (escopo 2.2.6)
-    const data = document.createElement('span');
-    data.className = 'comentario-data';
-    data.textContent = dataHoraAtual();
-
-    const paragrafo = document.createElement('p');
-    paragrafo.className = 'comentario-texto';
-    paragrafo.textContent = texto;
-
-    cabecalho.append(autor, badge, data);
-    corpo.append(cabecalho, paragrafo);
     item.append(avatar, corpo);
+    return item;
+  }
 
-    // A lista mostra o mais recente primeiro, entao o novo entra no topo
-    listaComentarios.prepend(item);
-    contadorComentarios.textContent = listaComentarios.children.length;
+  function atualizarContadorComentarios() {
+    const total = listaComentarios.querySelectorAll('.comentario').length;
+    contadorComentarios.textContent = total;
+    if (total === 0 && !listaComentarios.querySelector('.lista-vazia')) {
+      listaComentarios.append(criar('li', 'lista-vazia', 'Nenhum comentário ainda. Seja o primeiro a comentar.'));
+    }
   }
 
   // ===================================================================
-  // 2. ALTERAR STATUS
+  // 3. ALTERAR STATUS
   // ===================================================================
 
   campoStatus.addEventListener('change', function () {
@@ -233,14 +341,9 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    const statusAnterior = statusAtual;
-    aplicarStatus(novoStatus);
-    registrarHistorico(
-      'alterou o status da demanda de',
-      STATUS[statusAnterior], STATUS[novoStatus], novoStatus
-    );
-    mensagemAcao.textContent = 'Status alterado para ' + STATUS[novoStatus] + '.';
-    formStatus.reset();
+    // PENDENTE: a mudanca e valida, mas ainda nao existe rota na API para grava-la
+    avisarAcaoPendente('A mudança para ' + STATUS[novoStatus] + ' é permitida, mas ainda não é gravada: ' +
+      'a rota da API para alterar o status está em desenvolvimento.');
   });
 
   // Confere se a transicao de "atual" para "novo" e permitida.
@@ -268,10 +371,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Transicao valida no ciclo de vida: falta conferir o perfil (escopo 2.1)
-    if (USUARIO_LOGADO.perfil === 'funcionario') {
-      const permitidas = TRANSICOES_FUNCIONARIO[atual] || [];
+    if (!podeGerenciar()) {
+      if (demanda.responsavelId !== usuario.id) {
+        return 'O perfil Membro da Equipe só pode mudar o status das demandas em que é o responsável.';
+      }
+      const permitidas = TRANSICOES_MEMBRO[atual] || [];
       if (!permitidas.includes(novo)) {
-        return 'O perfil Funcionário não pode mudar o status de ' +
+        return 'O perfil Membro da Equipe não pode mudar o status de ' +
                STATUS[atual] + ' para ' + STATUS[novo] + '.';
       }
     }
@@ -279,21 +385,16 @@ document.addEventListener('DOMContentLoaded', function () {
     return null;
   }
 
-  // Atualiza tudo o que mostra o status na tela
+  // Mostra o status em todos os lugares da tela e ajusta os controles
   function aplicarStatus(novoStatus) {
     statusAtual = novoStatus;
 
     // Barra de 4px do card principal: troca a classe status-...
-    cardDemanda.className = 'card card-demanda status-' + novoStatus;
+    document.getElementById('card-demanda').className = 'card card-demanda status-' + novoStatus;
 
     // Os dois badges de status (cabecalho e card de informacoes)
-    [badgeStatus, infoStatus].forEach(function (badge) {
-      badge.className = 'status-badge ' + novoStatus;
-      badge.lastChild.textContent = STATUS[novoStatus];
-    });
-
-    // A data da ultima atualizacao muda sempre que algo relevante e alterado (escopo 2.2.5)
-    infoAtualizacao.textContent = dataHoraAtual();
+    preencherBadge('badge-status', 'status-badge ' + novoStatus, STATUS[novoStatus]);
+    preencherBadge('info-status', 'status-badge ' + novoStatus, STATUS[novoStatus]);
 
     atualizarNotaTransicoes();
 
@@ -311,10 +412,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     notaTransicoes.textContent = '';
-    notaTransicoes.append('Status atual: ');
-    const forte = document.createElement('strong');
-    forte.textContent = STATUS[statusAtual];
-    notaTransicoes.append(forte, '. ');
+    notaTransicoes.append('Status atual: ', criar('strong', '', STATUS[statusAtual]), '. ');
 
     if (proximos.length > 0) {
       notaTransicoes.append('Pode ir para: ' + proximos.join(', ') + '.');
@@ -324,7 +422,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ===================================================================
-  // 3. CANCELAR DEMANDA
+  // 4. CANCELAR DEMANDA
   // ===================================================================
 
   botaoCancelar.addEventListener('click', function () {
@@ -344,9 +442,9 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    // Somente Gerente e Administrador podem cancelar (escopo 2.1)
-    if (USUARIO_LOGADO.perfil === 'funcionario') {
-      mostrarErro(campoStatus, erroStatus, 'O perfil Funcionário não pode cancelar demandas.');
+    // Somente Lider de Projeto e Administrador podem cancelar (escopo 2.1)
+    if (!podeGerenciar()) {
+      mostrarErro(campoStatus, erroStatus, 'O perfil Membro da Equipe não pode cancelar demandas.');
       return;
     }
 
@@ -360,52 +458,74 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    aplicarStatus('cancelada');
-    registrarHistorico('cancelou a demanda.', null, null, 'cancelada');
-    mensagemAcao.textContent = 'Demanda cancelada.';
-    formStatus.reset();
-  }
-
-  // ===================================================================
-  // HISTORICO DE ALTERACOES (escopo 2.2.7)
-  // ===================================================================
-
-  // Adiciona uma entrada no topo da linha do tempo, no formato do escopo:
-  // "Joao alterou o status da demanda de Aberta para Em andamento."
-  function registrarHistorico(acao, de, para, statusCor) {
-    const item = document.createElement('li');
-    item.className = 'timeline-item';
-
-    const ponto = document.createElement('span');
-    ponto.className = 'timeline-ponto cor-' + statusCor;
-
-    const texto = document.createElement('p');
-    texto.className = 'timeline-texto';
-
-    const nome = document.createElement('strong');
-    nome.textContent = USUARIO_LOGADO.nome;
-    texto.append(nome, ' ' + acao);
-
-    // Quando ha valor antigo e novo, escreve "de X para Y."
-    if (de && para) {
-      const antes = document.createElement('em');
-      antes.textContent = de;
-      const depois = document.createElement('em');
-      depois.textContent = para;
-      texto.append(' ', antes, ' para ', depois, '.');
-    }
-
-    const data = document.createElement('span');
-    data.className = 'timeline-data';
-    data.textContent = dataHoraAtual();
-
-    item.append(ponto, texto, data);
-    listaHistorico.prepend(item);
+    // PENDENTE: ainda nao existe rota na API para gravar o cancelamento
+    avisarAcaoPendente('O cancelamento ainda não é gravado: a rota da API para cancelar a demanda está em desenvolvimento.');
   }
 
   // ===================================================================
   // FUNCOES DE APOIO
   // ===================================================================
+
+  // Chama a API e devolve o JSON da resposta.
+  // Se a API responder com erro (400, 401, 403, 404, 500) ou estiver desligada,
+  // lanca um Error com a mensagem para mostrar na tela.
+  async function chamarApi(caminho, opcoes) {
+    let resposta;
+    try {
+      resposta = await fetch(API_URL + caminho, Object.assign({ headers: criarCabecalhos() }, opcoes));
+    } catch (erro) {
+      // fetch so cai aqui quando nem chegou no servidor (API desligada, endereco errado...)
+      console.error(erro);
+      throw new Error('Não foi possível conectar com a API. Confira se o servidor está rodando (npm start).');
+    }
+
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch {
+      // a resposta nao veio em JSON; tratada abaixo como resposta inesperada
+    }
+
+    if (!resposta.ok) {
+      const mensagem = dados && dados.message ? dados.message : 'a API respondeu de um jeito inesperado.';
+      throw new Error('Erro ' + resposta.status + ': ' + mensagem);
+    }
+    if (dados === null) {
+      throw new Error('A API respondeu de um jeito inesperado.');
+    }
+    return dados;
+  }
+
+  // Administrador e Lider de Projeto gerenciam as demandas (escopo 2.1)
+  function podeGerenciar() {
+    return usuario.perfil === 'Administrador' || usuario.perfil === 'Líder de Projeto';
+  }
+
+  // Badge de perfil e iniciais de quem esta logado, no topo da pagina
+  function mostrarUsuarioNoTopo(u) {
+    const badge = document.getElementById('badge-perfil-topo');
+    badge.className = 'badge-perfil ' + classePerfil(u.perfil);
+    badge.textContent = u.perfil;
+
+    const avatar = document.getElementById('avatar-topo');
+    avatar.textContent = iniciais(u.nome);
+    avatar.title = u.nome;
+  }
+
+  // Esconde o conteudo e mostra uma mensagem no lugar (erro ao carregar a demanda)
+  function mostrarAvisoPagina(mensagem) {
+    conteudoDemanda.hidden = true;
+    avisoPagina.textContent = mensagem;
+    avisoPagina.classList.add('erro');
+    avisoPagina.hidden = false;
+  }
+
+  // Mensagem neutra (nao e erro do usuario) para as acoes que ainda nao gravam no banco
+  function avisarAcaoPendente(mensagem) {
+    mensagemAcao.textContent = mensagem;
+    mensagemAcao.classList.add('pendente');
+    formStatus.reset();
+  }
 
   // Mostra a mensagem de erro e marca o campo com borda vermelha
   function mostrarErro(campo, areaErro, mensagem) {
@@ -417,17 +537,63 @@ document.addEventListener('DOMContentLoaded', function () {
   function limparErro(campo, areaErro) {
     areaErro.textContent = '';
     campo.classList.remove('campo-invalido');
+    mensagemAcao.classList.remove('pendente');
   }
 
-  // Data e hora atuais no formato usado na tela: dd/mm/aaaa hh:mm
-  function dataHoraAtual() {
-    const agora = new Date();
-    // padStart(2, '0') coloca o zero na frente: 9 vira "09"
-    const dia    = String(agora.getDate()).padStart(2, '0');
-    const mes    = String(agora.getMonth() + 1).padStart(2, '0'); // janeiro e 0
-    const ano    = agora.getFullYear();
-    const hora   = String(agora.getHours()).padStart(2, '0');
-    const minuto = String(agora.getMinutes()).padStart(2, '0');
-    return dia + '/' + mes + '/' + ano + ' ' + hora + ':' + minuto;
+  // Cria um elemento com classe e texto (textContent: o texto nunca vira HTML)
+  function criar(tag, classe, conteudo) {
+    const elemento = document.createElement(tag);
+    if (classe) {
+      elemento.className = classe;
+    }
+    if (conteudo !== undefined) {
+      elemento.textContent = conteudo;
+    }
+    return elemento;
+  }
+
+  // Coloca um texto no elemento com esse id
+  function texto(id, valor) {
+    document.getElementById(id).textContent = valor;
+  }
+
+  // Badge com bolinha colorida: troca a classe e o texto (o ultimo <span> de dentro)
+  function preencherBadge(id, classe, valor) {
+    const badge = document.getElementById(id);
+    badge.className = classe;
+    badge.lastElementChild.textContent = valor;
+  }
+
+  // "Em andamento" -> "andamento" (chave usada no STATUS e nas classes do CSS)
+  function chaveDoStatus(nome) {
+    return Object.keys(STATUS).find(function (chave) {
+      return STATUS[chave] === nome;
+    });
+  }
+
+  function classePerfil(perfil) {
+    return CLASSE_PERFIL[perfil] || '';
+  }
+
+  // "Ana Paula Silva" -> "AS" (primeira letra do primeiro e do ultimo nome)
+  function iniciais(nome) {
+    const partes = String(nome || '').trim().split(/\s+/);
+    const primeira = partes[0] ? partes[0][0] : '';
+    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+    return (primeira + ultima).toUpperCase();
+  }
+
+  // "2026-08-26" -> "26/08/2026" (a API manda as datas como texto, sem fuso)
+  function formatarData(textoData) {
+    const [ano, mes, dia] = textoData.slice(0, 10).split('-');
+    return dia + '/' + mes + '/' + ano;
+  }
+
+  // "2026-08-12T14:22:05" -> "12/08/2026 14:22"
+  function formatarDataHora(textoData) {
+    if (!textoData) {
+      return '-';
+    }
+    return formatarData(textoData) + ' ' + textoData.slice(11, 16);
   }
 });

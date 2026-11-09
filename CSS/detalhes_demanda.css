@@ -31,6 +31,12 @@
   box-sizing: border-box;
 }
 
+/* O atributo hidden (usado pelo JavaScript para esconder o conteudo e os botoes)
+   precisa vencer os "display: flex/inline-flex" definidos nas classes abaixo */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;
@@ -136,8 +142,8 @@ body {
   white-space: nowrap;
 }
 .badge-perfil.administrador { background: #3D1F1F; color: #F59E9E; }
-.badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
-.badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
+.badge-perfil.lider         { background: #25213D; color: #9B91FF; }
+.badge-perfil.membro        { background: #1E293B; color: #60A5FA; }
 
 /* ---------- Card padrao da identidade ---------- */
 .card {
@@ -289,6 +295,7 @@ body {
   font-size: 14px;
   line-height: 1.7;
   margin: 0;
+  white-space: pre-line; /* mantem as quebras de linha da descricao vinda do banco */
 }
 .lista-descricao {
   margin: 12px 0 0;
@@ -385,8 +392,8 @@ body {
 }
 /* Mesmas cores dos badges de perfil, para o autor ser reconhecido de imediato */
 .avatar-comentario.administrador { background: #3D1F1F; color: #F59E9E; }
-.avatar-comentario.gerente       { background: #25213D; color: #9B91FF; }
-.avatar-comentario.funcionario   { background: #1E293B; color: #60A5FA; }
+.avatar-comentario.lider         { background: #25213D; color: #9B91FF; }
+.avatar-comentario.membro        { background: #1E293B; color: #60A5FA; }
 
 .comentario-cabecalho {
   display: flex;
@@ -409,6 +416,8 @@ body {
   font-size: 14px;
   line-height: 1.65;
   color: var(--texto);
+  white-space: pre-line;     /* mantem as quebras de linha digitadas no comentario */
+  overflow-wrap: anywhere;   /* palavra ou link muito longo quebra a linha em vez de vazar do card */
 }
 
 /* ---------- Formulario de novo comentario ---------- */
@@ -484,8 +493,8 @@ body {
   font-weight: 700;
 }
 .avatar-mini.administrador { background: #3D1F1F; color: #F59E9E; }
-.avatar-mini.gerente       { background: #25213D; color: #9B91FF; }
-.avatar-mini.funcionario   { background: #1E293B; color: #60A5FA; }
+.avatar-mini.lider         { background: #25213D; color: #9B91FF; }
+.avatar-mini.membro        { background: #1E293B; color: #60A5FA; }
 
 /* ---------- Botoes de acao ---------- */
 .grupo-acoes {
@@ -616,6 +625,38 @@ body {
 }
 .mensagem-sucesso:empty {
   display: none;
+}
+/* Acao valida que ainda nao e gravada pela API: aviso neutro, na cor de Em andamento */
+.mensagem-sucesso.pendente {
+  color: var(--status-andamento);
+  line-height: 1.5;
+}
+
+/* ---------- Reuniao 5: avisos da integracao com a API ---------- */
+
+/* Aviso no lugar da demanda: "Carregando..." ou o erro devolvido pela API */
+.aviso-pagina {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 0 0 20px;
+  color: var(--texto-secundario);
+}
+.aviso-pagina.erro {
+  border-color: var(--status-cancelada);
+  color: var(--status-cancelada);
+}
+
+/* Lista sem itens (sem comentarios, historico indisponivel ou erro ao carregar) */
+.lista-vazia {
+  list-style: none;
+  font-size: 13px;
+  color: var(--texto-secundario);
+  padding: 4px 0;
+}
+.lista-vazia.erro {
+  color: var(--status-cancelada);
 }
 
 /* Linha abaixo do campo de comentario: erro a esquerda, contador a direita */

@@ -8,6 +8,7 @@ import cors from "cors"; // Importa o middleware CORS
 // Arquivos de rotas (pasta src/rotas)
 import rotasLogin from "./rotas/login";
 import rotasDashboard from "./rotas/dashboard";
+import rotasDetalhesDemanda from "./rotas/detalhesDemanda"; // Nicolas (Aluno 5): detalhes e comentários
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/", (req: Request, res: Response) => {
 // Rotas de cada integrante
 app.use(rotasLogin);
 app.use(rotasDashboard);
+app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/comentarios
 
 // Rota inexistente
 app.use((req: Request, res: Response) => {
