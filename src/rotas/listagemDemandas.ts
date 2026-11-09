@@ -1,37 +1,87 @@
 // Rotas da tela de Listagem de Demandas - PI-II-TIME12
-// Reunião 4 - API com Express e TypeScript 
-// Autora: Beatriz Borelli Valadares 26001106
+// Reunião 4 - API com Express e TypeScript | Reunião 5 - dados lidos do banco Oracle
+// Autora: Beatriz Borelli Valadares (Aluna 3)
+//Ra; 26001106
 //
 // O que este arquivo faz:
-// - GET /demandas: lista as demandas (dados de teste em memória) com
+// - GET /demandas: lista as demandas (view VW_DEMANDA do Oracle) com
 //     filtros (query string): status, prioridade, tipo, responsavel (id), projeto (id)
-//     busca textual:          busca (procura no título e na descrição)
+//     busca textual:          busca (procura no título e na descrição, sem diferenciar
+//                             maiúscula/minúscula nem acento)
 //     ordenação:              ordenar = prioridade | criacao | prazo | status
 //   Exemplo: GET /demandas?tipo=Defeito&prioridade=Crítica&busca=login&ordenar=prazo
-// Salvar em src/rotas/listagemDemandas.ts e registrar no src/index.ts.
-
+//
+// Respostas:
+//   200 - lista de demandas (pode ser vazia)
+//   400 - algum parâmetro inválido (mensagem explica qual)
+//   500 - o banco de dados não respondeu
 
 import { Router, Request, Response } from "express";
-import { demandas, projetos, usuarios } from "../dados/dadosTeste";
+import { executar } from "../banco/conexao";
 import { TIPOS, PRIORIDADES, STATUS } from "../tipos";
 
 const router = Router(); // agrupa as rotas deste arquivo (igual ao rotas/login.ts)
 
 const BUSCA_MAX = 100; // mesmo limite do campo de busca na tela
-const ORDENACOES = ["prioridade", "criacao", "prazo", "status"];
+
+// Ordenações aceitas. O texto do ORDER BY vem daqui (lista fechada), nunca do usuário.
+// id_prioridade e id_status já seguem a ordem do escopo (Crítica -> Baixa, Aberta -> Cancelada).
+const ORDENACOES: Record<string, string> = {
+    prioridade: "id_prioridade ASC, data_criacao DESC",
+    criacao: "data_criacao DESC",
+    prazo: "prazo ASC NULLS LAST, id_prioridade ASC",
+    status: "id_status ASC, id_prioridade ASC"
+};
+
+// Colunas da view com os nomes que o front espera (apelido entre aspas = minúsculo).
+// As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
+const COLUNAS = `
+    id_demanda     AS "id",
+    titulo         AS "titulo",
+    descricao      AS "descricao",
+    tipo           AS "tipo",
+    prioridade     AS "prioridade",
+    status         AS "status",
+    id_projeto     AS "projetoId",
+    projeto        AS "projeto",
+    id_responsavel AS "responsavelId",
+    responsavel    AS "responsavel",
+    TO_CHAR(data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS')     AS "dataCriacao",
+    TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+    TO_CHAR(prazo, 'YYYY-MM-DD')                         AS "prazo"`;
+
+// Formato de cada demanda devolvida
+type DemandaLinha = {
+    id: number;
+    titulo: string;
+    descricao: string;
+    tipo: string;
+    prioridade: string;
+    status: string;
+    projetoId: number;
+    projeto: string;
+    responsavelId: number | null;
+    responsavel: string | null;
+    dataCriacao: string;
+    dataAtualizacao: string;
+    prazo: string | null;
+};
+type Binds = Record<string, string | number>;
 
 // Lê um parâmetro da URL como texto sem espaços nas pontas ("" se não veio)
 function texto(valor: unknown): string {
     return typeof valor === "string" ? valor.trim() : "";
 }
 
-// Deixa o texto minúsculo e sem acento, para a busca não errar por causa disso
+// Tira acentos e deixa em maiúsculo, para a busca não errar por causa disso
 function normalizar(valor: string): string {
-    return valor.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return valor.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
 }
 
-// GET /demandas: devolve a lista já filtrada, buscada e ordenada
-router.get("/demandas", (req: Request, res: Response) => {
+// GET /demandas
+// A rota é async porque espera o banco. Por isso cada resposta é "res.status(...).json(...)"
+// seguido de "return;" (os tipos do Express 5 não aceitam "return res.json(...)" em rota async).
+router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
     const status = texto(req.query.status);
     const prioridade = texto(req.query.prioridade);
     const tipo = texto(req.query.tipo);
@@ -42,69 +92,81 @@ router.get("/demandas", (req: Request, res: Response) => {
 
     //VALIDAÇÕES (o servidor não confia só no JavaScript da tela)//
     if (status !== "" && !(STATUS as string[]).includes(status)) {
-        return res.status(400).json({ message: "Status inválido" });
+        res.status(400).json({ message: "Status inválido" });
+        return;
     }
     if (prioridade !== "" && !(PRIORIDADES as string[]).includes(prioridade)) {
-        return res.status(400).json({ message: "Prioridade inválida" });
+        res.status(400).json({ message: "Prioridade inválida" });
+        return;
     }
     if (tipo !== "" && !(TIPOS as string[]).includes(tipo)) {
-        return res.status(400).json({ message: "Tipo de demanda inválido" });
+        res.status(400).json({ message: "Tipo de demanda inválido" });
+        return;
     }
     if (responsavel !== "" && !/^\d+$/.test(responsavel)) {
-        return res.status(400).json({ message: "Responsável inválido" });
+        res.status(400).json({ message: "Responsável inválido" });
+        return;
     }
     if (projeto !== "" && !/^\d+$/.test(projeto)) {
-        return res.status(400).json({ message: "Projeto inválido" });
+        res.status(400).json({ message: "Projeto inválido" });
+        return;
     }
     if (busca.length > BUSCA_MAX) {
-        return res.status(400).json({ message: `A busca deve ter no máximo ${BUSCA_MAX} caracteres` });
+        res.status(400).json({ message: `A busca deve ter no máximo ${BUSCA_MAX} caracteres` });
+        return;
     }
-    if (!ORDENACOES.includes(ordenar)) {
-        return res.status(400).json({ message: "Ordenação inválida. Use: prioridade, criacao, prazo ou status" });
+    if (!(ordenar in ORDENACOES)) {
+        res.status(400).json({ message: "Ordenação inválida. Use: prioridade, criacao, prazo ou status" });
+        return;
     }
 
-    // FILTROS: cada filtro só vale se foi informado; a demanda precisa passar em todos
-    const termo = normalizar(busca);
-    const filtradas = demandas.filter((d) => {
-        const passaStatus = status === "" || d.status === status;
-        const passaPrioridade = prioridade === "" || d.prioridade === prioridade;
-        const passaTipo = tipo === "" || d.tipo === tipo;
-        const passaResponsavel = responsavel === "" || d.responsavelId === Number(responsavel);
-        const passaProjeto = projeto === "" || d.projetoId === Number(projeto);
-        const passaBusca = termo === "" || normalizar(d.titulo + " " + d.descricao).includes(termo);
-        return passaStatus && passaPrioridade && passaTipo && passaResponsavel && passaProjeto && passaBusca;
-    });
+    // Monta o WHERE aos poucos. Os valores vão em binds (:nome), nunca colados no SQL.
+    const condicoes: string[] = ["1 = 1"];
+    const binds: Binds = {};
 
-    // ORDENAÇÃO (sort altera a lista, por isso trabalhamos numa cópia)
-    const ordenadas = [...filtradas].sort((a, b) => {
-        if (ordenar === "criacao") {
-            return b.dataCriacao.localeCompare(a.dataCriacao); // mais recentes primeiro
-        }
-        if (ordenar === "prazo") {
-            if (a.prazo === null && b.prazo === null) return 0;
-            if (a.prazo === null) return 1; // sem prazo vai para o fim
-            if (b.prazo === null) return -1;
-            return a.prazo.localeCompare(b.prazo); // prazos mais próximos primeiro
-        }
-        if (ordenar === "status") {
-            return STATUS.indexOf(a.status) - STATUS.indexOf(b.status);
-        }
-        // padrão: prioridade (Crítica primeiro)
-        return PRIORIDADES.indexOf(a.prioridade) - PRIORIDADES.indexOf(b.prioridade);
-    });
+    if (status !== "") {
+        condicoes.push("status = :fStatus");
+        binds.fStatus = status;
+    }
+    if (prioridade !== "") {
+        condicoes.push("prioridade = :fPrioridade");
+        binds.fPrioridade = prioridade;
+    }
+    if (tipo !== "") {
+        condicoes.push("tipo = :fTipo");
+        binds.fTipo = tipo;
+    }
+    if (responsavel !== "") {
+        condicoes.push("id_responsavel = :fResponsavel");
+        binds.fResponsavel = Number(responsavel);
+    }
+    if (projeto !== "") {
+        condicoes.push("id_projeto = :fProjeto");
+        binds.fProjeto = Number(projeto);
+    }
+    if (busca !== "") {
+        // Busca no título OU na descrição. CONVERT(..., 'US7ASCII') tira os acentos da coluna,
+        // UPPER ignora maiúscula/minúscula. O \ protege % e _ digitados pelo usuário.
+        condicoes.push(`(UPPER(CONVERT(titulo, 'US7ASCII')) LIKE :fBusca ESCAPE '\\'
+                      OR UPPER(CONVERT(descricao, 'US7ASCII')) LIKE :fBusca ESCAPE '\\')`);
+        binds.fBusca = "%" + normalizar(busca).replace(/[\\%_]/g, "\\$&") + "%";
+    }
 
-    // Troca os ids pelos nomes de projeto e responsável, que é o que a tela mostra
-    const lista = ordenadas.map((d) => {
-        const projetoDaDemanda = projetos.find((p) => p.id === d.projetoId);
-        const responsavelDaDemanda = usuarios.find((u) => u.id === d.responsavelId);
-        return {
-            ...d,
-            projeto: projetoDaDemanda ? projetoDaDemanda.nome : "",
-            responsavel: responsavelDaDemanda ? responsavelDaDemanda.nome : null
-        };
-    });
-
-    return res.status(200).json(lista);
+    try {
+        const lista = await executar<DemandaLinha>(
+            `SELECT ${COLUNAS}
+               FROM vw_demanda
+              WHERE ${condicoes.join(" AND ")}
+              ORDER BY ${ORDENACOES[ordenar]}`,
+            binds
+        );
+        res.status(200).json(lista);
+    } catch (erro) {
+        console.error("Erro no GET /demandas:", erro);
+        res.status(500).json({
+            message: "Não foi possível carregar as demandas: o banco de dados não respondeu"
+        });
+    }
 });
 
 export default router;
