@@ -10,8 +10,7 @@
 // FICAM PARA AS OUTRAS FUNCIONALIDADES DA REUNIÃO 5 (cards próprios no GitHub Projects):
 // - alterar o STATUS (ciclo de vida) e cancelar: este PUT mantém o status como está;
 // - registrar o histórico de alterações (quem mudou responsável, prioridade e prazo);
-// - controle de permissões por perfil (cabeçalho usuario-id);
-// - verificar feriado nacional no prazo.
+// - controle de permissões por perfil (cabeçalho usuario-id).
 // Quando existirem, devem ser chamadas nos pontos marcados com "GANCHO" abaixo.
 
 import { Router, Request, Response } from "express";
@@ -21,7 +20,7 @@ import { validarDemanda } from "../validacoes/validarDemanda";
 const router = Router();
 
 // PUT /demandas/:id: atualiza os dados de uma demanda
-router.put("/demandas/:id", (req: Request, res: Response) => {
+router.put("/demandas/:id", async (req: Request, res: Response) => {
     const id = Number(req.params.id);
 
     // 404 quando a demanda não existe
@@ -31,13 +30,21 @@ router.put("/demandas/:id", (req: Request, res: Response) => {
     }
 
     // Mesmas validações do cadastro, feitas no servidor
-    const resultado = validarDemanda(req.body);
+    let resultado;
+
+    try {
+        resultado = await validarDemanda(req.body);
+    } catch {
+        return res.status(503).json({
+            message: "Não foi possível consultar os feriados nacionais. Tente novamente mais tarde."
+        });
+    }
+
     if ("erro" in resultado) {
         return res.status(400).json({ message: resultado.erro });
     }
 
     // GANCHO: aqui entra a checagem de permissão por perfil (usuario-id)
-    // GANCHO: aqui entra a checagem de feriado nacional no prazo
     // GANCHO: aqui entra o registro no histórico (comparar demanda x resultado.dados)
 
     // Aplica as alterações. O status NÃO muda aqui e a data de criação é preservada.

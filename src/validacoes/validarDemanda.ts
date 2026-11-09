@@ -10,6 +10,7 @@
 
 import { usuarios, projetos } from "../dados/dadosTeste";
 import { TIPOS, PRIORIDADES, TipoDemanda, Prioridade } from "../tipos";
+import * as https from "https";
 
 // Tamanhos máximos (os mesmos do maxlength usado nos formulários)
 const TITULO_MAX = 120;
@@ -29,8 +30,52 @@ export interface DadosDemanda {
 // O resultado é OU um erro (mensagem para devolver com status 400) OU os dados válidos
 export type ResultadoValidacao = { erro: string } | { dados: DadosDemanda };
 
+// Consulta os feriados nacionais do ano informado na BrasilAPI
+function consultarFeriadoNacional(prazo: string): Promise<{ date: string; name: string } | null> {
+    return new Promise((resolve, reject) => {
+        const ano = prazo.slice(0, 4);
+        const url = `https://brasilapi.com.br/api/feriados/v1/${ano}`;
+
+        const requisicao = https.get(url, (resposta) => {
+            let corpoResposta = "";
+
+            resposta.setEncoding("utf8");
+
+            resposta.on("data", (parte: string) => {
+                corpoResposta += parte;
+            });
+
+            resposta.on("end", () => {
+                if (resposta.statusCode !== 200) {
+                    return reject(new Error("Não foi possível consultar os feriados nacionais"));
+                }
+
+                try {
+                    const feriados = JSON.parse(corpoResposta) as { date: string; name: string }[];
+
+                    if (!Array.isArray(feriados)) {
+                        return reject(new Error("Resposta inválida da API de feriados"));
+                    }
+
+                    const feriado = feriados.find((item) => item.date === prazo);
+                    resolve(feriado || null);
+                } catch {
+                    reject(new Error("Não foi possível interpretar a resposta da API de feriados"));
+                }
+            });
+        });
+
+        // Evita que a requisição fique aguardando indefinidamente
+        requisicao.setTimeout(8000, () => {
+            requisicao.destroy(new Error("Tempo esgotado ao consultar os feriados"));
+        });
+
+        requisicao.on("error", reject);
+    });
+}
+
 // Confere o corpo recebido; devolve a primeira mensagem de erro encontrada ou os dados válidos
-export function validarDemanda(corpo: any): ResultadoValidacao {
+export async function validarDemanda(corpo: any): Promise<ResultadoValidacao> {
     const { titulo, descricao, tipo, prioridade, projetoId, responsavelId, prazo } = corpo || {};
 
     // Título: obrigatório (texto não vazio) e com tamanho máximo
@@ -89,10 +134,27 @@ export function validarDemanda(corpo: any): ResultadoValidacao {
     if (prazo !== undefined && prazo !== null && prazo !== "") {
         const formatoOk = typeof prazo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(prazo);
         const data = formatoOk ? new Date(prazo) : null;
+
         // Compara de volta para recusar datas impossíveis (ex.: 2026-02-30)
         if (!data || isNaN(data.getTime()) || data.toISOString().slice(0, 10) !== prazo) {
             return { erro: "Prazo inválido. Use o formato AAAA-MM-DD com uma data real" };
         }
+
+        // Não permite prazo anterior à data atual
+        const agora = new Date();
+        const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+
+        if (prazo < hoje) {
+            return { erro: "O prazo não pode ser uma data no passado" };
+        }
+
+        // Consulta a BrasilAPI para verificar se o prazo é um feriado nacional
+        const feriado = await consultarFeriadoNacional(prazo);
+
+        if (feriado) {
+            return { erro: `O prazo não pode ser um feriado nacional: ${feriado.name}` };
+        }
+
         prazoFinal = prazo;
     }
 
