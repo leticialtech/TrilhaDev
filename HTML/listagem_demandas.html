@@ -1,5 +1,6 @@
 <!--
   Beatriz Borelli Valadares
+  Ra:26001106
   Tela: Listagem de Demandas
   Projeto Integrador II 
   Reunião 3
@@ -23,7 +24,7 @@
       <div class="logo">demandas.app</div>
       <nav>
         <a href="#">Cadastro</a>
-        <a href="../dashboard/dashboard.html">Dashboard</a>
+        <a href="dashboard.html">Dashboard</a>
         <a href="listagem_demandas.html" class="ativo">Demandas</a>
         <a href="cadastrodemanda.html">Cadastro de Demandas</a>
         <a href="#">Detalhes de Demandas</a>
@@ -42,8 +43,8 @@
       <div class="cabecalho-pagina">
         <h1>Demandas</h1>
         <div class="perfil-topo">
-          <span class="badge-perfil gerente">Gerente</span>
-          <span class="avatar-topo">JP</span>
+          <span class="badge-perfil gerente" id="badgePerfil"></span>
+          <span class="avatar-topo" id="avatarTopo"></span>
         </div>
       </div>
 
@@ -72,12 +73,12 @@
           <option>Média</option>
           <option>Baixa</option>
         </select>
-        <select>
-          <option>Ordenar por</option>
-          <option>Prioridade</option>
-          <option>Data de criação</option>
-          <option>Prazo de finalização</option>
-          <option>Status</option>
+        <select id="ordenar">
+          <option value="">Ordenar por</option>
+          <option value="prioridade">Prioridade</option>
+          <option value="criacao">Data de criação</option>
+          <option value="prazo">Prazo de finalização</option>
+          <option value="status">Status</option>
         </select>
       </div>
 
@@ -180,6 +181,7 @@
       sidebar.classList.toggle('aberta');
     });
   </script>
+  <script src="../js/sessao.js"></script>
   <script src="../js/listagem_demandas.js"></script>
 
 </body>

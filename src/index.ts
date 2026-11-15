@@ -1,14 +1,19 @@
 //Servidor Basico backend
 //Reunião 3 - Configuração do ambiente Node.js
 // Reunião 4 - API com Express e TypeScript (estrutura e registro das rotas)
+// Reunião 5 - registro das rotas de cadastro, edição e listagem de demandas (antes da rota 404)
 //Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
 
 import express, {Request, Response } from "express";
 import cors from "cors"; // Importa o middleware CORS
+
 // Arquivos de rotas (pasta src/rotas)
 import rotasLogin from "./rotas/login";
 import rotasDashboard from "./rotas/dashboard";
 import rotasDetalhesDemanda from "./rotas/detalhesDemanda"; // Nicolas (Aluno 5): detalhes e comentários
+import rotasCadastroDemanda from "./rotas/cadastroDemanda";
+import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
+import rotasListagemDemandas from "./rotas/listagemDemandas";
 
 const app = express();
 
@@ -25,7 +30,12 @@ app.get("/", (req: Request, res: Response) => {
 // Rotas de cada integrante
 app.use(rotasLogin);
 app.use(rotasDashboard);
-app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/comentarios
+app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/comentarios (antes da edição, que também tem GET /demandas/:id)
+app.use(rotasCadastroDemanda);
+app.use(rotasEdicaoDemanda);
+app.use(rotasListagemDemandas);
+app.use(rotasCadastroDemanda);
+app.use(rotasEdicaoDemanda);
 
 // Rota inexistente
 app.use((req: Request, res: Response) => {
@@ -36,10 +46,3 @@ app.use((req: Request, res: Response) => {
 app.listen(PORT, () => {
     console.log(`Servidor ativo na porta ${PORT}`);
 });
-// junto dos outros imports de rotas (onde está o import do rotasLogin):
-import rotasCadastroDemanda from "./rotas/cadastroDemanda";
-import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
-
-// junto do app.use(rotasLogin), ANTES da rota 404 ("Rota não encontrada"):
-app.use(rotasCadastroDemanda);
-app.use(rotasEdicaoDemanda);
