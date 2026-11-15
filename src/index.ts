@@ -10,6 +10,7 @@ import cors from "cors"; // Importa o middleware CORS
 // Arquivos de rotas (pasta src/rotas)
 import rotasLogin from "./rotas/login";
 import rotasDashboard from "./rotas/dashboard";
+import rotasDetalhesDemanda from "./rotas/detalhesDemanda"; // Nicolas (Aluno 5): detalhes e comentários
 import rotasCadastroDemanda from "./rotas/cadastroDemanda";
 import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 import rotasListagemDemandas from "./rotas/listagemDemandas";
@@ -29,6 +30,7 @@ app.get("/", (req: Request, res: Response) => {
 // Rotas de cada integrante
 app.use(rotasLogin);
 app.use(rotasDashboard);
+app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/comentarios (antes da edição, que também tem GET /demandas/:id)
 app.use(rotasCadastroDemanda);
 app.use(rotasEdicaoDemanda);
 app.use(rotasListagemDemandas);
