@@ -1,7 +1,7 @@
 // Rotas da tela de Listagem de Demandas - PI-II-TIME12
 // Reunião 4 - API com Express e TypeScript | Reunião 5 - dados lidos do banco Oracle
 // Autora: Beatriz Borelli Valadares (Aluna 3)
-//Ra; 26001106
+//Ra: 26001106
 //
 // O que este arquivo faz:
 // - GET /demandas: lista as demandas (view VW_DEMANDA do Oracle) com
