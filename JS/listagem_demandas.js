@@ -217,6 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (!resposta.ok) {
         erroBusca.textContent = resultado.message; // mostra o erro da API na tela
+        corpoTabela.innerHTML = '';
         return;
       }
 
@@ -224,7 +225,9 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarLista(resultado);
     } catch (erro) {
       erroBusca.textContent = 'Não foi possível conectar ao servidor. Verifique se a API está rodando.';
+      corpoTabela.innerHTML = '';  // não deixa dados antigos na tela
     }
+
   }
 
   // Valida primeiro; só consulta a API se estiver tudo válido.
