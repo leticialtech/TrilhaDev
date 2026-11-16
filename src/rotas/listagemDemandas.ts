@@ -14,11 +14,13 @@
 // Respostas:
 //   200 - lista de demandas (pode ser vazia)
 //   400 - algum parâmetro inválido (mensagem explica qual)
+//   401 - ninguém logado (a tela volta para o login)
 //   500 - o banco de dados não respondeu
 
 import { Router, Request, Response } from "express";
 import { executar } from "../banco/conexao";
 import { TIPOS, PRIORIDADES, STATUS } from "../tipos";
+import { usuarioLogado } from "../permissoes";
 
 const router = Router(); // agrupa as rotas deste arquivo (igual ao rotas/login.ts)
 
@@ -82,6 +84,19 @@ function normalizar(valor: string): string {
 // A rota é async porque espera o banco. Por isso cada resposta é "res.status(...).json(...)"
 // seguido de "return;" (os tipos do Express 5 não aceitam "return res.json(...)" em rota async).
 router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
+// Descobre quem está logado (função da Sabrina em permissoes.ts)
+    let usuario;
+    try {
+        usuario = await usuarioLogado(req);
+    } catch (erro) {
+        console.error("Erro ao buscar usuário logado:", erro);
+        res.status(500).json({ message: "Não foi possível verificar o usuário: o banco de dados não respondeu" });
+        return;
+    }
+    if (!usuario) {
+        res.status(401).json({ message: "Faça login para ver as demandas" });
+        return;
+    }
     const status = texto(req.query.status);
     const prioridade = texto(req.query.prioridade);
     const tipo = texto(req.query.tipo);
@@ -123,6 +138,15 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
     // Monta o WHERE aos poucos. Os valores vão em binds (:nome), nunca colados no SQL.
     const condicoes: string[] = ["1 = 1"];
     const binds: Binds = {};
+
+        // Permissão (escopo, item 2.1): o Administrador vê todas as demandas.
+    // Líder e Membro veem só as dos projetos em que participam (tabela PARTICIPACAO)
+    // e as que estão atribuídas a eles.
+    if (usuario.perfil !== "Administrador") {
+        condicoes.push(`(id_projeto IN (SELECT id_projeto FROM participacao WHERE id_usuario = :fUsuario)
+                         OR id_responsavel = :fUsuario)`);
+        binds.fUsuario = usuario.id;
+    }
 
     if (status !== "") {
         condicoes.push("status = :fStatus");
