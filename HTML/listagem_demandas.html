@@ -10,35 +10,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demandas · demandas.app</title>
+<title>Demandas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../CSS/listagem_demandas.css">
+<!-- Menu lateral igual em todas as telas -->
+<link rel="stylesheet" href="../CSS/menu.css">
 </head>
 <body>
 
   <div class="app-shell">
 
-    <aside class="sidebar" id="sidebar">
-
-      <div class="logo">demandas.app</div>
-      <nav>
-        <a href="#">Cadastro</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="listagem_demandas.html" class="ativo">Demandas</a>
-        <a href="cadastrodemanda.html">Cadastro de Demandas</a>
-        <a href="#">Detalhes de Demandas</a>
-      </nav>
-    </aside>
+    <!-- Menu lateral: montado pelo JS/menu.js (igual em todas as telas) -->
+    <aside class="sidebar" id="menu-lateral" data-ativo="demandas"></aside>
 
     <main class="main">
-
-      <!-- Botão hamburguer: fica FORA da sidebar, senão ele some junto com ela em telas pequenas -->
-      <button class="hamburguer" id="btnMenu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
 
       <div class="cabecalho-pagina">
         <h1>Demandas</h1>
@@ -171,18 +157,9 @@
 
     </main>
   </div>
-
-  <!-- ===== menu hamburguer ===== -->
-  <script>
-    const btnMenu = document.getElementById('btnMenu');
-    const sidebar = document.getElementById('sidebar');
-
-    btnMenu.addEventListener('click', function () {
-      sidebar.classList.toggle('aberta');
-    });
-  </script>
-  <script src="../js/sessao.js"></script>
-  <script src="../js/listagem_demandas.js"></script>
+  <script src="../JS/sessao.js"></script>
+  <script src="../JS/menu.js"></script>
+  <script src="../JS/listagem_demandas.js"></script>
 
 </body>
 </html>

@@ -45,35 +45,7 @@ a {
   min-height: 100vh;
 }
 
-.sidebar {
-  width: 220px;
-  flex-shrink: 0;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
-  padding: 24px 18px;
-}
-.sidebar .logo {
-  font-size: 17px;
-  font-weight: 700;
-  margin-bottom: 28px;
-}
-.sidebar nav a {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 9px;
-  margin-bottom: 4px;
-  font-size: 14px;
-  color: var(--texto-secundario);
-  text-decoration: none;
-}
-.sidebar nav a:hover {
-  color: var(--texto);
-}
-.sidebar nav a.ativo {
-  background: rgba(124, 111, 242, 0.15);
-  color: var(--roxo-claro);
-  font-weight: 600;
-}
+/* O menu lateral (.sidebar) agora fica em CSS/menu.css, igual para todas as telas */
 
 .main {
   flex: 1;
@@ -334,7 +306,6 @@ textarea {
 
 /* ---------- Responsivo (mesmo ponto de corte da Listagem) ---------- */
 @media (max-width: 900px) {
-  .sidebar { display: none; }
   .main { padding: 20px; }
 }
 

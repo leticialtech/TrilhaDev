@@ -151,7 +151,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // Coloca cada campo da demanda no seu lugar na tela.
   // Tudo entra com textContent: um texto vindo do banco nunca e executado como HTML.
   function preencherDemanda(d) {
-    document.title = d.titulo + ' · demandas.app';
+    // Nome do sistema vem do menu.js
+    document.title = d.titulo + (typeof NOME_SISTEMA === 'string' ? ' · ' + NOME_SISTEMA : '');
 
     texto('codigo-demanda', 'DM-' + String(d.id).padStart(4, '0'));
     texto('titulo-demanda', d.titulo);

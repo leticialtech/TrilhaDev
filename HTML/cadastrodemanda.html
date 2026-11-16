@@ -13,32 +13,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Cadastrar Demanda · demandas.app</title>
+    <title>Cadastrar Demanda</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../CSS/cadastrodemanda.css" />
+    <!-- Menu lateral igual em todas as telas -->
+    <link rel="stylesheet" href="../CSS/menu.css" />
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <!-- MENU LATERAL -->
-        <aside class="sidebar">
-
-            <div class="logo">demandas.app</div>
-
-            <nav>
-                <a href="login.html">Login</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="listagem_demandas.html">Demandas</a>
-                <a href="cadastrodemanda.html" class="ativo">Nova Demanda</a>
-                <a href="detalhes.html">Detalhes</a>
-            </nav>
-
-        </aside>
+        <!-- MENU LATERAL: montado pelo JS/menu.js (igual em todas as telas) -->
+        <aside class="sidebar" id="menu-lateral" data-ativo="nova-demanda"></aside>
 
         <main class="main">
 
@@ -256,6 +246,7 @@
 
     <!-- SCRIPTS -->
     <script src="../JS/sessao.js"></script>
+    <script src="../JS/menu.js"></script>
     <script src="../JS/validacao.js"></script>
     <script src="../JS/demanda-api.js"></script>
 

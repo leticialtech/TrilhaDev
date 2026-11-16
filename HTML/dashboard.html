@@ -9,31 +9,36 @@
   Reunião 5: a tela não tem mais nenhum número fixo. O dashboard.js busca
   os indicadores em GET /dashboard (API Express), que lê o banco Oracle,
   e preenche os cards, os gráficos e as listas. Enquanto carrega, aparece "–".
+  Padronização (16/11): a barra de cima deu lugar ao menu lateral igual ao das
+  outras telas (JS/menu.js e CSS/menu.css), e o topo mostra o perfil e as
+  iniciais de quem fez login (sessao.js), como nas outras telas.
 -->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Sistema de Demandas</title>
+  <title>Dashboard</title>
   <link rel="stylesheet" href="../CSS/dashboard.css">
+  <!-- Menu lateral igual em todas as telas -->
+  <link rel="stylesheet" href="../CSS/menu.css">
 </head>
 <body>
 
-  <!-- Cabeçalho com logo, menu de navegação entre telas e usuário logado -->
-  <header class="topbar">
-    <div class="logo">Nome<span>Nome</span></div>
-    <nav class="menu">
-      <a href="login.html">Login</a>
-      <a href="dashboard.html" class="ativo">Dashboard</a>
-      <a href="listagem_demandas.html">Demandas</a>
-      <a href="cadastrodemanda.html">Nova Demanda</a>
-    </nav>
-    <div class="usuario">Olá, Administrador</div>
-  </header>
+  <div class="app-shell">
+
+  <!-- Menu lateral: montado pelo JS/menu.js (igual em todas as telas) -->
+  <aside class="sidebar" id="menu-lateral" data-ativo="dashboard"></aside>
 
   <main class="conteudo">
-    <h1 id="titulo-dashboard">Dashboard</h1>
+    <!-- Título e usuário logado (perfil e iniciais, preenchidos pelo dashboard.js) -->
+    <div class="cabecalho-pagina">
+      <h1 id="titulo-dashboard">Dashboard</h1>
+      <div class="perfil-topo">
+        <span class="badge-perfil" id="badge-perfil"></span>
+        <span class="avatar-topo" id="avatar-usuario"></span>
+      </div>
+    </div>
 
     <!-- Mensagem de erro da API (400, 404, 500 ou servidor fora do ar).
          Fica escondida e o dashboard.js mostra quando algo dá errado. -->
@@ -147,7 +152,12 @@
     </section>
   </main>
 
-  <!-- Script no final do body para os elementos acima já existirem quando ele rodar -->
+  </div>
+
+  <!-- Scripts no final do body para os elementos acima já existirem quando eles rodarem.
+       Ordem: sessao.js (login e API_URL), menu.js (menu lateral) e por último o dashboard.js -->
+  <script src="../JS/sessao.js"></script>
+  <script src="../JS/menu.js"></script>
   <script src="../JS/dashboard.js"></script>
 
 </body>
