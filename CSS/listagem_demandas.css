@@ -105,7 +105,7 @@ body {
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--texto-secundario);
-  font-size: 13px;
+  font-size: 12px;
 }
 .status-pill-filtro .ponto {
   width: 8px;
@@ -127,7 +127,7 @@ body {
   color: var(--texto);
   padding: 9px 12px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
   font-family: inherit;
 }
 .toolbar input[type="text"] {
@@ -201,22 +201,24 @@ td {
   color: var(--texto-secundario);
 }
 
+/* prioridades: o documento nao define cores proprias, entao usamos cores
+   da paleta (as mesmas do Dashboard) para nao criar cores novas */
 .prioridade {
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12px;
 }
 .prioridade .ponto { width: 7px; height: 7px; border-radius: 50%; }
-.prioridade.critica { color: #F87171; }
-.prioridade.critica .ponto { background: #F87171; }
-.prioridade.alta { color: #FB923C; }
-.prioridade.alta .ponto { background: #FB923C; }
-.prioridade.media { color: #FACC15; }
-.prioridade.media .ponto { background: #FACC15; }
-.prioridade.baixa { color: #94A3B8; }
-.prioridade.baixa .ponto { background: #94A3B8; }
+.prioridade.critica { color: var(--status-cancelada); }
+.prioridade.critica .ponto { background: var(--status-cancelada); }
+.prioridade.alta { color: var(--status-andamento); }
+.prioridade.alta .ponto { background: var(--status-andamento); }
+.prioridade.media { color: var(--status-aberta); }
+.prioridade.media .ponto { background: var(--status-aberta); }
+.prioridade.baixa { color: var(--status-concluida); }
+.prioridade.baixa .ponto { background: var(--status-concluida); }
 
 /* badges de status: fundo escuro discreto + texto na cor clara,
    mesmo princípio usado nos badges de perfil do documento */
@@ -245,7 +247,7 @@ td {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .avatar-mini {
   width: 24px;
@@ -257,25 +259,25 @@ td {
   justify-content: center;
   font-size: 10px;
   font-weight: 700;
-  color: var(--texto);
 }
-.avatar-mini.administrador { background: #7A2E2E; }
-.avatar-mini.gerente       { background: var(--roxo); }
-.avatar-mini.funcionario   { background: #1D4ED8; }
+/* mesmas cores dos badges de perfil do documento */
+.avatar-mini.administrador { background: #3D1F1F; color: #F59E9E; }
+.avatar-mini.gerente       { background: #25213D; color: #9B91FF; }
+.avatar-mini.funcionario   { background: #1E293B; color: #60A5FA; }
 .sem-responsavel {
-  font-size: 13px;
+  font-size: 12px;
   font-style: italic;
   color: var(--texto-secundario);
 }
 
 .data-cell {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--texto-secundario);
 }
 
 /* ---------- Link "Ver detalhes" (exigido na seção 2.2.9 do escopo) ---------- */
 .link-detalhes {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--roxo-claro);
   text-decoration: none;

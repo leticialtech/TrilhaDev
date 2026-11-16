@@ -11,6 +11,17 @@
   O sessao.js precisa ser carregado ANTES deste arquivo no HTML.
 */
 
+// Pinta o badge de perfil com a cor certa (identidade visual do PI)
+function atualizarCorBadge(badge) {
+  const classes = {
+    'Administrador': 'administrador',
+    'Líder de Projeto': 'gerente',
+    'Membro da Equipe': 'funcionario'
+  };
+  const perfil = badge.textContent.trim();
+  badge.className = 'badge-perfil ' + (classes[perfil] || 'funcionario');
+}
+
 // Espera o HTML carregar inteiro antes de procurar os elementos.
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -38,7 +49,10 @@ document.addEventListener('DOMContentLoaded', function () {
   // Mostra quem está logado no topo da página (perfil e iniciais do nome).
   const badgePerfil = document.getElementById('badgePerfil');
   const avatarTopo = document.getElementById('avatarTopo');
-  if (badgePerfil) { badgePerfil.textContent = usuarioLogado.perfil; }
+  if (badgePerfil) {
+    badgePerfil.textContent = usuarioLogado.perfil;
+    atualizarCorBadge(badgePerfil);
+  }
   if (avatarTopo) { avatarTopo.textContent = iniciais(usuarioLogado.nome); }
 
   // Confere se a busca e os filtros estão válidos.
