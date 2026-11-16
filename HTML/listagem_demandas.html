@@ -3,7 +3,9 @@
   Ra:26001106
   Tela: Listagem de Demandas
   Projeto Integrador II 
-  Reunião 3
+    Reunião 2 (HTML/CSS), 
+    Reunião 3 (validações) e 
+    Reunião 5 (integração com a API)
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -29,7 +31,7 @@
       <div class="cabecalho-pagina">
         <h1>Demandas</h1>
         <div class="perfil-topo">
-          <span class="badge-perfil gerente" id="badgePerfil"></span>
+          <span class="badge-perfil" id="badgePerfil"></span>
           <span class="avatar-topo" id="avatarTopo"></span>
         </div>
       </div>
@@ -44,7 +46,7 @@
 
       <!-- Busca, filtro funcionado -->
       <div class="toolbar">
-        <input type="text" id="busca" maxlength="100" placeholder="Buscar por título, projeto ou responsável...">
+        <input type="text" id="busca" maxlength="100" placeholder="Buscar por título ou descrição...">
         <select id="filtroTipo">
           <option value="">Todos os tipos</option>
           <option>Tarefa</option>
@@ -86,70 +88,7 @@
             </tr>
           </thead>
           <tbody id="corpoTabela">
-
-            <tr class="status-aberta">
-              <td><span class="titulo-demanda">Corrigir erro no formulário de login</span></td>
-              <td><span class="tag-tipo">Defeito</span></td>
-              <td><span class="prioridade critica"><span class="ponto"></span>Crítica</span></td>
-              <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini gerente">JP</span> João Pedro
-                </span>
-              </td>
-              <td class="data-cell">10/08/26</td>
-              <td class="data-cell">27/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-andamento">
-              <td><span class="titulo-demanda">Criar tela de listagem de demandas</span></td>
-              <td><span class="tag-tipo">Tarefa</span></td>
-              <td><span class="prioridade alta"><span class="ponto"></span>Alta</span></td>
-              <td><span class="status-badge andamento"><span class="ponto"></span>Em andamento</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini funcionario">AS</span> Ana Silva
-                </span>
-              </td>
-              <td class="data-cell">09/08/26</td>
-              <td class="data-cell">26/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-concluida">
-              <td><span class="titulo-demanda">Ajustar cores do sistema</span></td>
-              <td><span class="tag-tipo">Melhoria</span></td>
-              <td><span class="prioridade baixa"><span class="ponto"></span>Baixa</span></td>
-              <td><span class="status-badge concluida"><span class="ponto"></span>Concluída</span></td>
-              <td>Sistema de Demandas</td>
-              <td>
-                <span class="responsavel">
-                  <span class="avatar-mini administrador">LT</span> Letícia Torres
-                </span>
-              </td>
-              <td class="data-cell">30/07/26</td>
-              <td class="data-cell">12/08/26</td>
-              <td><a href="#" class="link-detalhes">Ver detalhes</a></td>
-            </tr>
-
-            <tr class="status-aberta">
-              <td><span class="titulo-demanda">Escrever documentação do sistema</span></td>
-              <td><span class="tag-tipo">Documentação</span></td>
-              <td><span class="prioridade media"><span class="ponto"></span>Média</span></td>
-              <td><span class="status-badge aberta"><span class="ponto"></span>Aberta</span></td>
-              <td>Sistema de Demandas</td>
-              <td><span class="sem-responsavel">Sem responsável</span></td>
-              <td class="data-cell">11/08/26</td>
-              <td class="data-cell">02/09/26</td>              
-              <td>
-                <a href="detalhes.html" class="link-detalhes">Ver detalhes</a>
-                <a href="edicaodemanda.html" class="link-detalhes" target="_blank" rel="noopener">Editar</a>
-              </td>
-            </tr>
-
+            <!-- As linhas são montadas pelo JS/listagem_demandas.js com os dados do banco (GET /demandas) -->
           </tbody>
         </table>
         <p id="semResultado" style="display:none; text-align:center; padding:24px; color:#8B93A7;">Nenhuma demanda encontrada.</p>
