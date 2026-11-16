@@ -26,26 +26,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Detalhes da demanda &middot; demandas.app</title>
+<title>Detalhes da demanda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Desde a reorganizacao do projeto, os estilos ficam na pasta CSS -->
 <link rel="stylesheet" href="../CSS/detalhes_demanda.css">
+<!-- Menu lateral igual em todas as telas -->
+<link rel="stylesheet" href="../CSS/menu.css">
 </head>
 <body>
 
   <div class="app-shell">
 
-    <!-- Sidebar: mesma estrutura definida no documento de identidade visual -->
-    <aside class="sidebar">
-      <div class="logo">demandas.app</div>
-      <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <!-- "Demandas" segue ativo porque esta tela e uma subpagina da listagem -->
-        <a href="listagem_demandas.html" class="ativo">Demandas</a>
-        <a href="#">Equipe</a>
-      </nav>
-    </aside>
+    <!-- Menu lateral: montado pelo JS/menu.js (igual em todas as telas).
+         "Demandas" fica ativo porque esta tela e uma subpagina da listagem -->
+    <aside class="sidebar" id="menu-lateral" data-ativo="demandas"></aside>
 
     <main class="main">
 
@@ -235,6 +230,7 @@
   <!-- sessao.js (Sabrina): usuario logado, endereco da API e cabecalhos das requisicoes.
        Precisa vir antes do script da tela, que usa as funcoes dele. -->
   <script src="../JS/sessao.js"></script>
+  <script src="../JS/menu.js"></script>
   <!-- Comportamento, validacoes e integracao com a API desta tela -->
   <script src="../JS/detalhes_demanda.js"></script>
 </body>

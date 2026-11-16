@@ -1,0 +1,197 @@
+/*
+  Estilo: Menu lateral (o mesmo em todas as telas internas)
+  Autora: Letícia Leme Medeiros - RA 26001789
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas
+
+  Cores, raio das bordas e tamanhos vêm do documento "IDENTIDADE VISUAL PI 2".
+  O conteúdo do menu é montado pelo JS/menu.js.
+  Este arquivo entra DEPOIS do CSS da tela, para valer em todas.
+*/
+
+:root {
+  --menu-fundo: #151821;          /* --bg-sidebar da identidade visual */
+  --menu-borda: #2A2E3A;
+  --menu-texto: #F1F5F9;
+  --menu-texto-fraco: #8B93A7;
+  --menu-roxo-claro: #9B91FF;
+  --menu-largura: 220px;
+  --menu-largura-recolhido: 64px;
+}
+
+/* ---------- Estrutura: menu à esquerda + conteúdo da tela ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-shell > main {
+  flex: 1;
+  min-width: 0; /* deixa tabelas e gráficos encolherem em vez de vazar para o lado */
+}
+
+/* ---------- Menu ---------- */
+.sidebar {
+  position: sticky; /* o menu acompanha a rolagem da página */
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  width: var(--menu-largura);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 16px;
+  background: var(--menu-fundo);
+  border-right: 1px solid var(--menu-borda);
+}
+
+/* A animação de abrir e fechar só liga depois que a tela aparece (menu.js) */
+body.menu-pronto .sidebar {
+  transition: width 0.2s ease, transform 0.25s ease;
+}
+
+.sidebar .logo {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-left: 46px; /* espaço para o botão de três risquinhos */
+  margin-bottom: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--menu-texto);
+  white-space: nowrap;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--menu-texto-fraco);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a:focus-visible {
+  color: var(--menu-texto);
+  background: rgba(241, 245, 249, 0.04);
+}
+
+/* Item da tela atual */
+.sidebar nav a.ativo {
+  background: rgba(124, 111, 242, 0.15);
+  color: var(--menu-roxo-claro);
+  font-weight: 600;
+}
+
+/* Botão Sair, no pé do menu */
+.sidebar .sair {
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--menu-borda);
+  border-radius: 9px;
+  background: none;
+  color: var(--menu-texto-fraco);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sidebar .sair:hover,
+.sidebar .sair:focus-visible {
+  color: var(--menu-texto);
+  border-color: var(--menu-texto-fraco);
+}
+
+/* ---------- Botão de abrir e fechar (três risquinhos) ---------- */
+.botao-menu {
+  position: fixed;
+  top: 22px;
+  left: 14px;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.botao-menu span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--menu-texto);
+}
+
+.botao-menu:hover,
+.botao-menu:focus-visible {
+  background: rgba(241, 245, 249, 0.06);
+  border-color: var(--menu-borda);
+}
+
+/* ---------- Menu recolhido (no computador) ---------- */
+/* Vira uma faixa estreita só com o botão; o resto do menu fica escondido */
+body.menu-recolhido .sidebar {
+  width: var(--menu-largura-recolhido);
+}
+
+body.menu-recolhido .sidebar > * {
+  visibility: hidden;
+}
+
+.menu-fundo {
+  display: none;
+}
+
+/* ---------- Celular e janelas estreitas ---------- */
+/* O menu sai da tela e abre por cima do conteúdo */
+@media (max-width: 900px) {
+  .sidebar,
+  body.menu-recolhido .sidebar {
+    position: fixed;
+    left: 0;
+    z-index: 1000;
+    width: 260px;
+    transform: translateX(-100%);
+    box-shadow: 8px 0 24px rgba(8, 10, 15, 0.5);
+  }
+
+  body.menu-recolhido .sidebar > * {
+    visibility: visible;
+  }
+
+  body.menu-aberto .sidebar {
+    transform: translateX(0);
+  }
+
+  body.menu-aberto .menu-fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(8, 10, 15, 0.6);
+  }
+
+  /* Espaço no topo da tela para o botão não ficar em cima do título */
+  .app-shell > main {
+    padding-top: 72px;
+  }
+}

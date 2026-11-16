@@ -12,10 +12,18 @@
     dashboard.html            -> todos os projetos
     dashboard.html?projeto=2  -> só o projeto 2
     dashboard.html?projeto=99 -> mostra o erro 404 que a API devolve
+
+  Padronização (16/11): usa o login do grupo (sessao.js). Sem ninguém logado, a tela
+  manda para o login; com login, mostra o perfil e as iniciais no topo.
+  O endereço da API (API_URL) agora vem do sessao.js.
 */
 
-// Endereço da API (servidor Express iniciado com "npm start")
-const API_URL = "http://localhost:3000";
+// Cor do badge de cada perfil (classes do dashboard.css, as mesmas das outras telas)
+const CLASSE_PERFIL = {
+  "Administrador": "administrador",
+  "Líder de Projeto": "lider",
+  "Membro da Equipe": "membro"
+};
 
 // Valores aceitos pelo escopo, na mesma ordem dos gráficos e legendas
 const STATUS = ["Aberta", "Em andamento", "Em revisão", "Concluída", "Cancelada"];
@@ -202,4 +210,23 @@ async function carregarDashboard() {
   atualizarDashboard(dados);
 }
 
-carregarDashboard();
+// Mostra no topo o perfil e as iniciais de quem fez login ("Carla Mendes" -> "CM")
+function mostrarUsuarioNoTopo(usuario) {
+  const badge = document.getElementById("badge-perfil");
+  badge.textContent = usuario.perfil;
+  badge.classList.add(CLASSE_PERFIL[usuario.perfil] || "membro");
+
+  const avatar = document.getElementById("avatar-usuario");
+  avatar.textContent = usuario.nome.split(" ").slice(0, 2).map(parte => parte[0]).join("").toUpperCase();
+  avatar.title = usuario.nome;
+}
+
+// exibirLogin() (sessao.js) devolve quem está logado ou manda para a tela de login
+let usuarioLogado = exibirLogin();
+if (usuarioLogado && usuarioLogado.usuario) {
+  usuarioLogado = usuarioLogado.usuario; // o login pode ter guardado { message, usuario }
+}
+if (usuarioLogado) {
+  mostrarUsuarioNoTopo(usuarioLogado);
+  carregarDashboard();
+}
