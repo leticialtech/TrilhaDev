@@ -11,6 +11,10 @@
 //     ordenação:              ordenar = prioridade | criacao | prazo | status
 //   Exemplo: GET /demandas?tipo=Defeito&prioridade=Crítica&busca=login&ordenar=prazo
 //
+// Permissões (item 2.1): o Administrador vê todas as demandas. O Líder de Projeto e o
+// Membro da Equipe veem só as dos projetos em que participam (tabela PARTICIPACAO)
+// e as que estão atribuídas a eles. Quem está logado vem do cabeçalho "usuario-id".
+//
 // Respostas:
 //   200 - lista de demandas (pode ser vazia)
 //   400 - algum parâmetro inválido (mensagem explica qual)
@@ -84,7 +88,7 @@ function normalizar(valor: string): string {
 // A rota é async porque espera o banco. Por isso cada resposta é "res.status(...).json(...)"
 // seguido de "return;" (os tipos do Express 5 não aceitam "return res.json(...)" em rota async).
 router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
-// Descobre quem está logado (função da Sabrina em permissoes.ts)
+    // Descobre quem está logado (função da Sabrina em permissoes.ts)
     let usuario;
     try {
         usuario = await usuarioLogado(req);
@@ -97,6 +101,7 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
         res.status(401).json({ message: "Faça login para ver as demandas" });
         return;
     }
+
     const status = texto(req.query.status);
     const prioridade = texto(req.query.prioridade);
     const tipo = texto(req.query.tipo);
@@ -139,7 +144,7 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
     const condicoes: string[] = ["1 = 1"];
     const binds: Binds = {};
 
-        // Permissão (escopo, item 2.1): o Administrador vê todas as demandas.
+    // Permissão (escopo, item 2.1): o Administrador vê todas as demandas.
     // Líder e Membro veem só as dos projetos em que participam (tabela PARTICIPACAO)
     // e as que estão atribuídas a eles.
     if (usuario.perfil !== "Administrador") {
