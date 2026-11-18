@@ -7,7 +7,8 @@
   Descrição: valida a busca e os filtros (Reunião 3) e, na Reunião 5, busca as
   demandas na API (GET /demandas) com filtros, busca e ordenação. As mensagens de
   erro da API aparecem na tela. Os botões de status do topo funcionam como filtro:
-  clicar mostra só aquele status; clicar de novo tira o filtro.
+  clicar mostra só aquele status; clicar de novo tira o filtro. O botão "Limpar filtros"
+  aparece quando tem algum filtro escolhido e volta tudo ao normal com um clique.
   DEPENDE DO sessao.js (Sabrina): usa API_URL, exibirLogin(), criarCabecalhos() e logout().
   O sessao.js precisa ser carregado ANTES deste arquivo no HTML.
 */
@@ -45,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const corpoTabela = document.getElementById('corpoTabela');
   const semResultado = document.getElementById('semResultado');
   const erroBusca = document.getElementById('erroBusca');
+  const botaoLimpar = document.getElementById('limparFiltros');
 
   // Valores que o sistema aceita, conforme o escopo do PI2.
   const TIPOS_VALIDOS = ['Tarefa', 'Defeito', 'Melhoria', 'Documentação'];
@@ -249,8 +251,35 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Responde se tem algum filtro, busca ou ordenação escolhidos.
+  function temFiltroAtivo() {
+    return campoBusca.value !== '' || filtroTipo.value !== '' ||
+           filtroPrioridade.value !== '' || (filtroOrdenar && filtroOrdenar.value !== '') ||
+           statusSelecionado !== '';
+  }
+
+  // Mostra o botão "Limpar filtros" só quando ele tem o que limpar.
+  function atualizarBotaoLimpar() {
+    if (botaoLimpar) { botaoLimpar.hidden = !temFiltroAtivo(); }
+  }
+
+  // Volta tudo para o padrão: sem busca, sem filtros, sem ordenação e sem status escolhido.
+  function limparFiltros() {
+    campoBusca.value = '';
+    filtroTipo.value = '';
+    filtroPrioridade.value = '';
+    if (filtroOrdenar) { filtroOrdenar.value = ''; }
+    statusSelecionado = '';
+    botoesStatus.forEach(function (botao) {
+      botao.classList.remove('ativo');
+      botao.setAttribute('aria-pressed', 'false');
+    });
+    atualizar();
+  }
+
   // Valida primeiro; só consulta a API se estiver tudo válido.
   function atualizar() {
+    atualizarBotaoLimpar();
     if (validar()) {
       carregarDemandas();
     }
@@ -282,6 +311,9 @@ document.addEventListener('DOMContentLoaded', function () {
       atualizar();
     });
   });
+
+  // Botão "Limpar filtros"
+  if (botaoLimpar) { botaoLimpar.addEventListener('click', limparFiltros); }
 
   // Primeira carga da tela.
   atualizar();
