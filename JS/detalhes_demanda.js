@@ -5,6 +5,8 @@
   Tela: Detalhes da Demanda (HTML/detalhes_demanda.html)
   Projeto Integrador II - Reuniao 3: validacoes em JavaScript
                           Reuniao 5: integracao da tela com a API
+  Reuniao 5 - gravar status, cancelamento e mostrar o historico (partes 3, 4 e 5):
+  Beatriz Borelli Valadares - Aluna 3 - RA 26001106
 
   O que este arquivo faz:
     1. Carrega a demanda (GET /demandas/:id) e os comentarios
@@ -14,9 +16,12 @@
        e envia para POST /demandas/:id/comentarios. O comentario so aparece na
        lista depois que a API confirma que ele foi gravado.
     3. Alterar status e cancelar (escopo 2.2.4, 2.2.8 e 2.1): continuam as
-       validacoes da Reuniao 3 (transicoes do ciclo de vida e regras do perfil).
-       PENDENTE: a API ainda nao tem rota para gravar a mudanca de status nem o
-       cancelamento, entao a tela avisa isso em vez de fingir que salvou.
+       validacoes da Reuniao 3 (transicoes do ciclo de vida e regras do perfil)
+       e, se estiver tudo certo, a mudanca e gravada em PATCH /demandas/:id/status
+       (cancelar = mudar para Cancelada). A API confere as mesmas regras de novo.
+    4. Historico de alteracoes (escopo 2.2.7): lista as alteracoes da demanda
+       (GET /demandas/:id/historico) em frases, do mais recente para o mais antigo.
+       A lista e recarregada depois de cada mudanca de status ou cancelamento.
     Toda mensagem de erro da API (400, 401, 403, 404, 500) aparece na tela,
     e nao so no console.
 
@@ -101,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const mensagemAcao   = document.getElementById('mensagem-acao');
   const botaoEditar    = document.getElementById('btn-editar');
   const botaoCancelar  = document.getElementById('btn-cancelar');
+  const listaHistorico = document.getElementById('lista-historico');
 
   // ===================================================================
   // INICIO: usuario logado e id da demanda
@@ -146,7 +152,9 @@ document.addEventListener('DOMContentLoaded', function () {
     conteudoDemanda.hidden = false;
 
     carregarComentarios();
+    carregarHistorico();
   }
+  
 
   // Coloca cada campo da demanda no seu lugar na tela.
   // Tudo entra com textContent: um texto vindo do banco nunca e executado como HTML.
@@ -309,7 +317,8 @@ document.addEventListener('DOMContentLoaded', function () {
     mensagemAcao.textContent = '';
   });
 
-  formStatus.addEventListener('submit', function (evento) {
+  
+  formStatus.addEventListener('submit', async function (evento) {
     evento.preventDefault();
     // Cada tentativa comeca limpa, sem mensagens da tentativa anterior
     limparErro(campoStatus, erroStatus);
@@ -342,9 +351,8 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    // PENDENTE: a mudanca e valida, mas ainda nao existe rota na API para grava-la
-    avisarAcaoPendente('A mudança para ' + STATUS[novoStatus] + ' é permitida, mas ainda não é gravada: ' +
-      'a rota da API para alterar o status está em desenvolvimento.');
+    // Transicao valida: grava na API (que confere as regras de novo e registra no historico)
+    await gravarStatus(novoStatus);
   });
 
   // Confere se a transicao de "atual" para "novo" e permitida.
@@ -432,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelarDemanda();
   });
 
-  function cancelarDemanda() {
+  async function cancelarDemanda() {
     // Uma demanda concluida nao pode ser cancelada (escopo 2.2.4)
     if (statusAtual === 'concluida') {
       mostrarErro(campoStatus, erroStatus, 'Uma demanda Concluída não pode ser cancelada.');
@@ -459,8 +467,111 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    // PENDENTE: ainda nao existe rota na API para gravar o cancelamento
-    avisarAcaoPendente('O cancelamento ainda não é gravado: a rota da API para cancelar a demanda está em desenvolvimento.');
+        // Cancelar e mudar o status para Cancelada: a demanda nao e excluida (escopo 2.2.8)
+    await gravarStatus('cancelada');
+  }
+
+  // Envia o novo status para a API (PATCH /demandas/:id/status).
+  // Se der certo, recarrega a demanda (status, data da ultima atualizacao) e o historico.
+  // Se der erro (400, 403...), a mensagem da API aparece embaixo do seletor.
+  async function gravarStatus(chave) {
+    const botaoAplicar = formStatus.querySelector('button');
+    botaoAplicar.disabled = true;
+    botaoCancelar.disabled = true;
+    try {
+      const resposta = await chamarApi('/demandas/' + idDemanda + '/status', {
+        method: 'PATCH',
+        body: JSON.stringify({ status: STATUS[chave] })
+      });
+
+      demanda = await chamarApi('/demandas/' + idDemanda);
+      preencherDemanda(demanda); // tambem reativa ou desativa os controles conforme o novo status
+      formStatus.reset();
+      mostrarSucesso(resposta.message + '.');
+      carregarHistorico();
+    } catch (erro) {
+      mostrarErro(campoStatus, erroStatus, erro.message);
+      // volta os controles como estavam (status finais continuam desativados)
+      aplicarStatus(statusAtual);
+    }
+  }
+
+  // ===================================================================
+  // 5. HISTORICO DE ALTERACOES
+  // ===================================================================
+
+  async function carregarHistorico() {
+    try {
+      const historico = await chamarApi('/demandas/' + idDemanda + '/historico');
+      listaHistorico.textContent = '';
+      if (historico.length === 0) {
+        listaHistorico.append(criar('li', 'lista-vazia', 'Nenhuma alteração registrada ainda.'));
+        return;
+      }
+      historico.forEach(function (registro) {
+        listaHistorico.append(criarItemHistorico(registro));
+      });
+    } catch (erro) {
+      listaHistorico.textContent = '';
+      listaHistorico.append(criar('li', 'lista-vazia erro', erro.message));
+    }
+  }
+
+  // Monta um item do historico a partir do que a API devolveu:
+  // { id, tipo, valorAnterior, valorNovo, dataHora, usuarioId, usuario }
+  // A frase segue o formato do escopo (2.2.7), por exemplo:
+  // "Julia Santos alterou o status da demanda de Aberta para Em andamento."
+  // Tudo entra com textContent: um texto vindo do banco nunca vira HTML.
+  function criarItemHistorico(registro) {
+    const item = criar('li', 'timeline-item');
+    item.append(criar('span', 'timeline-ponto ' + corDoHistorico(registro)));
+
+    const frase = criar('p', 'timeline-texto');
+    frase.append(criar('strong', '', registro.usuario));
+
+    const anterior = registro.valorAnterior;
+    const novo = registro.valorNovo;
+    switch (registro.tipo) {
+      case 'STATUS':
+        frase.append(' alterou o status da demanda de ', criar('em', '', anterior),
+                     ' para ', criar('em', '', novo), '.');
+        break;
+      case 'PRIORIDADE':
+        frase.append(' alterou a prioridade de ', criar('em', '', anterior),
+                     ' para ', criar('em', '', novo), '.');
+        break;
+      case 'RESPONSAVEL':
+        frase.append(' alterou o responsável de ', criar('em', '', anterior || '(ninguém)'),
+                     ' para ', criar('em', '', novo || '(ninguém)'), '.');
+        break;
+      case 'PRAZO':
+        frase.append(' alterou o prazo de ', criar('em', '', anterior || '(sem prazo)'),
+                     ' para ', criar('em', '', novo || '(sem prazo)'), '.');
+        break;
+      case 'CANCELAMENTO':
+        frase.append(' cancelou a demanda.');
+        break;
+      case 'CRIACAO':
+        frase.append(' criou a demanda.');
+        break;
+      default:
+        frase.append(' editou a demanda.');
+    }
+
+    item.append(frase, criar('span', 'timeline-data', formatarDataHora(registro.dataHora)));
+    return item;
+  }
+
+  // Cor da bolinha de cada item (classes cor-... do CSS desta tela)
+  function corDoHistorico(registro) {
+    switch (registro.tipo) {
+      case 'STATUS':       return 'cor-' + (chaveDoStatus(registro.valorNovo) || 'aberta');
+      case 'CANCELAMENTO': return 'cor-cancelada';
+      case 'PRIORIDADE':   return 'cor-prioridade';
+      case 'RESPONSAVEL':  return 'cor-responsavel';
+      case 'PRAZO':        return 'cor-prazo';
+      default:             return 'cor-aberta';
+    }
   }
 
   // ===================================================================
@@ -521,11 +632,10 @@ document.addEventListener('DOMContentLoaded', function () {
     avisoPagina.hidden = false;
   }
 
-  // Mensagem neutra (nao e erro do usuario) para as acoes que ainda nao gravam no banco
-  function avisarAcaoPendente(mensagem) {
+  // Mensagem verde de confirmacao depois de uma acao gravada com sucesso
+  function mostrarSucesso(mensagem) {
+    mensagemAcao.classList.remove('pendente');
     mensagemAcao.textContent = mensagem;
-    mensagemAcao.classList.add('pendente');
-    formStatus.reset();
   }
 
   // Mostra a mensagem de erro e marca o campo com borda vermelha
