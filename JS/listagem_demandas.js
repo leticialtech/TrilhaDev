@@ -12,15 +12,20 @@
   O sessao.js precisa ser carregado ANTES deste arquivo no HTML.
 */
 
-// Pinta o badge de perfil com a cor certa (identidade visual do PI)
-function atualizarCorBadge(badge) {
+// Classe do CSS de cada perfil (cores da identidade visual do PI),
+// usada no badge do topo e nos avatares dos responsáveis.
+function classePerfil(perfil) {
   const classes = {
     'Administrador': 'administrador',
     'Líder de Projeto': 'gerente',
     'Membro da Equipe': 'funcionario'
   };
-  const perfil = badge.textContent.trim();
-  badge.className = 'badge-perfil ' + (classes[perfil] || 'funcionario');
+  return classes[perfil] || 'funcionario';
+}
+
+// Pinta o badge de perfil com a cor certa (identidade visual do PI)
+function atualizarCorBadge(badge) {
+  badge.className = 'badge-perfil ' + classePerfil(badge.textContent.trim());
 }
 
 // Espera o HTML carregar inteiro antes de procurar os elementos.
@@ -174,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (d.responsavel) {
       const responsavel = criar('span', 'responsavel');
-      responsavel.appendChild(criar('span', 'avatar-mini funcionario', iniciais(d.responsavel)));
+      responsavel.appendChild(criar('span', 'avatar-mini ' + classePerfil(d.responsavelPerfil), iniciais(d.responsavel)));
       responsavel.appendChild(document.createTextNode(' ' + d.responsavel));
       tr.appendChild(celula(responsavel));
     } else {
