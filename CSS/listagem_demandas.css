@@ -90,7 +90,7 @@ body {
 .badge-perfil.gerente       { background: #25213D; color: #9B91FF; }
 .badge-perfil.funcionario   { background: #1E293B; color: #60A5FA; }
 
-/* ---------- Linha de status (visual) ---------- */
+/* ---------- Filtro por status (botões clicáveis) ---------- */
 .status-filtros {
   display: flex;
   gap: 10px;
@@ -112,6 +112,21 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+/* Os status são botões de filtro: mãozinha, destaque ao passar o mouse
+   e borda roxa (cor de identidade) no status escolhido */
+.status-pill-filtro {
+  cursor: pointer;
+  font-family: inherit;
+}
+.status-pill-filtro:hover {
+  background: var(--bg-card-hover);
+  color: var(--texto);
+}
+.status-pill-filtro.ativo {
+  border-color: var(--roxo);
+  background: var(--bg-card-hover);
+  color: var(--texto);
 }
 
 /* ---------- Barra de busca, filtros e ordenação (funcionando) ---------- */
