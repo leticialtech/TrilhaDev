@@ -6,7 +6,8 @@
   Arquivo: listagem_demandas.js
   Descrição: valida a busca e os filtros (Reunião 3) e, na Reunião 5, busca as
   demandas na API (GET /demandas) com filtros, busca e ordenação. As mensagens de
-  erro da API aparecem na tela.
+  erro da API aparecem na tela. Os botões de status do topo funcionam como filtro:
+  clicar mostra só aquele status; clicar de novo tira o filtro.
   DEPENDE DO sessao.js (Sabrina): usa API_URL, exibirLogin(), criarCabecalhos() e logout().
   O sessao.js precisa ser carregado ANTES deste arquivo no HTML.
 */
@@ -43,8 +44,13 @@ document.addEventListener('DOMContentLoaded', function () {
   // Valores que o sistema aceita, conforme o escopo do PI2.
   const TIPOS_VALIDOS = ['Tarefa', 'Defeito', 'Melhoria', 'Documentação'];
   const PRIORIDADES_VALIDAS = ['Crítica', 'Alta', 'Média', 'Baixa'];
+  const STATUS_VALIDOS = ['Aberta', 'Em andamento', 'Em revisão', 'Concluída', 'Cancelada'];
   // Tamanho máximo da busca (o mesmo do maxlength do HTML).
   const BUSCA_MAX = 100;
+
+  // Botões de status do topo (filtro). "" = nenhum status escolhido (mostra todos).
+  const botoesStatus = document.querySelectorAll('.status-pill-filtro');
+  let statusSelecionado = '';
 
   // Mostra quem está logado no topo da página (perfil e iniciais do nome).
   const badgePerfil = document.getElementById('badgePerfil');
@@ -81,6 +87,12 @@ document.addEventListener('DOMContentLoaded', function () {
     // Regra 4: a prioridade escolhida também.
     if (filtroPrioridade.value !== '' && !PRIORIDADES_VALIDAS.includes(filtroPrioridade.value)) {
       erroBusca.textContent = 'Prioridade inválida.';
+      return false;
+    }
+
+    // Regra 5: o status escolhido também precisa ser um dos previstos no escopo.
+    if (statusSelecionado !== '' && !STATUS_VALIDOS.includes(statusSelecionado)) {
+      erroBusca.textContent = 'Status inválido.';
       return false;
     }
 
@@ -200,6 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
   async function carregarDemandas() {
     const parametros = new URLSearchParams();
     if (campoBusca.value.trim() !== '') { parametros.set('busca', campoBusca.value.trim()); }
+    if (statusSelecionado !== '') { parametros.set('status', statusSelecionado); }
     if (filtroTipo.value !== '') { parametros.set('tipo', filtroTipo.value); }
     if (filtroPrioridade.value !== '') { parametros.set('prioridade', filtroPrioridade.value); }
     if (filtroOrdenar && filtroOrdenar.value !== '') { parametros.set('ordenar', filtroOrdenar.value); }
@@ -217,7 +230,8 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (!resposta.ok) {
         erroBusca.textContent = resultado.message; // mostra o erro da API na tela
-        corpoTabela.innerHTML = '';
+        corpoTabela.innerHTML = ''; // não deixa dados antigos na tela
+        semResultado.style.display = 'none'; // só a mensagem de erro aparece
         return;
       }
 
@@ -225,9 +239,9 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarLista(resultado);
     } catch (erro) {
       erroBusca.textContent = 'Não foi possível conectar ao servidor. Verifique se a API está rodando.';
-      corpoTabela.innerHTML = '';  // não deixa dados antigos na tela
+      corpoTabela.innerHTML = ''; // não deixa dados antigos na tela
+      semResultado.style.display = 'none'; // só a mensagem de erro aparece
     }
-
   }
 
   // Valida primeiro; só consulta a API se estiver tudo válido.
@@ -246,6 +260,23 @@ document.addEventListener('DOMContentLoaded', function () {
   filtroTipo.addEventListener('change', atualizar);
   filtroPrioridade.addEventListener('change', atualizar);
   if (filtroOrdenar) { filtroOrdenar.addEventListener('change', atualizar); }
+
+  // Botões de status: clicar escolhe o status; clicar no mesmo de novo tira o filtro.
+  botoesStatus.forEach(function (botao) {
+    botao.addEventListener('click', function () {
+      const status = botao.dataset.status;
+      statusSelecionado = (statusSelecionado === status) ? '' : status;
+
+      // Destaca só o botão escolhido (classe "ativo" no CSS) e avisa o leitor de tela.
+      botoesStatus.forEach(function (outro) {
+        const ativo = outro.dataset.status === statusSelecionado;
+        outro.classList.toggle('ativo', ativo);
+        outro.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      });
+
+      atualizar();
+    });
+  });
 
   // Primeira carga da tela.
   atualizar();

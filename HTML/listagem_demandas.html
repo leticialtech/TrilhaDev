@@ -2,9 +2,9 @@
   Beatriz Borelli Valadares
   Ra:26001106
   Tela: Listagem de Demandas
-  Projeto Integrador II 
-    Reunião 2 (HTML/CSS), 
-    Reunião 3 (validações) e 
+  Projeto Integrador II
+    Reunião 2 (HTML/CSS),
+    Reunião 3 (validações) e
     Reunião 5 (integração com a API)
 -->
 <!DOCTYPE html>
@@ -36,12 +36,13 @@
         </div>
       </div>
 
+      <!-- Filtro por status: clicar mostra só as demandas daquele status; clicar de novo tira o filtro -->
       <div class="status-filtros">
-        <span class="status-pill-filtro"><span class="ponto" style="background:#3B82F6"></span>Aberta</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#F59E0B"></span>Em andamento</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#22D3EE"></span>Em revisão</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#22C55E"></span>Concluída</span>
-        <span class="status-pill-filtro"><span class="ponto" style="background:#EF4444"></span>Cancelada</span>
+        <button type="button" class="status-pill-filtro" data-status="Aberta" aria-pressed="false"><span class="ponto" style="background:var(--status-aberta)"></span>Aberta</button>
+        <button type="button" class="status-pill-filtro" data-status="Em andamento" aria-pressed="false"><span class="ponto" style="background:var(--status-andamento)"></span>Em andamento</button>
+        <button type="button" class="status-pill-filtro" data-status="Em revisão" aria-pressed="false"><span class="ponto" style="background:var(--status-revisao)"></span>Em revisão</button>
+        <button type="button" class="status-pill-filtro" data-status="Concluída" aria-pressed="false"><span class="ponto" style="background:var(--status-concluida)"></span>Concluída</button>
+        <button type="button" class="status-pill-filtro" data-status="Cancelada" aria-pressed="false"><span class="ponto" style="background:var(--status-cancelada)"></span>Cancelada</button>
       </div>
 
       <!-- Busca, filtro funcionado -->
@@ -70,7 +71,7 @@
         </select>
       </div>
 
-      <span id="erroBusca" style="color:#EF4444; font-size:13px;"></span>
+      <span id="erroBusca" style="color:var(--status-cancelada); font-size:12px;"></span>
 
       <div class="lista-demandas">
         <table>
@@ -91,7 +92,7 @@
             <!-- As linhas são montadas pelo JS/listagem_demandas.js com os dados do banco (GET /demandas) -->
           </tbody>
         </table>
-        <p id="semResultado" style="display:none; text-align:center; padding:24px; color:#8B93A7;">Nenhuma demanda encontrada.</p>
+        <p id="semResultado" style="display:none; text-align:center; padding:24px; color:var(--texto-secundario);">Nenhuma demanda encontrada.</p>
       </div>
 
     </main>
