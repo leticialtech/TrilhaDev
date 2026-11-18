@@ -34,8 +34,7 @@ app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/com
 app.use(rotasCadastroDemanda);
 app.use(rotasEdicaoDemanda);
 app.use(rotasListagemDemandas);
-app.use(rotasCadastroDemanda);
-app.use(rotasEdicaoDemanda);
+
 
 // Rota inexistente
 app.use((req: Request, res: Response) => {
