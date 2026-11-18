@@ -150,6 +150,26 @@ body {
   flex: 1;
   min-width: 220px;
 }
+/* Botão "Limpar filtros": mesmo formato dos campos (botões com 9px, identidade visual),
+   texto no roxo claro dos links. O atributo hidden esconde quando não há filtro. */
+.botao-limpar {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--roxo-claro);
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.botao-limpar:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--roxo);
+}
+.botao-limpar[hidden] {
+  display: none;
+}
 
 /* ---------- Tabela (a "listagem" em si) ---------- */
 .lista-demandas {
