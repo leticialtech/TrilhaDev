@@ -9,6 +9,8 @@
   JavaScript busca a demanda e os comentarios no servidor (que le do banco Oracle)
   e preenche os campos marcados com id. Os textos "Carregando..." so aparecem ate
   a resposta da API chegar.
+  Reuniao 5 - status, cancelamento e historico gravados na API:
+  Beatriz Borelli Valadares - Aluna 3 - RA 26001106
 
   Como abrir: detalhes_demanda.html?id=NUMERO_DA_DEMANDA
   (os links "Ver detalhes" da listagem e do dashboard ja abrem assim).
@@ -16,7 +18,7 @@
   Requisitos atendidos (Documento de Visao):
     2.2.5 - informacoes da demanda (os 10 campos minimos)
     2.2.6 - comentarios (autor + data e hora)
-    2.2.7 - historico de alteracoes (espaco reservado; rota ainda nao criada)
+    2.2.7 - historico de alteracoes (GET /demandas/:id/historico)
     2.2.8 - visualizar detalhes, editar, atualizar status e cancelar demanda
     2.2.4 - ciclo de vida: apenas as transicoes validas sao aceitas
     2.1   - as acoes permitidas dependem do perfil do usuario logado
@@ -87,10 +89,10 @@
               <p class="texto-descricao" id="texto-descricao"></p>
             </section>
 
-            <!-- Historico de alteracoes (secao 2.2.7). Sera gerado automaticamente pelo
-                 sistema, no formato de frase indicado no escopo, do mais recente para o
-                 mais antigo. A rota do historico ainda nao existe na API, entao a lista
-                 mostra apenas o aviso abaixo (nenhum dado inventado). -->
+            <!-- Historico de alteracoes (secao 2.2.7). Gerado automaticamente pelo
+              sistema a cada mudanca de status, responsavel, prioridade, prazo e
+              cancelamento. O JavaScript preenche a lista com GET /demandas/:id/historico,
+              em frases (formato do escopo), do mais recente para o mais antigo. -->
             <section class="card">
               <h3 class="titulo-card">Histórico de alterações</h3>
               <p class="nota-card">
@@ -98,7 +100,7 @@
                 demanda seja cancelada.
               </p>
               <ul class="timeline" id="lista-historico">
-                <li class="lista-vazia">O histórico de alterações ainda não está disponível nesta versão.</li>
+                <li class="lista-vazia">Carregando histórico...</li>
               </ul>
             </section>
 

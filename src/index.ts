@@ -3,6 +3,7 @@
 // Reunião 4 - API com Express e TypeScript (estrutura e registro das rotas)
 // Reunião 5 - registro das rotas de cadastro, edição e listagem de demandas (antes da rota 404)
 //Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
+// Reunião 5 - registro das rotas de status, cancelamento e histórico (Beatriz Borelli Valadares)
 
 import express, {Request, Response } from "express";
 import cors from "cors"; // Importa o middleware CORS
@@ -14,6 +15,7 @@ import rotasDetalhesDemanda from "./rotas/detalhesDemanda"; // Nicolas (Aluno 5)
 import rotasCadastroDemanda from "./rotas/cadastroDemanda";
 import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 import rotasListagemDemandas from "./rotas/listagemDemandas";
+import rotasHistoricoDemanda from "./rotas/historicoDemanda"; // status, cancelamento e histórico
 
 const app = express();
 
@@ -34,6 +36,7 @@ app.use(rotasDetalhesDemanda); // GET /demandas/:id e GET/POST /demandas/:id/com
 app.use(rotasCadastroDemanda);
 app.use(rotasEdicaoDemanda);
 app.use(rotasListagemDemandas);
+app.use(rotasHistoricoDemanda); 
 
 
 // Rota inexistente

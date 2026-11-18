@@ -1,6 +1,7 @@
 // Rota de Edição de Demanda - PI-II-TIME12
 // Reunião 5 - primeira versão (dados em memória): Luísa Moraes Miguel (Aluna 4) - RA 26000274
 // Reunião 5 - versão com o banco Oracle: Letícia Leme Medeiros (Aluna 2) - RA 26001789
+// Reunião 5 - registro no histórico (no ponto do gancho): Beatriz Borelli Valadares (Aluna 3) - RA 26001106
 //
 // O que este arquivo faz (itens 2.2.5 e 2.2.8 do Documento de Visão):
 // - GET /demandas/:id: busca uma demanda no banco, para a tela de edição preencher o formulário;
@@ -28,16 +29,18 @@
 //   500 - o banco de dados não respondeu
 //   503 - a API de feriados (BrasilAPI) não respondeu
 //
-// FICAM PARA AS OUTRAS FUNCIONALIDADES DA REUNIÃO 5 (cards próprios no GitHub Projects):
-// - alterar o STATUS (ciclo de vida) e cancelar: este PUT mantém o status como está;
-// - registrar o histórico das alterações de responsável, prioridade e prazo (item 2.2.7),
-//   no ponto marcado com "GANCHO" abaixo.
+// Status, cancelamento e histórico (outras funcionalidades da Reunião 5):
+// - alterar o STATUS (ciclo de vida) e cancelar ficam em rotas/historicoDemanda.ts:
+//   este PUT mantém o status como está;
+// - as alterações de responsável, prioridade e prazo são gravadas no histórico
+//   (item 2.2.7) no ponto marcado com "GANCHO" abaixo, na mesma transação da edição.
 
 import { Router, Request, Response } from "express";
 import { executar, transacao } from "../banco/conexao";
 import { usuarioLogado, podeGerenciar, participaDoProjeto } from "../permissoes";
 import { validarCampos } from "../validacoes/validarDemanda";
 import { Demanda } from "../tipos";
+import { registrarHistorico, dataParaHistorico } from "../historico";
 
 const router = Router();
 
@@ -207,6 +210,17 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
             return;
         }
 
+        // Nome do novo responsável, para o histórico guardar o nome da época
+        // (o nome do responsável anterior já veio em "atual.responsavel")
+        let nomeNovoResponsavel: string | null = null;
+        if (novos.responsavelId !== null && novos.responsavelId !== atual.responsavelId) {
+            const linhas = await executar<{ nome: string }>(
+                `SELECT nome AS "nome" FROM usuario WHERE id_usuario = :id`,
+                { id: novos.responsavelId }
+            );
+            nomeNovoResponsavel = linhas[0] ? linhas[0].nome : null;
+        }
+
         // Grava as alterações. O status e a data de criação não entram no UPDATE,
         // e a data da última atualização é a hora do banco (SYSTIMESTAMP).
         // Tipo e prioridade chegam como nome ("Defeito", "Alta"); o SELECT de dentro
@@ -235,8 +249,22 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
                 }
             );
 
-            // GANCHO: aqui entra o registro no histórico (comparar "atual" com "novos"),
+            // GANCHO: registro no histórico, comparando "atual" com "novos",
             // dentro desta mesma transação: se gravar o histórico falhar, a edição é desfeita.
+            // Título, descrição, tipo e projeto não entram: o escopo pede status, responsável,
+            // prioridade, prazo e cancelamento (status e cancelamento ficam em historicoDemanda.ts).
+            if (novos.responsavelId !== atual.responsavelId) {
+                await registrarHistorico(conexao, id, logado.id, "RESPONSAVEL",
+                    atual.responsavel, nomeNovoResponsavel);
+            }
+            if (novos.prioridade !== atual.prioridade) {
+                await registrarHistorico(conexao, id, logado.id, "PRIORIDADE",
+                    atual.prioridade, novos.prioridade);
+            }
+            if (novos.prazo !== atual.prazo) {
+                await registrarHistorico(conexao, id, logado.id, "PRAZO",
+                    dataParaHistorico(atual.prazo), dataParaHistorico(novos.prazo));
+            }
         });
 
         // Devolve a demanda como ficou no banco (já com a nova data de atualização)
