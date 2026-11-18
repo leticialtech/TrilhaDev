@@ -41,6 +41,8 @@ const ORDENACOES: Record<string, string> = {
 
 // Colunas da view com os nomes que o front espera (apelido entre aspas = minúsculo).
 // As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
+// O perfil do responsável vem das tabelas USUARIO e PERFIL (null quando não tem responsável),
+// com o mesmo nome usado na rota de detalhes ("responsavelPerfil"), para a cor do avatar.
 const COLUNAS = `
     id_demanda     AS "id",
     titulo         AS "titulo",
@@ -54,7 +56,11 @@ const COLUNAS = `
     responsavel    AS "responsavel",
     TO_CHAR(data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS')     AS "dataCriacao",
     TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
-    TO_CHAR(prazo, 'YYYY-MM-DD')                         AS "prazo"`;
+    TO_CHAR(prazo, 'YYYY-MM-DD')                         AS "prazo",
+    (SELECT p.nome
+       FROM usuario u
+       JOIN perfil p ON p.id_perfil = u.id_perfil
+      WHERE u.id_usuario = vw_demanda.id_responsavel)    AS "responsavelPerfil"`;
 
 // Formato de cada demanda devolvida
 type DemandaLinha = {
@@ -68,6 +74,7 @@ type DemandaLinha = {
     projeto: string;
     responsavelId: number | null;
     responsavel: string | null;
+    responsavelPerfil: string | null; // perfil do responsável, para a cor do avatar
     dataCriacao: string;
     dataAtualizacao: string;
     prazo: string | null;
