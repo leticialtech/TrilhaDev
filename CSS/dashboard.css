@@ -5,12 +5,14 @@
   os estilos da mensagem de erro, das listas de demandas e dos critérios.
   Padronização (16/11): saiu a barra de cima (o menu agora é o lateral, em menu.css)
   e entrou o topo com título, perfil e iniciais, igual ao das outras telas.
+  Identidade visual (19/11): fonte Inter, tamanhos de texto e padding dos cards
+  conforme o documento "IDENTIDADE VISUAL PI 2".
 */
 
 :root {
   --fundo: #0F1117;
   --grafite: #1A1D27;
-  --grafite-claro: #26262f;
+  --grafite-claro: #2A2E3A;   /* --border da identidade (rosca sem dados) */
   --texto: #F1F5F9;
   --texto-fraco: #8B93A7;
   --roxo: #7C6FF2;
@@ -19,7 +21,6 @@
   --verde: #22C55E;
   --vermelho: #EF4444;
   --revisao: #22D3EE;
-  --cinza-status: #6b6b76;
   --border: #2A2E3A;
 }
 
@@ -32,7 +33,8 @@
 body {
   background: var(--fundo);
   color: var(--texto);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: 'Inter', sans-serif; /* fonte da identidade visual */
+  font-size: 14px;                  /* texto normal: 14px, peso 400 */
 }
 
 /* Conteúdo geral */
@@ -53,8 +55,10 @@ body {
   margin-bottom: 20px;
 }
 
+/* Título da página: 24–28px, peso 700 (26px, igual às outras telas) */
 .cabecalho-pagina h1 {
-  font-size: 22px;
+  font-size: 26px;
+  font-weight: 700;
   margin: 0;
 }
 
@@ -86,7 +90,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -102,7 +106,7 @@ body {
 .card {
   background: var(--grafite);
   border-radius: 15px;
-  padding: 18px;
+  padding: 14px; /* padding interno do card: 14px */
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -111,7 +115,7 @@ body {
 }
 
 .card-label {
-  font-size: 13px;
+  font-size: 12px; /* texto secundário: 12px */
   color: var(--texto-fraco);
 }
 
@@ -122,9 +126,9 @@ body {
 
 .status-aberta { border-left-color: var(--azul); }
 .status-andamento { border-left-color: var(--laranja); }
-.status-revisao { border-left-color: var(--roxo); }
+.status-revisao { border-left-color: var(--revisao); }
 .status-concluida { border-left-color: var(--verde); }
-.status-cancelada { border-left-color: var(--cinza-status); }
+.status-cancelada { border-left-color: var(--vermelho); }
 
 .barra-vertical.status-aberta { background: var(--azul); }
 .barra-vertical.status-andamento { background: var(--laranja); }
@@ -168,11 +172,13 @@ body {
   background: var(--grafite);
   border-radius: 15px;
   border: 1px solid var(--border);
-  padding: 20px;
+  padding: 14px; /* padding interno do card: 14px */
 }
 
+/* Título de seção: 16–18px, peso 600 */
 .painel h2 {
   font-size: 16px;
+  font-weight: 600;
   margin-bottom: 16px;
   color: var(--texto);
 }
@@ -203,7 +209,7 @@ body {
 
 .valor-barra {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--texto-fraco);
 }
 
@@ -250,7 +256,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--texto-fraco);
 }
 
@@ -337,7 +343,7 @@ body {
 }
 
 .lista-demandas .lista-vazia {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--texto-fraco);
 }
 
