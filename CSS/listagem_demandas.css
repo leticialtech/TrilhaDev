@@ -2,6 +2,8 @@
   Autor: Beatriz Borelli Valadares
   Ra: 26001106
   Estilo da tela de Listagem de Demandas
+  Ajustes da identidade visual (19/11): texto do avatar do topo em 12px e a tabela rolando
+  dentro do cartão em telas estreitas - Letícia Leme Medeiros, RA 26001789
   
 */
 
@@ -75,7 +77,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -176,7 +178,9 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 15px;
-  overflow: hidden;
+  /* Se a tela for estreita para todas as colunas, a tabela rola para o lado aqui dentro,
+     em vez de cortar a última coluna ou empurrar a página inteira */
+  overflow-x: auto;
 }
 table {
   width: 100%;
