@@ -144,20 +144,6 @@ body {
   padding: 2px 9px;
 }
 
-/* Texto de apoio dentro dos cards */
-.nota-card {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--texto-secundario);
-  margin: 0 0 12px;
-}
-.nota-regra {
-  margin: 12px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
 /* ---------- Cabecalho da demanda ---------- */
 /* A cor de status nunca pinta o card inteiro: entra so como barra de 4px
    na borda esquerda (regra fixa da identidade visual). */
@@ -350,6 +336,7 @@ body {
   border-top: none;
 }
 .comentario-corpo {
+  flex: 1;          /* ocupa a largura toda: a caixa de edicao fica do tamanho do card */
   min-width: 0;
 }
 .avatar-comentario {
@@ -405,7 +392,8 @@ body {
   font-size: 12px;
   color: var(--texto-secundario);
 }
-.novo-comentario textarea {
+.novo-comentario textarea,
+.editar-comentario textarea {
   width: 100%;
   min-height: 84px;
   resize: vertical;
@@ -418,7 +406,8 @@ body {
   font-size: 14px;
   line-height: 1.6;
 }
-.novo-comentario textarea:focus {
+.novo-comentario textarea:focus,
+.editar-comentario textarea:focus {
   outline: none;
   border-color: var(--roxo);
 }
@@ -426,6 +415,54 @@ body {
   display: flex;
   justify-content: flex-end;
   margin-top: 10px;
+}
+
+/* ---------- Editar e apagar comentario (so nos comentarios de quem esta logado) ---------- */
+.acoes-item-comentario {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+/* Botao com cara de link, discreto, para nao competir com o texto do comentario */
+.btn-texto {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  cursor: pointer;
+}
+.btn-texto:hover {
+  color: var(--roxo-claro);
+}
+.btn-texto.perigo:hover {
+  color: var(--status-cancelada);
+}
+.btn-texto:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.editar-comentario {
+  margin-top: 4px;
+}
+.editar-comentario textarea {
+  min-height: 70px;
+}
+.botoes-edicao {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.btn-primario.btn-pequeno {
+  width: auto;
+  padding: 7px 16px;
+  font-size: 13px;
 }
 
 /* ---------- Informacoes da demanda ---------- */
@@ -568,10 +605,6 @@ body {
   outline: none;
   border-color: var(--roxo);
 }
-.nota-transicoes {
-  margin: 0;
-}
-
 /* ---------- Mensagens de validacao (Reuniao 3) ---------- */
 /* Mesmos nomes de classe usados no validacao.js da equipe */
 .erro-validacao {
