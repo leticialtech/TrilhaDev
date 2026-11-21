@@ -42,9 +42,22 @@ const router = Router(); // agrupa as rotas deste arquivo (igual ao rotas/login.
 const COMENTARIO_MIN = 5;
 const COMENTARIO_MAX = 500;
 
+// HORÁRIO DE BRASÍLIA (issue #92)
+// As datas são gravadas com SYSTIMESTAMP, que usa o fuso do computador onde o Oracle roda.
+// No Docker esse fuso é UTC, 3 horas a mais que Brasília: um comentário feito às 16h
+// aparecia como 19h. Por isso a data é convertida antes de ir para a tela:
+//   FROM_TZ(coluna, <fuso do SYSTIMESTAMP>)  -> diz em que fuso a data foi gravada
+//   AT TIME ZONE 'America/Sao_Paulo'         -> converte para o horário de Brasília
+// Funciona com o Oracle no Docker (UTC) e com o Oracle instalado no Windows (que já está
+// em Brasília: aí a conversão não muda nada). O que fica gravado no banco não muda.
+function dataHoraBrasilia(coluna: string): string {
+    return `TO_CHAR(FROM_TZ(${coluna}, TO_CHAR(SYSTIMESTAMP, 'TZH:TZM')) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS')`;
+}
+
 // Colunas da demanda com os nomes que o front espera (apelido entre aspas = minúsculo).
 // São os mesmos nomes da listagem (GET /demandas), mais o perfil do responsável.
-// As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
+// As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização,
+// já no horário de Brasília). O prazo é só uma data, sem hora: não precisa converter.
 const COLUNAS_DEMANDA = `
     d.id_demanda     AS "id",
     d.titulo         AS "titulo",
@@ -57,8 +70,8 @@ const COLUNAS_DEMANDA = `
     d.id_responsavel AS "responsavelId",
     d.responsavel    AS "responsavel",
     p.nome           AS "responsavelPerfil",
-    TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS')     AS "dataCriacao",
-    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+    ${dataHoraBrasilia("d.data_criacao")}     AS "dataCriacao",
+    ${dataHoraBrasilia("d.data_atualizacao")} AS "dataAtualizacao",
     TO_CHAR(d.prazo, 'YYYY-MM-DD')                         AS "prazo"`;
 
 // COMENTARIO: colunas devolvidas para cada comentário, já com o nome e o perfil do autor.
@@ -67,7 +80,7 @@ const COLUNAS_COMENTARIO = `
     c.id_comentario AS "id",
     c.id_demanda    AS "demandaId",
     c.texto         AS "texto",
-    TO_CHAR(c.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHora",
+    ${dataHoraBrasilia("c.data_hora")} AS "dataHora",
     u.id_usuario    AS "usuarioId",
     u.nome          AS "usuario",
     p.nome          AS "perfil"`;
