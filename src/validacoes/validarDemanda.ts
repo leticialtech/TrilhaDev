@@ -2,6 +2,8 @@
 // Autora: Luísa Moraes Miguel (Aluna 4) - RA 26000274
 // Reunião 5 - validarCampos() separada da checagem em memória para a edição usar o banco Oracle:
 // Letícia Leme Medeiros (Aluna 2) - RA 26001789
+// Reunião 5 - removida a checagem em memória (dadosTeste): o cadastro também passou a
+// conferir projeto e responsável no banco 
 //
 // O que este arquivo faz:
 // Concentra as validações feitas NO SERVIDOR para os dados de uma demanda, para
@@ -14,14 +16,10 @@
 // Os feriados são consultados na BrasilAPI. Se a BrasilAPI não responder, as funções
 // abaixo lançam um erro, e a rota devolve 503 ("tente novamente mais tarde").
 //
-// São duas funções (as duas são async por causa da consulta de feriados):
-// - validarCampos(): confere os campos (obrigatórios, tamanhos, valores permitidos, prazo).
-//   Não procura projeto nem responsável em lugar nenhum: quem chama confere no banco
-//   (é o que a edição faz, em rotas/edicaoDemanda.ts);
-// - validarDemanda(): validarCampos() + confere projeto e responsável nos dados em
-//   memória (dadosTeste). É a usada pelo cadastro enquanto ele não grava no banco.
+// validarCampos() (async por causa da consulta de feriados) confere os campos:
+// obrigatórios, tamanhos, valores permitidos e prazo. Não procura projeto nem responsável:
+// quem chama confere no banco (rotas/cadastroDemanda.ts e rotas/edicaoDemanda.ts).
 
-import { usuarios, projetos } from "../dados/dadosTeste";
 import { TIPOS, PRIORIDADES, TipoDemanda, Prioridade } from "../tipos";
 import * as https from "https";
 
@@ -196,23 +194,4 @@ export async function validarCampos(corpo: any, prazoAtual: string | null = null
             prazo: prazoFinal
         }
     };
-}
-
-// Validação usada pelo cadastro (POST /demandas), que ainda guarda as demandas em memória:
-// confere os campos e, nas listas do dadosTeste, se o projeto e o responsável existem.
-export async function validarDemanda(corpo: any): Promise<ResultadoValidacao> {
-    const resultado = await validarCampos(corpo);
-    if ("erro" in resultado) {
-        return resultado;
-    }
-
-    const { projetoId, responsavelId } = resultado.dados;
-    if (!projetos.find((item) => item.id === projetoId)) {
-        return { erro: "O projeto informado não existe" };
-    }
-    if (responsavelId !== null && !usuarios.find((item) => item.id === responsavelId)) {
-        return { erro: "O responsável informado não existe" };
-    }
-
-    return resultado;
 }
