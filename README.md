@@ -1,8 +1,10 @@
 # Sistema de Acompanhamento de Demandas de Desenvolvimento
 
+> **Autoria deste README:** primeira versão de Letícia Leme Medeiros (RA 26001789); segunda versão de Beatriz Borelli Valadares (RA 26001106).
+
 ## Equipe
 
-**Nome do time:** PI_II_ES_TIME12
+**Nome do time:** PI-II-TIME12
 
 ### Integrantes
 
@@ -46,7 +48,7 @@ PI-II-TIME12/
 ├── JS/                            JavaScript das telas
 ├── src/                           código da API (TypeScript)
 │   ├── banco/                     conexão com o Oracle e teste de conexão
-│   └── rotas/                     rotas da API, uma por tela
+│   └── rotas/                     rotas da API
 ├── .env.exemplo                   modelo do arquivo de configuração do banco
 └── package.json                   dependências e comandos do projeto
 ```
@@ -54,11 +56,21 @@ PI-II-TIME12/
 ## Pré-requisitos
 
 * [Node.js](https://nodejs.org/) na versão LTS
+* [Git](https://git-scm.com/), para baixar o projeto
 * Um banco Oracle, de uma destas formas:
   * **Oracle no computador:** Oracle Database XE ou Oracle Database Free (instalado no Windows ou rodando no Docker)
   * **Oracle Cloud:** Autonomous Database (Always Free)
 * [Oracle SQL Developer](https://www.oracle.com/database/sqldeveloper/), para rodar os scripts SQL
 * [Visual Studio Code](https://code.visualstudio.com/) com a extensão **Live Server**, para abrir as telas
+
+## 0. Baixar o projeto
+
+```bash
+git clone https://github.com/letleme/PI-II-TIME12.git
+cd PI-II-TIME12
+```
+
+Ou, no GitHub, clique em **Code > Download ZIP** e extraia a pasta.
 
 ## 1. Criar o banco de dados
 
@@ -131,7 +143,7 @@ Com a API ligada, abra as telas:
 | Membro da Equipe | pedro@pi2.com | Membro456 | Portal do Aluno e Sistema de Estoque |
 | Membro da Equipe | julia@pi2.com | Membro789 | App de Agendamentos |
 
-O Administrador vê todas as demandas. Líder e Membro veem as demandas dos projetos em que participam.
+O Administrador vê todas as demandas. Líder e Membro veem as demandas dos projetos em que participam. Só Administrador e Líder de Projeto cadastram demandas.
 
 ## 5. Problemas comuns
 
