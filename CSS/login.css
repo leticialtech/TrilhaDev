@@ -1,23 +1,29 @@
 /*
 Tela: Login (o mesmo estilo serve o Cadastro de usuário, o Esqueci a senha e o Alterar senha)
-Autor: Sabrina Prates dos Santos
+Autor: Sabrina Prates dos Santos (Aluna 1)
 Reunião 2
-Identidade visual (19/11): nome do sistema em duas cores, fonte Inter e cores, tamanhos
-e formas do documento "IDENTIDADE VISUAL PI 2" - Letícia Leme Medeiros, RA 26001789
+
+O que este arquivo faz:
+Define a aparência das telas de acesso ao sistema: fundo escuro, card central com o
+formulário, campos, botão roxo, links e mensagens de erro.
+Segue a identidade visual do documento "IDENTIDADE VISUAL PI 2": nome do sistema em
+duas cores, fonte Inter e as cores, tamanhos e formas definidos lá.
 */
 
-/* Cores da identidade visual (seção 4 do documento) */
+
 :root {
-    --bg: #0F1117;
-    --bg-card: #1A1D27;
-    --border: #2A2E3A;
-    --texto: #F1F5F9;
-    --texto-secundario: #8B93A7;
-    --roxo: #7C6FF2;
-    --roxo-claro: #9B91FF;
-    --vermelho: #EF4444;
+    --bg: #0F1117;               /* fundo da página e dos campos */
+    --bg-card: #1A1D27;          /* fundo do card */
+    --border: #2A2E3A;           /* bordas */
+    --texto: #F1F5F9;            /* texto principal */
+    --texto-secundario: #8B93A7; /* textos de apoio e placeholder */
+    --roxo: #7C6FF2;             /* cor principal (botão e links) */
+    --roxo-claro: #9B91FF;       /* roxo do hover */
+    --vermelho: #EF4444;         /* erros */
 }
 
+/* A largura dos elementos passa a incluir o espaçamento interno e a borda,
+   assim os campos com width: 100% não passam da borda do card */
 * {
     box-sizing: border-box;
 }
@@ -63,7 +69,7 @@ body {
     color: var(--texto-secundario);
 }
 
-/* envolve todo o login */
+/* envolve todo o login: card + rodapé, um embaixo do outro e centralizados */
 .login-wrapper {
     width: 100%;
     display: flex;
@@ -84,7 +90,7 @@ body {
     box-shadow: 0 16px 40px rgba(8, 10, 15, 0.45);
 }
 
-/* formulário */
+/* formulário: campos e botão um embaixo do outro, com 18px de espaço entre eles */
 .login-formulario {
     width: 100%;
     display: flex;
@@ -115,6 +121,7 @@ body {
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* texto de exemplo dentro do campo ("Digite aqui") */
 .formulario-group input::placeholder {
     color: var(--texto-secundario);
     opacity: 1;
@@ -132,7 +139,7 @@ body {
 /* campo com erro (o JS coloca a classe is-invalid) */
 .formulario-group input.is-invalid {
     border-color: var(--vermelho);
-    background-image: none;
+    background-image: none; /* tira o ícone de erro que o Bootstrap coloca */
     padding-right: 12px;
 }
 
@@ -161,6 +168,7 @@ body {
     background: var(--roxo-claro);
 }
 
+/* contorno do botão quando ele é selecionado pelo teclado (tecla Tab) */
 .login-formulario button[type="submit"]:focus-visible {
     outline: 2px solid var(--roxo-claro);
     outline-offset: 2px;
@@ -177,6 +185,7 @@ body {
     margin: 0;
 }
 
+/* links do rodapé e o "Esqueceu a senha?" */
 .login-footer a,
 .esqueci-senha {
     color: var(--roxo);
@@ -190,6 +199,7 @@ body {
     text-decoration: underline;
 }
 
+/* "Esqueceu a senha?" alinhado à direita, embaixo do campo de senha */
 .esqueci-senha {
     display: block;
     margin-top: 8px;
@@ -197,7 +207,7 @@ body {
     font-size: 12px;
 }
 
-/* mensagem de erro embaixo do campo */
+/* mensagem de erro embaixo do campo (criada pelo JS) */
 .mensagem-erro {
     display: block;
     margin-top: 6px;

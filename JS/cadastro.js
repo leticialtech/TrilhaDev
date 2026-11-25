@@ -1,26 +1,33 @@
-// Tela: Cadastro de Usuario
-// Reunião 3 - Validação em Java
-// Autor: Sabrina Prates dos Santos
+// Tela: Cadastro de usuário
+// Autor: Sabrina Prates dos Santos (Aluna 1)
+// Reunião 3 - Validação em JavaScript
+//
+// O que este arquivo faz:
+// Confere os campos do cadastro antes do envio: nome, e-mail e senha.
+// - Se algum estiver errado, cancela o envio e mostra a mensagem embaixo do campo.
+// - Se os três estiverem certos, o formulário segue o envio normal (definido no cadastro.html).
+// As regras da senha são as mesmas da tela de login: 8 caracteres, maiúscula, minúscula e número.
 
-// Este arquivo verifica o preenchimento dos campos do cadastro: nome, email e senha
-
+// Espera o HTML carregar por completo antes de procurar os campos da tela
 document.addEventListener("DOMContentLoaded", function(){
     //definindo campos que serão validados
-    const form = document.querySelector(".login-formulario");
-    const campoNome = document.getElementById("nome");
-    const campoEmail = document.getElementById("email");
-    const campoSenha = document.getElementById("senha");
+    const form = document.querySelector(".login-formulario"); // o formulário (classe "login-formulario" no HTML)
+    const campoNome = document.getElementById("nome");        // campo de nome (id="nome")
+    const campoEmail = document.getElementById("email");      // campo de e-mail (id="email")
+    const campoSenha = document.getElementById("senha");      // campo de senha (id="senha")
 
+    // Quando a pessoa clicar em Cadastrar (evento "submit"), roda a função validarFormulario
     form.addEventListener("submit", validarFormulario);
 
     //chama as 3 validações e decide se o envio continua
     function validarFormulario(evento){
 
         // guarda o resultado (true/ false) de cada validação
+        // (as três rodam sempre, para mostrar todos os erros de uma vez)
         const nomevalido = validarNome();
         const emailvalido = validarEmail();
         const senhavalida = validarSenha();
-        
+
         // cancela o envio do formulario caso alguma validação falhe
         if(!nomevalido || !emailvalido || !senhavalida){
             evento.preventDefault();
@@ -29,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
     //Validação do campo nome: nao pode estar vazio e precisa ter pelo menos 3 letras
     function validarNome(){
-        const nome= campoNome.value.trim(); //trim remove espaçoes
+        const nome= campoNome.value.trim(); //trim remove os espaços do início e do fim
 
         if (nome===""){
             mostrarErro(campoNome, "Nome inválido");
@@ -54,9 +61,9 @@ document.addEventListener("DOMContentLoaded", function(){
             return false;
         }
 
-        //Verifica se tem @ e o ponto após ele ex @gamil.com
+        //Verifica se tem @ e um ponto depois dele (ex.: @gmail.com)
         const temArroba = email.includes("@");
-        const temPonto = email.includes(".", email.indexOf("@"));
+        const temPonto = email.includes(".", email.indexOf("@")); // procura o "." a partir da posição do @
 
         if(!temArroba || !temPonto){
             mostrarErro(campoEmail, "Digite um email valido");
@@ -81,7 +88,7 @@ document.addEventListener("DOMContentLoaded", function(){
             return false;
         }
 
-        //Variáveis para cada tipo de caractere
+        //Variáveis para cada tipo de caractere (o .test confere se a senha tem pelo menos um)
         const temMaiuscula = /[A-Z]/.test(senha);
         const temMinuscula = /[a-z]/.test(senha);
         const temNumero = /[0-9]/.test(senha);

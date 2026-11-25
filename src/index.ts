@@ -5,6 +5,13 @@
 //Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
 // Reunião 5 - registro das rotas de status, cancelamento e histórico (Beatriz Borelli Valadares)
 
+//O que este arquivo faz:
+//É o primeiro arquivo que roda quando o servidor liga (npm start).
+//1. Cria a aplicação Express e ativa a leitura de JSON e o CORS.
+//2. Registra as rotas de cada integrante, que ficam na pasta src/rotas.
+//3. Responde 404 em JSON quando a rota não existe.
+//4. Liga o servidor na porta 3000.
+
 import express, {Request, Response } from "express";
 import cors from "cors"; // Importa o middleware CORS
 
@@ -39,7 +46,7 @@ app.use(rotasListagemDemandas);
 app.use(rotasHistoricoDemanda); 
 
 
-// Rota inexistente
+// Rota inexistente: fica depois de todas as rotas e só responde quando nenhuma acima atendeu
 app.use((req: Request, res: Response) => {
     return res.status(404).json({ message: "Rota não encontrada" });
 });
