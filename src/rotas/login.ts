@@ -9,11 +9,12 @@
 //  Respostas: 200 login certo | 400 dados inválidos | 401 e-mail ou senha errados | 500 erro no banco
 //GET /usuarios: lista os usuários ativos, sem as senhas. Só Administrador e Líder de
 //  Projeto podem ver (regras no permissoes.ts).
-//  Respostas: 200 lista | 401 sem login | 403 perfil sem permissão | 500 erro no banco
+//  GET /usuarios?projeto=2: só quem participa do projeto 2 (lista de responsáveis da demanda)
+//  Respostas: 200 lista | 400 projeto inválido | 401 sem login | 403 perfil sem permissão | 500 erro no banco
 
 import { Router, Request, Response } from "express";
 import { getConn } from "../db";                              // conexão com o banco Oracle
-import { usuarioLogado, podeGerenciar } from "../permissoes"; // regras de perfil
+import { usuarioLogado, podeGerenciar, participaDoProjeto } from "../permissoes"; // regras de perfil
 
 const router = Router(); // substitui o "app", funciona para as rotas deste arquivo
 
@@ -101,6 +102,19 @@ router.get("/usuarios", async (req: Request, res: Response) => {
             return res.status(403).json({ message: "Seu perfil não tem permissão para ver os usuários" });
         }
 
+        // ?projeto=2: só as pessoas do projeto 2 (Letícia Leme Medeiros, RA 26001789)
+        const textoProjeto = req.query.projeto;
+        let idProjeto: number | null = null;
+        if (textoProjeto !== undefined) {
+            if (typeof textoProjeto !== "string" || !/^\d+$/.test(textoProjeto) || Number(textoProjeto) <= 0) {
+                return res.status(400).json({ message: "Projeto inválido" });
+            }
+            idProjeto = Number(textoProjeto);
+            if (!(await participaDoProjeto(logado, idProjeto))) {
+                return res.status(403).json({ message: "Você não participa deste projeto" });
+            }
+        }
+
         conn = await getConn();
         // lista só os usuários ativos, em ordem alfabética, sem a coluna senha
         const result = await conn.execute(
@@ -108,7 +122,11 @@ router.get("/usuarios", async (req: Request, res: Response) => {
                FROM usuario u
                JOIN perfil p ON p.id_perfil = u.id_perfil
               WHERE u.ativo = 'S'
-              ORDER BY u.nome`
+              ${idProjeto !== null
+                ? "AND u.id_usuario IN (SELECT id_usuario FROM participacao WHERE id_projeto = :projeto)"
+                : ""}
+              ORDER BY u.nome`,
+            idProjeto !== null ? { projeto: idProjeto } : {}
         );
         return res.status(200).json(result.rows ?? []); // ?? []: se não vier nada, devolve lista vazia
     } catch (erro) {

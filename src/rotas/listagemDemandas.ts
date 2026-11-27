@@ -22,7 +22,7 @@
 //   500 - o banco de dados não respondeu
 
 import { Router, Request, Response } from "express";
-import { executar } from "../banco/conexao";
+import { executar, dataHoraBrasilia } from "../banco/conexao";
 import { TIPOS, PRIORIDADES, STATUS } from "../tipos";
 import { usuarioLogado } from "../permissoes";
 
@@ -43,6 +43,7 @@ const ORDENACOES: Record<string, string> = {
 // As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
 // O perfil do responsável vem das tabelas USUARIO e PERFIL (null quando não tem responsável),
 // com o mesmo nome usado na rota de detalhes ("responsavelPerfil"), para a cor do avatar.
+// Datas no horário de Brasília (dataHoraBrasilia, em banco/conexao.ts) - Letícia, 27/11
 const COLUNAS = `
     id_demanda     AS "id",
     titulo         AS "titulo",
@@ -54,8 +55,8 @@ const COLUNAS = `
     projeto        AS "projeto",
     id_responsavel AS "responsavelId",
     responsavel    AS "responsavel",
-    TO_CHAR(data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS')     AS "dataCriacao",
-    TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+    ${dataHoraBrasilia("data_criacao")}     AS "dataCriacao",
+    ${dataHoraBrasilia("data_atualizacao")} AS "dataAtualizacao",
     TO_CHAR(prazo, 'YYYY-MM-DD')                         AS "prazo",
     (SELECT p.nome
        FROM usuario u

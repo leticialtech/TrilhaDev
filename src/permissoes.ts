@@ -1,6 +1,7 @@
 // Perfis e permissões - PI-II-TIME12
 // Reunião 5 - Escopo para a banca 
 //  Autora: Sabrina Prates dos Santos
+//  usuarioNoProjeto() (responsável precisa ser do projeto): Letícia Leme Medeiros, RA 26001789
 
 // Reúne as regras do que cada perfil pode fazer (Documento de Visão, item 2.1)
 // e do ciclo de vida do status (item 2.2.4). Quem está logado e de quais
@@ -69,6 +70,25 @@ export async function participaDoProjeto(usuario: UsuarioLogado, idProjeto: numb
               WHERE id_usuario = :idUsuario
                 AND id_projeto = :idProjeto`,
             { idUsuario: usuario.id, idProjeto }
+        );
+        const linha: any = result.rows?.[0];
+        return linha.total > 0;
+    } finally {
+        if (conn) conn.close();
+    }
+}
+
+// O responsável de uma demanda precisa participar do projeto dela (vale para todos os perfis)
+export async function usuarioNoProjeto(idUsuario: number, idProjeto: number): Promise<boolean> {
+    let conn;
+    try {
+        conn = await getConn();
+        const result = await conn.execute(
+            `SELECT COUNT(*) AS "total"
+               FROM participacao
+              WHERE id_usuario = :idUsuario
+                AND id_projeto = :idProjeto`,
+            { idUsuario, idProjeto }
         );
         const linha: any = result.rows?.[0];
         return linha.total > 0;
