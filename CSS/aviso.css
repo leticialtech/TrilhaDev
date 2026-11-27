@@ -1,0 +1,113 @@
+/*
+  Estilo: Aviso de sucesso ("recadinho" que surge no canto da tela)
+  Autora: Letícia Leme Medeiros - RA 26001789
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas
+
+  Cores, fonte (Inter), tamanhos e raio das bordas do documento "IDENTIDADE VISUAL PI 2".
+  O aviso é montado pelo JS/aviso.js.
+*/
+
+.aviso {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200; /* fica por cima do menu e do botão de três risquinhos */
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: #1A1D27;                 /* fundo dos cards */
+  border: 1px solid #2A2E3A;           /* borda */
+  border-radius: 15px;                 /* raio dos cards */
+  box-shadow: 0 16px 40px rgba(8, 10, 15, 0.5);
+  font-family: 'Inter', sans-serif;
+  color: #F1F5F9;
+
+  /* Começa escondido e um pouco abaixo; a classe "visivel" faz ele subir e aparecer */
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.aviso.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Bolinha verde com o ✓ (verde = cor de "Concluída" da identidade visual) */
+.aviso-icone {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22C55E;
+}
+
+.aviso-textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+}
+
+/* "Demanda criada com sucesso": título de card, 15px / 600 */
+.aviso-titulo {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Nome da demanda: texto secundário, 12px */
+.aviso-detalhe {
+  font-size: 12px;
+  color: #8B93A7;
+  overflow-wrap: anywhere; /* títulos compridos quebram a linha em vez de vazar */
+}
+
+.aviso-fechar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 9px; /* raio dos botões */
+  background: none;
+  color: #8B93A7;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aviso-fechar:hover,
+.aviso-fechar:focus-visible {
+  background: #202430;
+  color: #F1F5F9;
+}
+
+/* Celular: o aviso ocupa a largura da tela, com 16px de cada lado */
+@media (max-width: 600px) {
+  .aviso {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* Quem pediu ao computador menos animação vê o aviso aparecer sem movimento */
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    transform: none;
+    transition: opacity 0.15s linear;
+  }
+}
