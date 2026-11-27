@@ -6,7 +6,8 @@
   (Reunião 5). Carrega projetos e responsáveis do banco, preenche o formulário
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
   e mostra na tela os erros retornados pela API.
-  Aviso de sucesso e acesso direto pela URL (26/11) - Letícia Leme Medeiros, RA 26001789
+  Aviso de sucesso e acesso direto pela URL (26/11) e responsáveis só do projeto (27/11)
+  - Letícia Leme Medeiros, RA 26001789
 
 */
 
@@ -160,10 +161,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Busca os usuários (GET /usuarios) e monta as opções do select de responsável.
-  async function carregarResponsaveis() {
-    const lista = await chamarApi('/usuarios');
+  // Monta o select de responsável só com as pessoas do projeto (GET /usuarios?projeto=X).
+  // Sem projeto escolhido, o select fica desativado.
+  // manterId/manterNome (edição): se o responsável atual não estiver na lista, continua aparecendo.
+  async function carregarResponsaveis(projetoId, manterId, manterNome) {
     const select = document.getElementById('responsavel');
+    if (!projetoId) {
+      select.innerHTML = '<option value="">— Escolha o projeto primeiro —</option>';
+      select.disabled = true;
+      return [];
+    }
+
+    const lista = await chamarApi('/usuarios?projeto=' + encodeURIComponent(projetoId));
     select.innerHTML = '<option value="">— Sem responsável definido —</option>';
     lista.forEach(function (u) {
       const op = document.createElement('option');
@@ -171,7 +180,51 @@ document.addEventListener('DOMContentLoaded', function () {
       op.textContent = u.nome;
       select.appendChild(op);
     });
+    if (manterId && !lista.some(function (u) { return u.id === manterId; })) {
+      const op = document.createElement('option');
+      op.value = manterId;
+      op.textContent = (manterNome || 'Responsável atual') + ' (não participa do projeto)';
+      select.appendChild(op);
+    }
+    select.value = manterId ? String(manterId) : '';
+    select.disabled = false;
+    return lista;
   }
+
+  // Texto pequeno embaixo do select de responsável (some quando o texto é vazio)
+  function avisoResponsavel(texto) {
+    const select = document.getElementById('responsavel');
+    let span = document.getElementById('ajuda-responsavel');
+    if (!span) {
+      span = document.createElement('span');
+      span.id = 'ajuda-responsavel';
+      span.className = 'ajuda aviso';  // texto laranja, o mesmo estilo de aviso do formulário
+      select.after(span);
+    }
+    span.textContent = texto;
+    span.style.display = texto ? '' : 'none';
+  }
+
+  // Trocou o projeto: recarrega os responsáveis. Se a pessoa escolhida não for do
+  // projeto novo, o campo volta para "Sem responsável" e aparece o aviso.
+  document.getElementById('projeto').addEventListener('change', async function () {
+    const select = document.getElementById('responsavel');
+    const escolhidoId = select.value ? Number(select.value) : null;
+    const escolhidoNome = escolhidoId ? select.options[select.selectedIndex].textContent : '';
+    avisoResponsavel('');
+    try {
+      const lista = await carregarResponsaveis(this.value);
+      if (escolhidoId && lista.some(function (u) { return u.id === escolhidoId; })) {
+        select.value = String(escolhidoId);
+      } else if (escolhidoId) {
+        avisoResponsavel(escolhidoNome.replace(' (não participa do projeto)', '') +
+          ' não participa deste projeto. Escolha outro responsável ou deixe em branco.');
+      }
+    } catch (erro) {
+      console.error(erro);
+      mostrarMensagem(erro.message, 'erro');
+    }
+  });
 
   // ---------- EDIÇÃO: CARREGAR A DEMANDA ----------
 
@@ -200,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('titulo').value = d.titulo;
     document.getElementById('descricao').value = d.descricao;
     document.getElementById('projeto').value = d.projetoId;
-    document.getElementById('responsavel').value = d.responsavelId || '';
+    await carregarResponsaveis(d.projetoId, d.responsavelId, d.responsavel);
 
     // Prazo no formato AAAA-MM-DD; guarda o original para o validacao.js
     // só acusar "data no passado" se o usuário mudar o prazo.
@@ -291,11 +344,10 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarMensagem('Não foi possível carregar os projetos: ' + erro.message, 'erro');
     }
 
-    try {
-      await carregarResponsaveis();
-    } catch (erro) {
-      console.error(erro);
-      mostrarMensagem(erro.message, 'erro');
+    // Cadastro: responsável desativado até escolher o projeto.
+    // Edição: os responsáveis do projeto da demanda são carregados no preencherFormulario().
+    if (!emEdicao) {
+      carregarResponsaveis('');
     }
 
     // Edição: se a demanda não abrir (outro projeto, não existe...), esconde o formulário

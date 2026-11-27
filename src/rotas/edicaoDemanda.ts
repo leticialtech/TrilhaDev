@@ -37,7 +37,7 @@
 
 import { Router, Request, Response } from "express";
 import { executar, transacao } from "../banco/conexao";
-import { usuarioLogado, podeGerenciar, participaDoProjeto } from "../permissoes";
+import { usuarioLogado, podeGerenciar, participaDoProjeto, usuarioNoProjeto } from "../permissoes";
 import { validarCampos } from "../validacoes/validarDemanda";
 import { Demanda } from "../tipos";
 import { registrarHistorico, dataParaHistorico } from "../historico";
@@ -193,6 +193,13 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
         }
         if (novos.responsavelId !== null && !(await usuarioExiste(novos.responsavelId))) {
             res.status(400).json({ message: "O responsável informado não existe" });
+            return;
+        }
+        // O responsável precisa participar do projeto (só confere se o responsável ou o projeto mudou)
+        if (novos.responsavelId !== null
+            && (novos.responsavelId !== atual.responsavelId || novos.projetoId !== atual.projetoId)
+            && !(await usuarioNoProjeto(novos.responsavelId, novos.projetoId))) {
+            res.status(400).json({ message: "O responsável escolhido não participa do projeto da demanda" });
             return;
         }
 
