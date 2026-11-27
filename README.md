@@ -48,14 +48,22 @@ PI-II-TIME12/
 ├── JS/                            JavaScript das telas
 ├── src/                           código da API (TypeScript)
 │   ├── banco/                     conexão com o Oracle e teste de conexão
-│   └── rotas/                     rotas da API
+│   ├── dados/                     dados em memória da Reunião 4 (não são mais usados)
+│   ├── rotas/                     rotas da API
+│   ├── testes/                    teste das regras de perfil (npm run testar-permissoes)
+│   ├── validacoes/                validação dos dados de uma demanda
+│   ├── index.ts                   liga a API na porta 3000
+│   ├── permissoes.ts              regras de cada perfil e do ciclo de vida do status
+│   ├── historico.ts               grava o histórico de alterações das demandas
+│   └── tipos.ts                   tipos de dados do sistema
+├── testes/                        coleção do Postman para testar a API
 ├── .env.exemplo                   modelo do arquivo de configuração do banco
 └── package.json                   dependências e comandos do projeto
 ```
 
 ## Pré-requisitos
 
-* [Node.js](https://nodejs.org/) na versão LTS
+* [Node.js](https://nodejs.org/) 20 ou mais novo (versão LTS)
 * [Git](https://git-scm.com/), para baixar o projeto
 * Um banco Oracle, de uma destas formas:
   * **Oracle no computador:** Oracle Database XE ou Oracle Database Free (instalado no Windows ou rodando no Docker)
@@ -143,9 +151,32 @@ Com a API ligada, abra as telas:
 | Membro da Equipe | pedro@pi2.com | Membro456 | Portal do Aluno e Sistema de Estoque |
 | Membro da Equipe | julia@pi2.com | Membro789 | App de Agendamentos |
 
-O Administrador vê todas as demandas. Líder e Membro veem as demandas dos projetos em que participam. Só Administrador e Líder de Projeto cadastram demandas.
+Regras de cada perfil:
 
-## 5. Problemas comuns
+* O **Administrador** vê todos os projetos e todas as demandas.
+* **Líder** e **Membro** veem só os projetos em que participam e as demandas atribuídas a eles. O dashboard segue a mesma regra.
+* Só **Administrador** e **Líder de Projeto** cadastram, editam e cancelam demandas.
+* O **Membro da Equipe** só muda o status das demandas atribuídas a ele: de Aberta para Em andamento e de Em andamento para Em revisão.
+
+Se alguém digitar o endereço de uma tela que o seu perfil não pode usar, o sistema não mostra a tela e avisa que não tem permissão.
+
+## 5. Testes da API (opcional)
+
+Com o banco ligado e o `.env` configurado, confira as regras de cada perfil:
+
+```bash
+npm run testar-permissoes
+```
+
+Cada regra aparece na tela com **OK** ou **FALHA**.
+
+Para testar as rotas de detalhes e comentários pelo Postman:
+
+1. Ligue a API com `npm start`.
+2. No Postman, clique em **Import** e escolha o arquivo `testes/detalhes_demanda.postman_collection.json`.
+3. Rode as requisições. O código HTTP esperado está entre colchetes no nome de cada uma, por exemplo `[403] Usuário de fora do projeto`.
+
+## 6. Problemas comuns
 
 | Erro | O que fazer |
 |---|---|
