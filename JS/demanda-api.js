@@ -6,10 +6,7 @@
   (Reunião 5). Carrega projetos e responsáveis do banco, preenche o formulário
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
   e mostra na tela os erros retornados pela API.
-  
-  Aviso de sucesso (26/11): depois de salvar, guarda o aviso "Demanda criada com sucesso"
-  (ou "Demanda atualizada com sucesso") para a Listagem mostrar (JS/aviso.js)
-  - Letícia Leme Medeiros, RA 26001789
+  Aviso de sucesso e acesso direto pela URL (26/11) - Letícia Leme Medeiros, RA 26001789
 
 */
 
@@ -55,6 +52,19 @@ document.addEventListener('DOMContentLoaded', function () {
   // Se o login tiver guardado a resposta inteira da API ({ message, usuario }),
   // usamos o usuário que está dentro dela.
   if (usuario.usuario) { usuario = usuario.usuario; }
+
+  // Acesso direto pela URL: o Membro da Equipe não cadastra nem edita (escopo 2.1.3).
+  // Volta para a tela anterior com um aviso. A API também bloqueia (403).
+  if (usuario.perfil !== 'Administrador' && usuario.perfil !== 'Líder de Projeto') {
+    const acao = emEdicao ? 'editar' : 'cadastrar';
+    if (typeof voltarComAviso === 'function') {
+      voltarComAviso('Seu perfil não pode ' + acao + ' demandas',
+        'Só o Administrador e o Líder de Projeto podem ' + acao + ' demandas.');
+    } else {
+      location.replace(PAGINA_LISTAGEM);
+    }
+    return;
+  }
 
   // Preenche o badge de perfil e as iniciais do avatar com o usuário real
   // (antes esses dados eram fixos no HTML). Está num try/catch para que um dado
@@ -283,13 +293,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     try {
       await carregarResponsaveis();
-      if (emEdicao) {
-        if (!idDemanda) { throw new Error('Demanda não informada. Abra a edição pela Listagem.'); }
-        await preencherFormulario();
-      }
     } catch (erro) {
       console.error(erro);
       mostrarMensagem(erro.message, 'erro');
+    }
+
+    // Edição: se a demanda não abrir (outro projeto, não existe...), esconde o formulário
+    // e deixa só a mensagem, como na tela de detalhes
+    if (emEdicao) {
+      try {
+        if (!idDemanda) { throw new Error('Demanda não informada. Abra a edição pela Listagem.'); }
+        await preencherFormulario();
+      } catch (erro) {
+        console.error(erro);
+        formulario.style.display = 'none';
+        const subtitulo = document.querySelector('.subtitulo');
+        if (subtitulo) { subtitulo.textContent = 'Demanda indisponível'; }
+        mostrarMensagem(erro.message, 'erro');
+      }
     }
   })();
 });

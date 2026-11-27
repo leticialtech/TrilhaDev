@@ -14,19 +14,25 @@
 //   entre hoje e os próximos 7 dias (contando hoje e o 7º dia).
 //   Demandas sem prazo ou com o prazo já vencido não entram nessa lista.
 //
+// Permissão (item 2.1, 26/11): precisa de login (cabeçalho usuario-id). O Administrador vê
+// todos os projetos; Líder e Membro, só os projetos em que participam e as demandas atribuídas a eles.
+//
 // Parâmetro opcional na URL:
-//   GET /dashboard            -> indicadores de todos os projetos
+//   GET /dashboard            -> indicadores dos projetos que a pessoa pode ver
 //   GET /dashboard?projeto=2  -> indicadores só do projeto 2
 //
 // Respostas:
 //   200 - indicadores calculados
 //   400 - "projeto" não é um número inteiro positivo
+//   401 - ninguém logado
+//   403 - a pessoa não participa do projeto informado
 //   404 - o projeto informado não existe
 //   500 - o banco de dados não respondeu
 
 import { Router, Request, Response } from "express";
 import { executar } from "../banco/conexao";
 import { STATUS, PRIORIDADES, TIPOS } from "../tipos";
+import { usuarioLogado, participaDoProjeto } from "../permissoes";
 
 const router = Router();
 
@@ -92,6 +98,20 @@ function paraObjeto(linhas: Contagem[], ordem: string[]): Record<string, number>
 // "res.status(...).json(...)" seguido de "return;": os tipos do Express 5 não
 // aceitam "return res.json(...)" dentro de rota async.
 router.get("/dashboard", async (req: Request, res: Response): Promise<void> => {
+    // Quem está logado (permissoes.ts). Sem login, não mostra nenhum número.
+    let usuario;
+    try {
+        usuario = await usuarioLogado(req);
+    } catch (erro) {
+        console.error("Erro ao buscar usuário logado:", erro);
+        res.status(500).json({ message: "Não foi possível verificar o usuário: o banco de dados não respondeu" });
+        return;
+    }
+    if (!usuario) {
+        res.status(401).json({ message: "Faça login para ver o dashboard" });
+        return;
+    }
+
     // VALIDAÇÃO do parâmetro opcional "projeto"
     const projetoTexto = req.query.projeto;
     let filtro = "";          // pedaço extra do WHERE quando há projeto
@@ -121,8 +141,20 @@ router.get("/dashboard", async (req: Request, res: Response): Promise<void> => {
                 return;
             }
             projeto = encontrados[0];
+            if (!(await participaDoProjeto(usuario, projeto.id))) {
+                res.status(403).json({ message: "Você não participa deste projeto" });
+                return;
+            }
             filtro = "AND id_projeto = :projeto";
             binds = { projeto: projeto.id };
+        }
+
+        // Líder e Membro: só os projetos em que participam e as demandas atribuídas a eles
+        // (a mesma regra da listagem de demandas)
+        if (usuario.perfil !== "Administrador") {
+            filtro += ` AND (id_projeto IN (SELECT id_projeto FROM participacao WHERE id_usuario = :fUsuario)
+                             OR id_responsavel = :fUsuario)`;
+            binds.fUsuario = usuario.id;
         }
 
         // Quantidades por status, prioridade e tipo
