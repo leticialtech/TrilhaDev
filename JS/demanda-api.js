@@ -6,7 +6,10 @@
   (Reunião 5). Carrega projetos e responsáveis do banco, preenche o formulário
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
   e mostra na tela os erros retornados pela API.
-
+  
+  Aviso de sucesso (26/11): depois de salvar, guarda o aviso "Demanda criada com sucesso"
+  (ou "Demanda atualizada com sucesso") para a Listagem mostrar (JS/aviso.js)
+  - Letícia Leme Medeiros, RA 26001789
 
 */
 
@@ -232,7 +235,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Envia os dados: POST /demandas no cadastro, PUT /demandas/:id na edição.
-  // Em caso de sucesso volta para a Listagem; em caso de erro mostra a mensagem da API.
+  // Em caso de sucesso volta para a Listagem, que mostra o aviso de sucesso (JS/aviso.js);
+  // em caso de erro mostra a mensagem da API.
   async function enviar(dados, botao) {
     // Desativa o botão para evitar clique duplo (e demanda duplicada).
     botao.disabled = true;
@@ -241,6 +245,15 @@ document.addEventListener('DOMContentLoaded', function () {
         method: emEdicao ? 'PUT' : 'POST',
         body: JSON.stringify(dados)
       });
+      // Deu certo: guarda o aviso para a Listagem mostrar quando abrir
+      // (o typeof evita erro se alguma tela não carregar o aviso.js)
+      if (typeof guardarAviso === 'function') {
+        if (emEdicao) {
+          guardarAviso('Demanda atualizada com sucesso', 'As alterações em "' + dados.titulo + '" foram salvas.');
+        } else {
+          guardarAviso('Demanda criada com sucesso', '"' + dados.titulo + '" já está na lista de demandas.');
+        }
+      }
       window.location.href = PAGINA_LISTAGEM;
     } catch (erro) {
       // Mostra na tela erros como 400 (ex.: prazo em feriado, transição inválida), 403 e 404.
