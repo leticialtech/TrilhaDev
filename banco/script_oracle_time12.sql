@@ -1,7 +1,8 @@
 /* =====================================================================
    PI-II-TIME12 - Sistema de Acompanhamento de Demandas de Desenvolvimento
    Script de criacao do banco de dados - Oracle 12c ou superior
-   Autor(a): Beatriz Valadares RA:26001106
+   Autor(a): Letícia Leme Medeiros - RA 26001789
+   Adicionado ao repositório por: Beatriz Borelli Valadares - RA 26001106
    Estudos de Banco de Dados I / Projeto Integrador II - PUC-Campinas, 2026
 
    O que este arquivo faz, na ordem:

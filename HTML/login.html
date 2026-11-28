@@ -1,60 +1,76 @@
-<!-- 
+<!--
    Tela: Login
-   Autor: Sabrina Prates dos Santos
-   Reunião 2 - Aluno 1 
-  -->
+   Autor: Sabrina Prates dos Santos 26002779
+   Reunião 2 - estrutura da tela em HTML e CSS
+   Reunião 5 - integração com a API (POST /login)
+
+   O que esta tela faz:
+   Formulário onde o usuário digita o e-mail e a senha para entrar no sistema.
+   A aparência fica no CSS/login.css e o funcionamento em três scripts:
+   - JS/menu.js: escreve o nome do sistema no cabeçalho;
+   - JS/sessao.js: guarda quem fez login e mantém a pessoa logada nas outras telas;
+   - JS/login.js: valida os campos, envia os dados para a API e mostra os erros.
+-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sist. demandas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- ajusta a tela ao tamanho do celular/computador -->
+    <title>Login</title>
 
+    <!-- Bootstrap: grade de colunas (container, row, col) e estilos base dos campos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Google Fonts: fonte Inter, definida na identidade visual do projeto -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> <!-- Google Fonts para o projeto-->
-    <link rel="stylesheet" href="../CSS/login.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Estilo próprio da tela. Vem depois do Bootstrap para poder sobrescrever o que for preciso -->
+    <link rel="stylesheet" href="../CSS/login.css">
 </head>
 <body>
     <main class="login">
-        <!--Cabeçalho da tela-->
+        <!-- Cabeçalho da tela -->
         <header class="login-header">
-            <h1>Sistema de demandas</h1>
+            <!-- Nome do sistema: escrito pelo JS/menu.js (branco + roxo) -->
+            <h1 class="nome-sistema">Sistema de demandas</h1>
             <p>Acesse sua conta para continuar</p>
         </header>
 
-        <!-- Countainer do boostrap, centraliza o conteudo e aplica margens-->
+        <!-- Container do Bootstrap: centraliza o conteúdo e aplica as margens -->
         <div class="container">
             <div class="row justify-content-center">
+                <!-- Ocupa a largura toda no celular (col-12) e 7 das 12 colunas em telas grandes (col-lg-7) -->
                 <div class="login-wrapper col-12 col-lg-7">
 
-                    <!--Bloco que agrupa o conteúdo do formulario-->
+                    <!-- Card que agrupa o formulário -->
                     <div class="login-central">
 
-                        <!-- formulário de login-->
-                        <form class="login-formulario" novalidate> 
+                        <!-- Formulário de login.
+                             A classe login-formulario é usada pelo CSS (aparência) e pelo login.js (para achar o formulário).
+                             novalidate: desliga os balões de erro do navegador, porque quem valida é o login.js.
+                             Não tem "action": o envio é feito pelo login.js, que chama a API (POST /login). -->
+                        <form class="login-formulario" novalidate>
 
-                            <!-- Campo do email-->
+                            <!-- Campo do e-mail (o id "email" é usado pelo login.js; o "for" do label aponta para ele) -->
                             <div class="formulario-group">
                                 <label for="email">Email ou usuário</label>
                                 <input type="email" class="form-control" id="email" name="email" placeholder="Digite aqui" required>
                             </div>
 
-                            <!--Campo da senha-->
+                            <!-- Campo da senha (type="password" esconde o que é digitado) -->
                             <div class="formulario-group">
                                 <label for="senha">Senha</label>
                                 <input type="password" class="form-control" id="senha" name="senha" placeholder="Digite aqui" required>
                                 <a href="senha.html" class="esqueci-senha">Esqueceu a senha?</a>
-
                             </div>
 
-                            <!-- Botão de envio-->
+                            <!-- Botão de envio: ao clicar, o login.js valida os campos e faz o login na API -->
                             <button type="submit" class="botao">Entrar</button>
                         </form>
                     </div>
 
-                    <!--Rodapé-->
+                    <!-- Rodapé: link para a tela de cadastro -->
                     <footer class="login-footer">
                         <p>Não possui uma conta? <a href="cadastro.html">Cadastre-se</a></p>
                     </footer>
@@ -63,7 +79,11 @@
             </div>
         </div>
     </main>
-    <script src="../js/sessao.js"></script>
-    <script src="../js/login.js"></script>
+
+    <!-- Scripts no fim do body: quando eles rodam, o HTML da tela já existe.
+         A ordem importa: o login.js usa o API_URL e o salvarUsuarioLogado que estão no sessao.js. -->
+    <script src="../JS/menu.js"></script>
+    <script src="../JS/sessao.js"></script>
+    <script src="../JS/login.js"></script>
 </body>
 </html>

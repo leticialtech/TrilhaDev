@@ -27,7 +27,7 @@
 //   404 - a demanda não existe      500 - o banco de dados não respondeu
 
 import { Router, Request, Response } from "express";
-import { executar, transacao } from "../banco/conexao";
+import { executar, transacao, dataHoraBrasilia } from "../banco/conexao";
 import { usuarioLogado, participaDoProjeto, transicaoValida, podeMudarStatus, UsuarioLogado } from "../permissoes";
 import { registrarHistorico } from "../historico";
 import { STATUS, StatusDemanda } from "../tipos";
@@ -151,12 +151,13 @@ router.get("/demandas/:id/historico", async (req: Request, res: Response): Promi
             return;
         }
 
+        // Data e hora no horário de Brasília (dataHoraBrasilia, em banco/conexao.ts) - Letícia, 27/11
         const lista = await executar<LinhaHistorico>(
             `SELECT h.id_historico   AS "id",
                     h.tipo_alteracao AS "tipo",
                     h.valor_anterior AS "valorAnterior",
                     h.valor_novo     AS "valorNovo",
-                    TO_CHAR(h.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHora",
+                    ${dataHoraBrasilia("h.data_hora")} AS "dataHora",
                     u.id_usuario     AS "usuarioId",
                     u.nome           AS "usuario"
                FROM historico h

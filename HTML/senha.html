@@ -1,59 +1,79 @@
-<!-- 
+<!--
    Tela: Login - esqueci a senha
-   Autor: Sabrina Prates dos Santos
-   Reunião 3 - Aluno 1 
-  -->
+   Autor: Sabrina Prates dos Santos 26002779
+   Reunião 3 - tela de recuperação de senha com validação em JavaScript
+
+   O que esta tela faz:
+   É a primeira etapa da recuperação de senha: a pessoa informa o e-mail cadastrado.
+   O JS/senha.js valida o e-mail digitado. Se estiver certo, o formulário segue
+   para a tela de nova senha (novasenha.html).
+   Usa o mesmo visual da tela de login (CSS/login.css).
+
+   Caminho da recuperação de senha:
+   login.html > senha.html (informa o e-mail) > novasenha.html (nova senha) > login.html
+-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- ajusta a tela ao tamanho do celular/computador -->
     <title>Esqueci a senha</title>
 
+    <!-- Bootstrap: grade de colunas (container, row, col) e estilos base dos campos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Google Fonts: fonte Inter, definida na identidade visual do projeto -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" > 
-    <link rel="stylesheet" href="../CSS/login.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" >
+
+    <!-- Mesmo estilo da tela de login. Vem depois do Bootstrap para poder sobrescrever o que for preciso -->
+    <link rel="stylesheet" href="../CSS/login.css">
 </head>
 <body>
     <main class="login">
 
-        <!--Cabeçalho-->
+        <!-- Cabeçalho da tela -->
         <header class="login-header">
-            <h1>Sistema de demandas</h1>
+            <!-- Nome do sistema: escrito pelo JS/menu.js (branco + roxo) -->
+            <h1 class="nome-sistema">Sistema de demandas</h1>
             <p>Recupere a senha</p>
         </header>
 
+        <!-- Container do Bootstrap: centraliza o conteúdo e aplica as margens -->
         <div class="container">
             <div class="row justify-content-center">
+                <!-- Ocupa a largura toda no celular (col-12) e 7 das 12 colunas em telas grandes (col-lg-7) -->
                 <div class="login-wrapper col-12 col-lg-7">
-                
-                    <!--Bloco que agrupa o conteúdo do formulario-->
+                    <!-- Card que agrupa o formulário -->
                     <div class="login-central">
 
-                        <!--Formulário de recuperação da senha-->
+                        <!-- Formulário de recuperação da senha.
+                             novalidate: desliga os balões de erro do navegador, porque quem valida é o senha.js.
+                             action: se a validação passar, o formulário segue para a tela de nova senha. -->
                         <form action="novasenha.html" method="GET" class="login-formulario" novalidate>
 
-                            <!--Campo do email-->
+                            <!-- Campo do e-mail cadastrado (o id "email" é usado pelo senha.js) -->
                             <div class="formulario-group">
                                 <label for="email">Email cadastrado</label>
                                 <input type="email" class="form-control" id="email" name="email" placeholder="Digite aqui" required>
                             </div>
 
-                            <!-- Botao -->
+                            <!-- Botão de envio: ao clicar, o senha.js valida o e-mail -->
                              <button type="submit" class="botao">Prosseguir</button>
                         </form>
                     </div>
 
-                    <!--Rodapé-->
+                    <!-- Rodapé: link para voltar à tela de login -->
                     <footer class="login-footer">
-                        <p>Lembrou a senha? <a href=".../HTML/login.html">Faça login</a></p>
+                        <p>Lembrou a senha? <a href="login.html">Faça login</a></p>
                     </footer>
                 </div>
             </div>
         </div>
     </main>
-    <script src="../js/senha.js"></script>
+
+    <!-- Scripts no fim do body: quando eles rodam, o HTML da tela já existe -->
+    <script src="../JS/menu.js"></script>
+    <script src="../JS/senha.js"></script>
 </body>
 </html>

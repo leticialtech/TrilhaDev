@@ -15,6 +15,9 @@
     2. Novo comentario (escopo 2.2.6): valida o texto (vazio, minimo e maximo)
        e envia para POST /demandas/:id/comentarios. O comentario so aparece na
        lista depois que a API confirma que ele foi gravado.
+       Quem escreveu o comentario pode edita-lo (PUT) ou apaga-lo (DELETE em
+       /demandas/:id/comentarios/:idComentario). Os botoes so aparecem nos
+       comentarios da propria pessoa, e a API confere de novo (issue #123).
     3. Alterar status e cancelar (escopo 2.2.4, 2.2.8 e 2.1): continuam as
        validacoes da Reuniao 3 (transicoes do ciclo de vida e regras do perfil)
        e, se estiver tudo certo, a mudanca e gravada em PATCH /demandas/:id/status
@@ -102,7 +105,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const formStatus     = document.getElementById('form-status');
   const campoStatus    = document.getElementById('novo-status');
   const erroStatus     = document.getElementById('erro-status');
-  const notaTransicoes = document.getElementById('nota-transicoes');
   const mensagemAcao   = document.getElementById('mensagem-acao');
   const botaoEditar    = document.getElementById('btn-editar');
   const botaoCancelar  = document.getElementById('btn-cancelar');
@@ -231,18 +233,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // digitado so com espacos ou quebras de linha conta como vazio.
     const textoComentario = campoComentario.value.trim();
 
-    if (textoComentario.length === 0) {
-      mostrarErro(campoComentario, erroComentario, 'Escreva o comentário antes de publicar.');
-      return;
-    }
-    if (textoComentario.length < COMENTARIO_MIN) {
-      mostrarErro(campoComentario, erroComentario,
-        'O comentário precisa ter pelo menos ' + COMENTARIO_MIN + ' caracteres.');
-      return;
-    }
-    if (textoComentario.length > COMENTARIO_MAX) {
-      mostrarErro(campoComentario, erroComentario,
-        'O comentário pode ter no máximo ' + COMENTARIO_MAX + ' caracteres.');
+    const problema = validarTextoComentario(textoComentario, 'Escreva o comentário antes de publicar.');
+    if (problema) {
+      mostrarErro(campoComentario, erroComentario, problema);
       return;
     }
 
@@ -296,8 +289,134 @@ document.addEventListener('DOMContentLoaded', function () {
     const corpo = criar('div', 'comentario-corpo');
     corpo.append(cabecalho, criar('p', 'comentario-texto', comentario.texto));
 
+    // Editar e Apagar aparecem so nos comentarios de quem esta logado.
+    // A API confere de novo e responde 403 se for o comentario de outra pessoa.
+    if (comentario.usuarioId === usuario.id) {
+      corpo.append(criarAcoesComentario(item, comentario));
+    }
+
     item.append(avatar, corpo);
     return item;
+  }
+
+  // Confere o texto de um comentario (novo ou editado). Devolve a mensagem
+  // de erro, ou null se estiver tudo certo. A API confere as mesmas regras.
+  function validarTextoComentario(texto, mensagemVazio) {
+    if (texto.length === 0) {
+      return mensagemVazio;
+    }
+    if (texto.length < COMENTARIO_MIN) {
+      return 'O comentário precisa ter pelo menos ' + COMENTARIO_MIN + ' caracteres.';
+    }
+    if (texto.length > COMENTARIO_MAX) {
+      return 'O comentário pode ter no máximo ' + COMENTARIO_MAX + ' caracteres.';
+    }
+    return null;
+  }
+
+  // Botoes "Editar" e "Apagar" embaixo do comentario, mais um espaco
+  // para a mensagem de erro (por exemplo, se a API nao responder).
+  function criarAcoesComentario(item, comentario) {
+    const acoes = criar('div', 'acoes-item-comentario');
+
+    const botaoEditar = criar('button', 'btn-texto', 'Editar');
+    botaoEditar.type = 'button';
+    const botaoApagar = criar('button', 'btn-texto perigo', 'Apagar');
+    botaoApagar.type = 'button';
+    const erro = criar('span', 'erro-validacao');
+    erro.setAttribute('role', 'alert');
+
+    botaoEditar.addEventListener('click', function () {
+      abrirEdicao(item, comentario);
+    });
+    botaoApagar.addEventListener('click', function () {
+      apagarComentario(item, comentario, botaoApagar, erro);
+    });
+
+    acoes.append(botaoEditar, botaoApagar, erro);
+    return acoes;
+  }
+
+  // Troca o texto do comentario por uma caixa de edicao com "Salvar" e "Cancelar"
+  function abrirEdicao(item, comentario) {
+    const corpo = item.querySelector('.comentario-corpo');
+    const paragrafo = corpo.querySelector('.comentario-texto');
+    const acoes = corpo.querySelector('.acoes-item-comentario');
+
+    const caixa = criar('div', 'editar-comentario');
+    const campo = criar('textarea');
+    campo.maxLength = COMENTARIO_MAX;
+    campo.value = comentario.texto;
+    campo.setAttribute('aria-label', 'Editar comentário');
+    const erro = criar('span', 'erro-validacao');
+    erro.setAttribute('role', 'alert');
+
+    const botoes = criar('div', 'botoes-edicao');
+    const botaoCancelar = criar('button', 'btn-texto', 'Cancelar');
+    botaoCancelar.type = 'button';
+    const botaoSalvar = criar('button', 'btn-primario btn-pequeno', 'Salvar');
+    botaoSalvar.type = 'button';
+    botoes.append(botaoCancelar, botaoSalvar);
+    caixa.append(campo, erro, botoes);
+
+    // Enquanto edita, o texto e os botoes Editar/Apagar ficam escondidos
+    paragrafo.hidden = true;
+    acoes.hidden = true;
+    corpo.append(caixa);
+    campo.focus();
+
+    campo.addEventListener('input', function () {
+      limparErro(campo, erro);
+    });
+
+    // Cancelar: desiste da edicao e volta o texto como estava
+    botaoCancelar.addEventListener('click', function () {
+      caixa.remove();
+      paragrafo.hidden = false;
+      acoes.hidden = false;
+    });
+
+    botaoSalvar.addEventListener('click', async function () {
+      const texto = campo.value.trim();
+      const problema = validarTextoComentario(texto, 'O comentário não pode ficar vazio.');
+      if (problema) {
+        mostrarErro(campo, erro, problema);
+        return;
+      }
+
+      // Desativado ate a resposta, para nao enviar duas vezes
+      botaoSalvar.disabled = true;
+      try {
+        const atualizado = await chamarApi('/demandas/' + idDemanda + '/comentarios/' + comentario.id, {
+          method: 'PUT',
+          body: JSON.stringify({ texto: texto })
+        });
+        // A API devolve o comentario como ficou no banco: monta o item de novo com ele
+        item.replaceWith(criarItemComentario(atualizado));
+      } catch (falha) {
+        mostrarErro(campo, erro, falha.message);
+        botaoSalvar.disabled = false;
+      }
+    });
+  }
+
+  // Apaga o comentario, depois de confirmar com a pessoa
+  async function apagarComentario(item, comentario, botao, erro) {
+    erro.textContent = '';
+    const confirmou = window.confirm('Apagar este comentário? Esta ação não pode ser desfeita.');
+    if (!confirmou) {
+      return;
+    }
+
+    botao.disabled = true;
+    try {
+      await chamarApi('/demandas/' + idDemanda + '/comentarios/' + comentario.id, { method: 'DELETE' });
+      item.remove();
+      atualizarContadorComentarios();
+    } catch (falha) {
+      erro.textContent = falha.message;
+      botao.disabled = false;
+    }
   }
 
   function atualizarContadorComentarios() {
@@ -405,29 +524,11 @@ document.addEventListener('DOMContentLoaded', function () {
     preencherBadge('badge-status', 'status-badge ' + novoStatus, STATUS[novoStatus]);
     preencherBadge('info-status', 'status-badge ' + novoStatus, STATUS[novoStatus]);
 
-    atualizarNotaTransicoes();
-
     // Status finais: nao ha mais transicoes, entao os controles sao desativados
     const statusFinal = TRANSICOES_VALIDAS[novoStatus].length === 0;
     campoStatus.disabled = statusFinal;
     formStatus.querySelector('button').disabled = statusFinal;
     botaoCancelar.disabled = statusFinal;
-  }
-
-  // Escreve, abaixo do seletor, o status atual e para quais ele pode ir
-  function atualizarNotaTransicoes() {
-    const proximos = TRANSICOES_VALIDAS[statusAtual].map(function (chave) {
-      return STATUS[chave];
-    });
-
-    notaTransicoes.textContent = '';
-    notaTransicoes.append('Status atual: ', criar('strong', '', STATUS[statusAtual]), '. ');
-
-    if (proximos.length > 0) {
-      notaTransicoes.append('Pode ir para: ' + proximos.join(', ') + '.');
-    } else {
-      notaTransicoes.append('Este é um status final.');
-    }
   }
 
   // ===================================================================

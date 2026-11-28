@@ -7,6 +7,9 @@
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
   muda o status pelo PATCH /demandas/:id/status (ciclo de vida e cancelamento)
   e mostra na tela os erros retornados pela API.
+  Aviso de sucesso e acesso direto pela URL (26/11) e responsáveis só do projeto (27/11)
+  - Letícia Leme Medeiros, RA 26001789
+
 */
 
 // Espera o HTML carregar antes de procurar os elementos da página.
@@ -64,7 +67,22 @@ document.addEventListener('DOMContentLoaded', function () {
   // usamos o usuário que está dentro dela.
   if (usuario.usuario) { usuario = usuario.usuario; }
 
-  // O Membro da Equipe não edita os dados da demanda (só pode mudar o status, em alguns casos).
+  // Acesso direto pela URL: o Membro da Equipe não cadastra nem edita (escopo 2.1.3).
+  // Volta para a tela anterior com um aviso. A API também bloqueia (403).
+  if (usuario.perfil !== 'Administrador' && usuario.perfil !== 'Líder de Projeto') {
+    const acao = emEdicao ? 'editar' : 'cadastrar';
+    if (typeof voltarComAviso === 'function') {
+      voltarComAviso('Seu perfil não pode ' + acao + ' demandas',
+        'Só o Administrador e o Líder de Projeto podem ' + acao + ' demandas.');
+    } else {
+      location.replace(PAGINA_LISTAGEM);
+    }
+    return;
+  }
+
+  // Depois da barreira acima só chegam Administrador e Líder de Projeto, então isto é
+  // sempre falso. Foi mantido para os trechos do status continuarem seguindo as regras
+  // do servidor (permissoes.ts) caso a barreira mude.
   const ehMembro = usuario.perfil === 'Membro da Equipe';
 
   // Preenche o badge de perfil e as iniciais do avatar com o usuário real
@@ -161,10 +179,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Busca os usuários (GET /usuarios) e monta as opções do select de responsável.
-  async function carregarResponsaveis() {
-    const lista = await chamarApi('/usuarios');
+  // Monta o select de responsável só com as pessoas do projeto (GET /usuarios?projeto=X).
+  // Sem projeto escolhido, o select fica desativado.
+  // manterId/manterNome (edição): se o responsável atual não estiver na lista, continua aparecendo.
+  async function carregarResponsaveis(projetoId, manterId, manterNome) {
     const select = document.getElementById('responsavel');
+    if (!projetoId) {
+      select.innerHTML = '<option value="">— Escolha o projeto primeiro —</option>';
+      select.disabled = true;
+      return [];
+    }
+
+    const lista = await chamarApi('/usuarios?projeto=' + encodeURIComponent(projetoId));
     select.innerHTML = '<option value="">— Sem responsável definido —</option>';
     lista.forEach(function (u) {
       const op = document.createElement('option');
@@ -172,7 +198,51 @@ document.addEventListener('DOMContentLoaded', function () {
       op.textContent = u.nome;
       select.appendChild(op);
     });
+    if (manterId && !lista.some(function (u) { return u.id === manterId; })) {
+      const op = document.createElement('option');
+      op.value = manterId;
+      op.textContent = (manterNome || 'Responsável atual') + ' (não participa do projeto)';
+      select.appendChild(op);
+    }
+    select.value = manterId ? String(manterId) : '';
+    select.disabled = false;
+    return lista;
   }
+
+  // Texto pequeno embaixo do select de responsável (some quando o texto é vazio)
+  function avisoResponsavel(texto) {
+    const select = document.getElementById('responsavel');
+    let span = document.getElementById('ajuda-responsavel');
+    if (!span) {
+      span = document.createElement('span');
+      span.id = 'ajuda-responsavel';
+      span.className = 'ajuda aviso';  // texto laranja, o mesmo estilo de aviso do formulário
+      select.after(span);
+    }
+    span.textContent = texto;
+    span.style.display = texto ? '' : 'none';
+  }
+
+  // Trocou o projeto: recarrega os responsáveis. Se a pessoa escolhida não for do
+  // projeto novo, o campo volta para "Sem responsável" e aparece o aviso.
+  document.getElementById('projeto').addEventListener('change', async function () {
+    const select = document.getElementById('responsavel');
+    const escolhidoId = select.value ? Number(select.value) : null;
+    const escolhidoNome = escolhidoId ? select.options[select.selectedIndex].textContent : '';
+    avisoResponsavel('');
+    try {
+      const lista = await carregarResponsaveis(this.value);
+      if (escolhidoId && lista.some(function (u) { return u.id === escolhidoId; })) {
+        select.value = String(escolhidoId);
+      } else if (escolhidoId) {
+        avisoResponsavel(escolhidoNome.replace(' (não participa do projeto)', '') +
+          ' não participa deste projeto. Escolha outro responsável ou deixe em branco.');
+      }
+    } catch (erro) {
+      console.error(erro);
+      mostrarMensagem(erro.message, 'erro');
+    }
+  });
 
   // ---------- EDIÇÃO: STATUS ----------
 
@@ -245,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('titulo').value = d.titulo;
     document.getElementById('descricao').value = d.descricao;
     document.getElementById('projeto').value = d.projetoId;
-    document.getElementById('responsavel').value = d.responsavelId || '';
+    await carregarResponsaveis(d.projetoId, d.responsavelId, d.responsavel);
 
     // Prazo no formato AAAA-MM-DD; guarda o original para o validacao.js
     // só acusar "data no passado" se o usuário mudar o prazo.
@@ -289,11 +359,18 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
 
-  // Cadastro: POST /demandas. Em caso de sucesso volta para a Listagem.
+  // Cadastro: POST /demandas. Em caso de sucesso volta para a Listagem, que mostra o
+  // aviso de sucesso (JS/aviso.js); em caso de erro mostra a mensagem da API.
   async function cadastrar(botao) {
     botao.disabled = true; // evita clique duplo (e demanda duplicada)
     try {
-      await chamarApi('/demandas', { method: 'POST', body: JSON.stringify(coletarDados()) });
+      const dados = coletarDados();
+      await chamarApi('/demandas', { method: 'POST', body: JSON.stringify(dados) });
+      // Deu certo: guarda o aviso para a Listagem mostrar quando abrir
+      // (o typeof evita erro se alguma tela não carregar o aviso.js)
+      if (typeof guardarAviso === 'function') {
+        guardarAviso('Demanda criada com sucesso', '"' + dados.titulo + '" já está na lista de demandas.');
+      }
       window.location.href = PAGINA_LISTAGEM;
     } catch (erro) {
       mostrarMensagem(erro.message, 'erro');
@@ -329,6 +406,11 @@ document.addEventListener('DOMContentLoaded', function () {
           body: JSON.stringify({ status: novoStatus })
         });
       }
+      // Deu certo: guarda o aviso para a Listagem mostrar quando abrir
+      if (typeof guardarAviso === 'function') {
+        guardarAviso('Demanda atualizada com sucesso',
+          'As alterações em "' + document.getElementById('titulo').value.trim() + '" foram salvas.');
+      }
       window.location.href = PAGINA_LISTAGEM;
     } catch (erro) {
       // Mostra na tela erros como 400 (feriado, transição inválida), 403 e 404.
@@ -358,15 +440,25 @@ document.addEventListener('DOMContentLoaded', function () {
       mostrarMensagem('Não foi possível carregar os projetos: ' + erro.message, 'erro');
     }
 
-    try {
-      await carregarResponsaveis();
-      if (emEdicao) {
+    // Cadastro: responsável desativado até escolher o projeto.
+    // Edição: os responsáveis do projeto da demanda são carregados no preencherFormulario().
+    if (!emEdicao) {
+      carregarResponsaveis('');
+    }
+
+    // Edição: se a demanda não abrir (outro projeto, não existe...), esconde o formulário
+    // e deixa só a mensagem, como na tela de detalhes
+    if (emEdicao) {
+      try {
         if (!idDemanda) { throw new Error('Demanda não informada. Abra a edição pela Listagem.'); }
         await preencherFormulario();
+      } catch (erro) {
+        console.error(erro);
+        formulario.style.display = 'none';
+        const subtitulo = document.querySelector('.subtitulo');
+        if (subtitulo) { subtitulo.textContent = 'Demanda indisponível'; }
+        mostrarMensagem(erro.message, 'erro');
       }
-    } catch (erro) {
-      console.error(erro);
-      mostrarMensagem(erro.message, 'erro');
     }
   })();
-});
+})

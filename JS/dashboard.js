@@ -9,13 +9,14 @@
              a mensagem aparece na tela, e não só no console.
 
   Dica para a apresentação:
-    dashboard.html            -> todos os projetos
-    dashboard.html?projeto=2  -> só o projeto 2
+    dashboard.html            -> projetos da pessoa logada (Administrador: todos)
+    dashboard.html?projeto=2  -> só o projeto 2 (403 se a pessoa não participa dele)
     dashboard.html?projeto=99 -> mostra o erro 404 que a API devolve
 
   Padronização (16/11): usa o login do grupo (sessao.js). Sem ninguém logado, a tela
   manda para o login; com login, mostra o perfil e as iniciais no topo.
   O endereço da API (API_URL) agora vem do sessao.js.
+  Acesso (26/11): envia quem está logado; a API mostra só os projetos da pessoa.
 */
 
 // Cor do badge de cada perfil (classes do dashboard.css, as mesmas das outras telas)
@@ -186,7 +187,8 @@ async function carregarDashboard() {
 
   let resposta;
   try {
-    resposta = await fetch(montarUrlDashboard());
+    // criarCabecalhos() (sessao.js) envia o id de quem está logado para a API conferir o perfil
+    resposta = await fetch(montarUrlDashboard(), { headers: criarCabecalhos() });
   } catch (erro) {
     // fetch só cai aqui quando nem chegou no servidor (API desligada, endereço errado...)
     console.error(erro);

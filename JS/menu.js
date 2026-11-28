@@ -7,6 +7,9 @@
   mesmo nome do sistema, mesmos itens, mesma ordem e mesmos textos.
   Para trocar o nome do sistema ou um item do menu, mude só este arquivo.
 
+  O nome do sistema também aparece nas telas SEM menu (login, cadastro de usuário
+  e senha): basta o elemento ter class="nome-sistema" e a tela carregar este arquivo.
+
   Como usar numa tela:
     1) no <head>, DEPOIS do CSS da tela:
          <link rel="stylesheet" href="../CSS/menu.css">
@@ -24,8 +27,21 @@
       Fecha ao clicar fora dele ou apertar Esc.
 */
 
-// Nome do sistema: aparece no topo do menu e no título da aba do navegador
-const NOME_SISTEMA = "Trilha";
+// Nome do sistema em duas palavras curtas: a primeira aparece branca e a segunda roxa.
+// Para trocar o nome, mude só estas duas linhas.
+const NOME_PARTE_BRANCA = "Trilha";
+const NOME_PARTE_ROXA = "Dev";
+
+// Nome inteiro ("TrilhaDev"), usado no título da aba do navegador
+const NOME_SISTEMA = NOME_PARTE_BRANCA + NOME_PARTE_ROXA;
+
+// Escreve o nome dentro de um elemento: "Trilha" + <span>Dev</span>.
+// O CSS deixa o <span> roxo (menu.css no menu, login.css nas telas de login).
+function escreverNomeSistema(elemento) {
+  const parteRoxa = document.createElement("span");
+  parteRoxa.textContent = NOME_PARTE_ROXA;
+  elemento.replaceChildren(document.createTextNode(NOME_PARTE_BRANCA), parteRoxa);
+}
 
 (function () {
   // Itens do menu, na ordem em que aparecem.
@@ -39,14 +55,17 @@ const NOME_SISTEMA = "Trilha";
   const CHAVE_RECOLHIDO = "menuRecolhido";               // nome usado no localStorage
   const telaPequena = window.matchMedia("(max-width: 900px)");
 
-  const menu = document.getElementById("menu-lateral");
-  if (!menu) {
-    return; // tela sem menu (login, cadastro de usuário, senha)
-  }
-
-  // Título da aba: "Demandas" vira "Demandas · Trilha"
+  // Título da aba, em todas as telas: "Demandas" vira "Demandas · TrilhaDev"
   if (!document.title.includes(NOME_SISTEMA)) {
     document.title = document.title ? document.title + " · " + NOME_SISTEMA : NOME_SISTEMA;
+  }
+
+  // Nome do sistema nas telas sem menu (ex.: <h1 class="nome-sistema"> do login)
+  document.querySelectorAll(".nome-sistema").forEach(escreverNomeSistema);
+
+  const menu = document.getElementById("menu-lateral");
+  if (!menu) {
+    return; // tela sem menu (login, cadastro de usuário, senha): acaba aqui
   }
 
   // Quem está logado (função do sessao.js). O login pode ter guardado { message, usuario }.
@@ -58,7 +77,7 @@ const NOME_SISTEMA = "Trilha";
   // ---------- Monta o conteúdo do menu ----------
   const logo = document.createElement("div");
   logo.className = "logo";
-  logo.textContent = NOME_SISTEMA;
+  escreverNomeSistema(logo);
 
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Menu principal");

@@ -7,6 +7,9 @@
 // - GET  /demandas/:id/comentarios -> comentários da demanda, do mais recente para o mais antigo (item 2.2.6)
 // - POST /demandas/:id/comentarios -> registra um comentário ligado à demanda e ao usuário logado,
 //                                     com data e hora gravadas pelo banco (SYSTIMESTAMP)
+// - PUT    /demandas/:id/comentarios/:idComentario -> edita o texto de um comentário
+// - DELETE /demandas/:id/comentarios/:idComentario -> apaga um comentário
+//   Editar e apagar: só quem escreveu o comentário. A data e a hora originais não mudam.
 //
 // Quem está logado vem do cabeçalho "usuario-id", que a tela envia pelo criarCabecalhos()
 // do JS/sessao.js. As regras de acesso por perfil (item 2.1) usam as funções de src/permissoes.ts:
@@ -18,7 +21,8 @@
 // Respostas (sempre em JSON; erros no formato { "message": "..." }, igual às outras rotas):
 //   200 - consulta feita            201 - comentário registrado
 //   400 - id ou texto inválido      401 - ninguém logado
-//   403 - sem acesso à demanda      404 - a demanda não existe
+//   403 - sem acesso à demanda, ou tentou editar/apagar o comentário de outra pessoa
+//   404 - a demanda (ou o comentário, nessa demanda) não existe
 //   500 - o banco de dados não respondeu
 //
 // Tabelas usadas: VW_DEMANDA (mesma view da listagem e do dashboard), USUARIO, PERFIL e COMENTARIO.
@@ -38,9 +42,22 @@ const router = Router(); // agrupa as rotas deste arquivo (igual ao rotas/login.
 const COMENTARIO_MIN = 5;
 const COMENTARIO_MAX = 500;
 
+// HORÁRIO DE BRASÍLIA (issue #92)
+// As datas são gravadas com SYSTIMESTAMP, que usa o fuso do computador onde o Oracle roda.
+// No Docker esse fuso é UTC, 3 horas a mais que Brasília: um comentário feito às 16h
+// aparecia como 19h. Por isso a data é convertida antes de ir para a tela:
+//   FROM_TZ(coluna, <fuso do SYSTIMESTAMP>)  -> diz em que fuso a data foi gravada
+//   AT TIME ZONE 'America/Sao_Paulo'         -> converte para o horário de Brasília
+// Funciona com o Oracle no Docker (UTC) e com o Oracle instalado no Windows (que já está
+// em Brasília: aí a conversão não muda nada). O que fica gravado no banco não muda.
+function dataHoraBrasilia(coluna: string): string {
+    return `TO_CHAR(FROM_TZ(${coluna}, TO_CHAR(SYSTIMESTAMP, 'TZH:TZM')) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS')`;
+}
+
 // Colunas da demanda com os nomes que o front espera (apelido entre aspas = minúsculo).
 // São os mesmos nomes da listagem (GET /demandas), mais o perfil do responsável.
-// As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
+// As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização,
+// já no horário de Brasília). O prazo é só uma data, sem hora: não precisa converter.
 const COLUNAS_DEMANDA = `
     d.id_demanda     AS "id",
     d.titulo         AS "titulo",
@@ -53,8 +70,8 @@ const COLUNAS_DEMANDA = `
     d.id_responsavel AS "responsavelId",
     d.responsavel    AS "responsavel",
     p.nome           AS "responsavelPerfil",
-    TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS')     AS "dataCriacao",
-    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+    ${dataHoraBrasilia("d.data_criacao")}     AS "dataCriacao",
+    ${dataHoraBrasilia("d.data_atualizacao")} AS "dataAtualizacao",
     TO_CHAR(d.prazo, 'YYYY-MM-DD')                         AS "prazo"`;
 
 // COMENTARIO: colunas devolvidas para cada comentário, já com o nome e o perfil do autor.
@@ -63,7 +80,7 @@ const COLUNAS_COMENTARIO = `
     c.id_comentario AS "id",
     c.id_demanda    AS "demandaId",
     c.texto         AS "texto",
-    TO_CHAR(c.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHora",
+    ${dataHoraBrasilia("c.data_hora")} AS "dataHora",
     u.id_usuario    AS "usuarioId",
     u.nome          AS "usuario",
     p.nome          AS "perfil"`;
@@ -161,27 +178,13 @@ router.get("/demandas/:id/comentarios", async (req: Request, res: Response): Pro
 // campo enviado (id, dataHora, usuarioId...) é ignorado.
 // =====================================================================
 router.post("/demandas/:id/comentarios", async (req: Request, res: Response): Promise<void> => {
-    // VALIDAÇÃO do texto antes de ir ao banco.
-    // O corpo vem de fora do sistema: typeof garante que veio um texto (e não número, lista etc.)
-    // e trim() faz um texto só com espaços contar como vazio.
-    const corpo: unknown = req.body; // no Express 5, fica undefined quando não vem corpo JSON
-    const textoRecebido = typeof corpo === "object" && corpo !== null
-        ? (corpo as Record<string, unknown>).texto
-        : undefined;
-
-    if (typeof textoRecebido !== "string" || textoRecebido.trim() === "") {
-        res.status(400).json({ message: "O texto do comentário é obrigatório e não pode ficar vazio" });
+    // VALIDAÇÃO do texto antes de ir ao banco (mesma regra da edição de comentário)
+    const validacao = validarTexto(req.body);
+    if ("erro" in validacao) {
+        res.status(400).json({ message: validacao.erro });
         return;
     }
-    const texto = textoRecebido.trim();
-    if (texto.length < COMENTARIO_MIN) {
-        res.status(400).json({ message: `O comentário precisa ter pelo menos ${COMENTARIO_MIN} caracteres` });
-        return;
-    }
-    if (texto.length > COMENTARIO_MAX) {
-        res.status(400).json({ message: `O comentário pode ter no máximo ${COMENTARIO_MAX} caracteres` });
-        return;
-    }
+    const texto = validacao.texto;
 
     try {
         const acesso = await conferirAcesso(req);
@@ -228,6 +231,106 @@ router.post("/demandas/:id/comentarios", async (req: Request, res: Response): Pr
 });
 
 // =====================================================================
+// PUT /demandas/:id/comentarios/:idComentario
+// Edita o texto de um comentário. Só quem escreveu pode editar.
+// Corpo esperado (JSON): { "texto": "..." } (mesmas regras do novo comentário)
+// A data e a hora do comentário continuam as originais.
+// =====================================================================
+router.put("/demandas/:id/comentarios/:idComentario", async (req: Request, res: Response): Promise<void> => {
+    const validacao = validarTexto(req.body);
+    if ("erro" in validacao) {
+        res.status(400).json({ message: validacao.erro });
+        return;
+    }
+
+    const idComentario = lerId(req.params.idComentario);
+    if (idComentario === null) {
+        res.status(400).json({ message: "O id do comentário deve ser um número inteiro positivo" });
+        return;
+    }
+
+    try {
+        const acesso = await conferirAcesso(req);
+        if ("message" in acesso) {
+            res.status(acesso.status).json({ message: acesso.message });
+            return;
+        }
+
+        const erro = await conferirAutor(acesso.demanda.id, idComentario, acesso.usuario.id, "editar");
+        if (erro) {
+            res.status(erro.status).json({ message: erro.message });
+            return;
+        }
+
+        // UPDATE e SELECT na mesma transação: troca o texto e já lê o comentário como ficou
+        const atualizado = await transacao(async (conexao) => {
+            await conexao.execute(
+                `UPDATE comentario
+                    SET texto = :texto
+                  WHERE id_comentario = :id`,
+                { texto: validacao.texto, id: idComentario }
+            );
+            const lidos = await conexao.execute<ComentarioDetalhado>(
+                `SELECT ${COLUNAS_COMENTARIO}
+                   FROM comentario c
+                   JOIN usuario u ON u.id_usuario = c.id_usuario
+                   JOIN perfil p  ON p.id_perfil  = u.id_perfil
+                  WHERE c.id_comentario = :id`,
+                { id: idComentario }
+            );
+            return lidos.rows?.[0];
+        });
+
+        res.status(200).json(atualizado);
+    } catch (erro) {
+        console.error("Erro no PUT /demandas/:id/comentarios/:idComentario:", erro);
+        res.status(500).json({ message: "Não foi possível editar o comentário: o banco de dados não respondeu" });
+    }
+});
+
+// =====================================================================
+// DELETE /demandas/:id/comentarios/:idComentario
+// Apaga um comentário. Só quem escreveu pode apagar.
+// (A regra de "não apagar" do escopo vale para as demandas e o histórico, itens 2.2.8 e 2.2.7;
+// o comentário é uma observação de quem o escreveu.)
+// =====================================================================
+router.delete("/demandas/:id/comentarios/:idComentario", async (req: Request, res: Response): Promise<void> => {
+    const idComentario = lerId(req.params.idComentario);
+    if (idComentario === null) {
+        res.status(400).json({ message: "O id do comentário deve ser um número inteiro positivo" });
+        return;
+    }
+
+    try {
+        const acesso = await conferirAcesso(req);
+        if ("message" in acesso) {
+            res.status(acesso.status).json({ message: acesso.message });
+            return;
+        }
+
+        const erro = await conferirAutor(acesso.demanda.id, idComentario, acesso.usuario.id, "apagar");
+        if (erro) {
+            res.status(erro.status).json({ message: erro.message });
+            return;
+        }
+
+        // autoCommit = true: um comando só, já fica salvo
+        await executar(
+            `DELETE FROM comentario
+              WHERE id_comentario = :id
+                AND id_demanda = :idDemanda`,
+            { id: idComentario, idDemanda: acesso.demanda.id },
+            true
+        );
+
+        res.status(200).json({ message: "Comentário apagado", id: idComentario });
+    } catch (erro) {
+        console.error("Erro no DELETE /demandas/:id/comentarios/:idComentario:", erro);
+        res.status(500).json({ message: "Não foi possível apagar o comentário: o banco de dados não respondeu" });
+    }
+});
+
+// =====================================================================
 // FUNÇÕES DE APOIO
 // =====================================================================
 
@@ -239,6 +342,54 @@ function lerId(valor: unknown): number | null {
         return null;
     }
     return Number(texto);
+}
+
+// Confere o texto de um comentário (usado ao criar e ao editar).
+// O corpo vem de fora do sistema: typeof garante que veio um texto (e não número, lista etc.)
+// e trim() faz um texto só com espaços contar como vazio.
+// Devolve o texto já sem os espaços das pontas, ou a mensagem de erro.
+function validarTexto(corpo: unknown): { texto: string } | { erro: string } {
+    // no Express 5, req.body fica undefined quando não vem corpo JSON
+    const textoRecebido = typeof corpo === "object" && corpo !== null
+        ? (corpo as Record<string, unknown>).texto
+        : undefined;
+
+    if (typeof textoRecebido !== "string" || textoRecebido.trim() === "") {
+        return { erro: "O texto do comentário é obrigatório e não pode ficar vazio" };
+    }
+    const texto = textoRecebido.trim();
+
+    if (texto.length < COMENTARIO_MIN) {
+        return { erro: `O comentário precisa ter pelo menos ${COMENTARIO_MIN} caracteres` };
+    }
+    if (texto.length > COMENTARIO_MAX) {
+        return { erro: `O comentário pode ter no máximo ${COMENTARIO_MAX} caracteres` };
+    }
+    return { texto };
+}
+
+// Antes de editar ou apagar: o comentário existe NESTA demanda e foi escrito por este usuário?
+// Devolve o erro a responder (404 ou 403), ou null se estiver tudo certo.
+async function conferirAutor(
+    idDemanda: number,
+    idComentario: number,
+    idUsuario: number,
+    acao: "editar" | "apagar"
+): Promise<{ status: number; message: string } | null> {
+    const encontrados = await executar<{ autor: number }>(
+        `SELECT id_usuario AS "autor"
+           FROM comentario
+          WHERE id_comentario = :id
+            AND id_demanda = :idDemanda`,
+        { id: idComentario, idDemanda }
+    );
+    if (encontrados.length === 0) {
+        return { status: 404, message: `Comentário ${idComentario} não encontrado nesta demanda` };
+    }
+    if (encontrados[0].autor !== idUsuario) {
+        return { status: 403, message: `Só quem escreveu o comentário pode ${acao}` };
+    }
+    return null;
 }
 
 // Conferências feitas nas três rotas, nesta ordem:

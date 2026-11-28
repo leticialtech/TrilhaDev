@@ -1,159 +1,216 @@
-/* 
-Tela: Login
-Autor: Sabrina Prates dos Santos 
+/*
+Tela: Login (o mesmo estilo serve o Cadastro de usuário, o Esqueci a senha e o Alterar senha)
+Autor: Sabrina Prates dos Santos 26002779
 Reunião 2
-*/
-/* :root {
-  --fundo: #0F1117;
-  --grafite: #1c1c24;
-  --grafite-claro: #26262f;
-  --texto: #F1F5F9;
-  --texto-fraco: #8B93A7;
-  --roxo: #7C6FF2;
-  --azul: #3B82F6;
-  --laranja: #ffa94d;
-  --verde: #4cd97b;
-  --vermelho: #EF4444;
-  --cinza-status: #6b6b76;
-}*/
 
-/* Estilo geral */
-body {
-    background: #0F1117;
-    color: #F1F5F9;
-    font-family: "Segoe UI", Arial, sans-serif;
+O que este arquivo faz:
+Define a aparência das telas de acesso ao sistema: fundo escuro, card central com o
+formulário, campos, botão roxo, links e mensagens de erro.
+Segue a identidade visual do documento "IDENTIDADE VISUAL PI 2": nome do sistema em
+duas cores, fonte Inter e as cores, tamanhos e formas definidos lá.
+*/
+
+
+:root {
+    --bg: #0F1117;               /* fundo da página e dos campos */
+    --bg-card: #1A1D27;          /* fundo do card */
+    --border: #2A2E3A;           /* bordas */
+    --texto: #F1F5F9;            /* texto principal */
+    --texto-secundario: #8B93A7; /* textos de apoio e placeholder */
+    --roxo: #7C6FF2;             /* cor principal (botão e links) */
+    --roxo-claro: #9B91FF;       /* roxo do hover */
+    --vermelho: #EF4444;         /* erros */
 }
 
-/* Cabeçalho */
+/* A largura dos elementos passa a incluir o espaçamento interno e a borda,
+   assim os campos com width: 100% não passam da borda do card */
+* {
+    box-sizing: border-box;
+}
+
+/* Estilo geral: fundo da página com um brilho roxo bem suave no topo */
+body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(124, 111, 242, 0.14), transparent 70%),
+        var(--bg);
+    color: var(--texto);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+}
+
+/* Cabeçalho: nome do sistema e a frase da tela */
 .login-header {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 56px 24px 0;
     text-align: center;
-    justify-content: center; 
-    padding:  30px;
-    background: #1c1c24;
 }
 
+/* Título da página: 28px, peso 700 */
 .login-header h1 {
-    font-size: 25px;
-    font-weight: 600;
-    color: #7C6FF2;
-    display: block;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--texto);
+}
+
+/* Segunda palavra do nome do sistema, em roxo ("Trilha" + "Dev") */
+.login-header h1 span {
+    color: var(--roxo);
 }
 
 .login-header p {
+    margin: 0;
     font-size: 14px;
-    color: #b6bdcf;
-    display: block;
+    color: var(--texto-secundario);
 }
 
-/*formulario*/
-.login-formulario{
-    width: 100%;
-    background-color: #1c1c24;
-    padding: 24px;
-    border-radius: 20px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-
-}
-
-/* envolve todo o login*/
+/* envolve todo o login: card + rodapé, um embaixo do outro e centralizados */
 .login-wrapper {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
-    margin: 40px auto 0;
+    gap: 20px;
+    margin: 32px auto 0;
 }
 
-/* retangulo central */
+/* retângulo central: um card da identidade visual */
 .login-central {
     width: 100%;
-    max-width: 450px;
-    display: flex;
+    max-width: 420px;
     margin: 0 auto;
-    flex-direction: column;
-    border: 1px solid #2A2E3A;
-    background-color: #1c1c24;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
     border-radius: 15px;
-    gap: 20px;
+    box-shadow: 0 16px 40px rgba(8, 10, 15, 0.45);
 }
 
-/* escrita em cima da caixa "digite aqui"*/
+/* formulário: campos e botão um embaixo do outro, com 18px de espaço entre eles */
+.login-formulario {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+}
+
+/* escrita em cima da caixa "digite aqui" */
 .formulario-group label {
     display: block;
     margin-bottom: 6px;
     font-size: 14px;
-    color: #c4b2bf;
+    font-weight: 500;
+    color: var(--texto);
 }
 
-/* retangulos do "digite aqui"*/
-.formulario-group input{
-    width:100%;
-    background:#0F1117;
-    border: 1px solid #26262f;
+/* retângulos do "digite aqui" (os seletores vencem o estilo do Bootstrap, até no foco) */
+.formulario-group input {
+    width: 100%;
+    padding: 11px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 10px 12px;
     font-family: inherit;
-    font-size: 13px;
-    color: #c4b2bf;
+    font-size: 14px;
+    color: var(--texto);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* texto de exemplo dentro do campo ("Digite aqui") */
+.formulario-group input::placeholder {
+    color: var(--texto-secundario);
+    opacity: 1;
+}
+
+/* campo selecionado: borda roxa e um anel roxo suave */
+.formulario-group input:focus {
+    outline: none;
+    background: var(--bg);
+    color: var(--texto);
+    border-color: var(--roxo);
+    box-shadow: 0 0 0 3px rgba(124, 111, 242, 0.25);
+}
+
+/* campo com erro (o JS coloca a classe is-invalid) */
+.formulario-group input.is-invalid {
+    border-color: var(--vermelho);
+    background-image: none; /* tira o ícone de erro que o Bootstrap coloca */
+    padding-right: 12px;
+}
+
+.formulario-group input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
 }
 
 /* botão */
-button[type="submit"] {
-    background-color: #7C6FF2;
-    color: #F1F5F9;
+.login-formulario button[type="submit"] {
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px;
+    background: var(--roxo);
+    color: var(--texto);
+    border: none;
     border-radius: 9px;
-    padding: 10px 12px;
+    font-family: inherit;
     font-size: 14px;
-}
-/* botao quando o mouse fica em cima */
-button[type="submit"]:hover {
-    background-color: #6e65c8;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+/* botão quando o mouse fica em cima (roxo claro = cor de hover da identidade) */
+.login-formulario button[type="submit"]:hover {
+    background: var(--roxo-claro);
+}
+
+/* contorno do botão quando ele é selecionado pelo teclado (tecla Tab) */
+.login-formulario button[type="submit"]:focus-visible {
+    outline: 2px solid var(--roxo-claro);
+    outline-offset: 2px;
 }
 
 /* rodapé */
-.login-footer{
+.login-footer {
     text-align: center;
-    margin-top: 20px;
-    font-size: 13px;
-    color: #8B93A7;
+    font-size: 14px;
+    color: var(--texto-secundario);
 }
 
-.login-footer a {
-    color: #7C6FF2;
+.login-footer p {
+    margin: 0;
 }
 
-.login-footer a:hover {
-    color:#6e65c8;
-    cursor: click;
+/* links do rodapé e o "Esqueceu a senha?" */
+.login-footer a,
+.esqueci-senha {
+    color: var(--roxo);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.esqueci-senha{
+.login-footer a:hover,
+.esqueci-senha:hover {
+    color: var(--roxo-claro);
+    text-decoration: underline;
+}
+
+/* "Esqueceu a senha?" alinhado à direita, embaixo do campo de senha */
+.esqueci-senha {
     display: block;
+    margin-top: 8px;
     text-align: right;
-    margin-top: 6px;
-    font-size: 0.60rem;
-    color: #7C6FF2;
-    text-decoration: none; 
+    font-size: 12px;
 }
 
-.esqueci-senha:hover{
-    color:#6e65c8;
-    cursor: click;
-}
-
-.mensagem-erro{
-    color: #dc3545;
+/* mensagem de erro embaixo do campo (criada pelo JS) */
+.mensagem-erro {
     display: block;
-    margin-top: 4px;
-
-}
-.is-invalid{
-    border-color: #dc3545;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--vermelho);
 }

@@ -3,7 +3,7 @@
   Autora: Letícia Leme Medeiros - RA 26001789
   Projeto Integrador II - Sistema de Acompanhamento de Demandas
 
-  Cores, raio das bordas e tamanhos vêm do documento "IDENTIDADE VISUAL PI 2".
+  Cores, fonte (Inter), raio das bordas e tamanhos vêm do documento "IDENTIDADE VISUAL PI 2".
   O conteúdo do menu é montado pelo JS/menu.js.
   Este arquivo entra DEPOIS do CSS da tela, para valer em todas.
 */
@@ -13,6 +13,7 @@
   --menu-borda: #2A2E3A;
   --menu-texto: #F1F5F9;
   --menu-texto-fraco: #8B93A7;
+  --menu-roxo: #7C6FF2;           /* --roxo da identidade visual */
   --menu-roxo-claro: #9B91FF;
   --menu-largura: 220px;
   --menu-largura-recolhido: 64px;
@@ -45,6 +46,7 @@
   padding: 22px 16px;
   background: var(--menu-fundo);
   border-right: 1px solid var(--menu-borda);
+  font-family: 'Inter', sans-serif; /* fonte da identidade visual, em todas as telas */
 }
 
 /* A animação de abrir e fechar só liga depois que a tela aparece (menu.js) */
@@ -62,6 +64,11 @@ body.menu-pronto .sidebar {
   font-weight: 700;
   color: var(--menu-texto);
   white-space: nowrap;
+}
+
+/* Segunda palavra do nome do sistema, em roxo ("Trilha" + "Dev") */
+.sidebar .logo span {
+  color: var(--menu-roxo);
 }
 
 .sidebar nav {

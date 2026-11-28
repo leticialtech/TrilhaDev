@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "2bb9fd55-ae3a-5be6-a5e0-506d03f845e5",
     "name": "PI-II TIME12 - Detalhes da Demanda (Aluno 5)",
-    "description": "Autor: Nicolas Marques Linares - Aluno 5 (RA 24015266)\nProjeto Integrador II - Reunião 4 (rotas) e Reunião 5 (dados no banco Oracle)\n\nRequisições de teste das rotas GET /demandas/:id, GET /demandas/:id/comentarios e POST /demandas/:id/comentarios, com situações válidas e de erro.\nO código HTTP esperado está entre colchetes no nome de cada requisição.\n\nAntes de executar:\n1. Inicie o servidor com: npm start (precisa do arquivo .env com o acesso ao banco).\n2. Confira as variáveis da coleção (aba Variables) com os ids que existem no banco:\n   idDemanda = uma demanda existente; usuarioAdmin = um Administrador;\n   usuarioMembro = um Membro da Equipe que participa do projeto da idDemanda;\n   usuarioForaDoProjeto = um Líder ou Membro que NÃO participa do projeto da idDemanda.\n   Os valores já vêm prontos para os dados de teste do script_oracle_time12.sql:\n   demanda 1 (Portal do Aluno), 1 = Carla Mendes (Administrador),\n   4 = Marcos Lima (Membro, participa do Portal do Aluno), 6 = Julia Santos (Membro, só do App de Agendamentos).\n\nQuem está logado vai no cabeçalho usuario-id (é o que a tela envia pelo JS/sessao.js).",
+    "description": "Autor: Nicolas Marques Linares - Aluno 5 (RA 24015266)\nProjeto Integrador II - Reunião 4 (rotas) e Reunião 5 (dados no banco Oracle)\n\nRequisições de teste das rotas GET /demandas/:id, GET /demandas/:id/comentarios, POST /demandas/:id/comentarios, PUT e DELETE /demandas/:id/comentarios/:idComentario (editar e apagar o próprio comentário), com situações válidas e de erro.\nO código HTTP esperado está entre colchetes no nome de cada requisição.\n\nAntes de executar:\n1. Inicie o servidor com: npm start (precisa do arquivo .env com o acesso ao banco).\n2. Confira as variáveis da coleção (aba Variables) com os ids que existem no banco:\n   idDemanda = uma demanda existente; usuarioAdmin = um Administrador;\n   usuarioMembro = um Membro da Equipe que participa do projeto da idDemanda;\n   usuarioForaDoProjeto = um Líder ou Membro que NÃO participa do projeto da idDemanda.\n   Os valores já vêm prontos para os dados de teste do script_oracle_time12.sql:\n   demanda 1 (Portal do Aluno), 1 = Carla Mendes (Administrador),\n   4 = Marcos Lima (Membro, participa do Portal do Aluno), 6 = Julia Santos (Membro, só do App de Agendamentos).\n\nQuem está logado vai no cabeçalho usuario-id (é o que a tela envia pelo JS/sessao.js).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -25,6 +25,11 @@
     {
       "key": "usuarioForaDoProjeto",
       "value": "6"
+    },
+    {
+      "key": "idComentario",
+      "value": "1",
+      "description": "preenchida pelo teste [201] Registrar comentário"
     }
   ],
   "item": [
@@ -155,7 +160,8 @@
                 "exec": [
                   "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
                   "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });",
-                  "pm.test(\"Comentário ligado à demanda e ao usuário\", function () { const c = pm.response.json(); pm.expect(String(c.demandaId)).to.eql(pm.collectionVariables.get(\"idDemanda\")); pm.expect(String(c.usuarioId)).to.eql(pm.collectionVariables.get(\"usuarioAdmin\")); pm.expect(c.dataHora).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/); });"
+                  "pm.test(\"Comentário ligado à demanda e ao usuário\", function () { const c = pm.response.json(); pm.expect(String(c.demandaId)).to.eql(pm.collectionVariables.get(\"idDemanda\")); pm.expect(String(c.usuarioId)).to.eql(pm.collectionVariables.get(\"usuarioAdmin\")); pm.expect(c.dataHora).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/); });",
+                  "pm.collectionVariables.set(\"idComentario\", String(pm.response.json().id)); // usado na pasta 3"
                 ]
               }
             }
@@ -783,6 +789,415 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Editar e apagar comentário",
+      "description": "Rode depois da pasta 1: usa o comentário criado em [201] Registrar comentário. Só quem escreveu o comentário pode editar ou apagar.",
+      "item": [
+        {
+          "name": "[200] Editar o próprio comentário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Texto foi trocado\", function () { pm.expect(pm.response.json().texto).to.eql(\"Comentário editado pelo Postman.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O autor troca o texto. A data e a hora do comentário continuam as originais.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Comentário editado pelo Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[403] Editar comentário de outra pessoa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioMembro}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O Membro da Equipe participa do projeto, mas não escreveu este comentário.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Tentando editar o comentário de outra pessoa.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[403] Apagar comentário de outra pessoa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioMembro}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              }
+            ],
+            "description": "Só quem escreveu pode apagar.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[400] Editar com texto vazio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mesmas regras do novo comentário: não pode ficar vazio.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[404] Editar comentário inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O comentário 999999 não existe nesta demanda.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Comentário que não existe.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Id de comentário inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              }
+            ],
+            "description": "O id do comentário precisa ser um número inteiro positivo.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[401] Editar sem usuário logado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Sem o cabeçalho usuario-id.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Comentário sem login.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[200] Apagar o próprio comentário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              }
+            ],
+            "description": "O autor apaga o comentário. Pede confirmação na tela antes.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[404] Apagar comentário já apagado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Resposta em JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "usuario-id",
+                "value": "{{usuarioAdmin}}",
+                "description": "id do usuário logado (a tela envia pelo sessao.js)"
+              }
+            ],
+            "description": "Depois de apagado, o comentário não existe mais.",
+            "url": {
+              "raw": "{{baseUrl}}/demandas/{{idDemanda}}/comentarios/{{idComentario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "{{idDemanda}}",
+                "comentarios",
+                "{{idComentario}}"
+              ]
             }
           }
         }

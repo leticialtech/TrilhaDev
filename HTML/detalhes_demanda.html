@@ -2,7 +2,7 @@
   Autor: Nicolas Marques Linares - Aluno 5
   RA: 24015266
   Tela: Detalhes da Demanda
-  Projeto Integrador II - Sistema de Acompanhamento de Demandas (demandas.app)
+  Projeto Integrador II - Sistema de Acompanhamento de Demandas
   Reuniao 2: estrutura da tela em HTML/CSS.
   Reuniao 3: validacoes e comportamento em JavaScript (arquivo JS/detalhes_demanda.js).
   Reuniao 5: integracao com a API. Os dados nao ficam mais fixos neste HTML: o
@@ -11,6 +11,8 @@
   a resposta da API chegar.
   Reuniao 5 - status, cancelamento e historico gravados na API:
   Beatriz Borelli Valadares - Aluna 3 - RA 26001106
+  Reuniao 5 - ajustes pedidos pela equipe: textos tecnicos removidos da tela
+  (issue #122) e opcao de editar e apagar os proprios comentarios (issue #123).
 
   Como abrir: detalhes_demanda.html?id=NUMERO_DA_DEMANDA
   (os links "Ver detalhes" da listagem e do dashboard ja abrem assim).
@@ -35,6 +37,8 @@
 <link rel="stylesheet" href="../CSS/detalhes_demanda.css">
 <!-- Menu lateral igual em todas as telas -->
 <link rel="stylesheet" href="../CSS/menu.css">
+<!-- Aviso que surge no canto da tela (sucesso ou sem permissão) -->
+<link rel="stylesheet" href="../CSS/aviso.css">
 </head>
 <body>
 
@@ -95,17 +99,14 @@
               em frases (formato do escopo), do mais recente para o mais antigo. -->
             <section class="card">
               <h3 class="titulo-card">Histórico de alterações</h3>
-              <p class="nota-card">
-                Registrado automaticamente pelo sistema. O histórico nunca é apagado, mesmo que a
-                demanda seja cancelada.
-              </p>
               <ul class="timeline" id="lista-historico">
                 <li class="lista-vazia">Carregando histórico...</li>
               </ul>
             </section>
 
             <!-- Comentarios (secao 2.2.6): cada comentario guarda o usuario e a data e hora.
-                 A lista e preenchida pelo JavaScript com os dados de GET /demandas/:id/comentarios. -->
+                 A lista e preenchida pelo JavaScript com os dados de GET /demandas/:id/comentarios.
+                 Nos comentarios de quem esta logado, o JavaScript coloca os botoes Editar e Apagar. -->
             <section class="card">
               <h3 class="titulo-card">Comentários <span class="contador" id="contador-comentarios">0</span></h3>
 
@@ -171,16 +172,14 @@
                   <dd id="info-prazo"></dd>
                 </div>
               </dl>
-              <p class="nota-card">
-                A data de criação e a data da última atualização são preenchidas automaticamente
-                pelo sistema.
-              </p>
             </section>
 
             <!-- Acoes (secoes 2.2.8, 2.2.4 e 2.1).
                  O seletor lista os cinco status do escopo; o JavaScript so aceita
                  a mudanca se ela for uma transicao valida do ciclo de vida e
-                 permitida para o perfil do usuario logado. -->
+                 permitida para o perfil do usuario logado. As regras nao ficam
+                 escritas na tela: se a acao nao for permitida, aparece so a
+                 mensagem de erro explicando o motivo (issue #122). -->
             <section class="card">
               <h3 class="titulo-card">Ações</h3>
 
@@ -195,7 +194,6 @@
                   <option value="cancelada">Cancelada</option>
                 </select>
                 <span class="erro-validacao" id="erro-status" role="alert"></span>
-                <p class="nota-card nota-transicoes" id="nota-transicoes"></p>
                 <button type="submit" class="btn-primario">Aplicar status</button>
               </form>
 
@@ -208,17 +206,6 @@
                 <button type="button" class="btn-perigo" id="btn-cancelar" hidden>Cancelar demanda</button>
               </div>
 
-              <p class="nota-card nota-regra">
-                Pelo ciclo de vida, uma demanda precisa passar por <em>Em revisão</em> antes de ser
-                concluída, e não pode voltar de <em>Em andamento</em> para <em>Aberta</em>.
-                O cancelamento é permitido em qualquer status, exceto <em>Concluída</em>.
-              </p>
-              <p class="nota-card nota-regra">
-                Para o perfil <strong>Membro da Equipe</strong>, só são aceitas as transições de
-                <em>Aberta</em> para <em>Em andamento</em> e de <em>Em andamento</em> para
-                <em>Em revisão</em>, nas demandas em que ele é o responsável. Concluir e cancelar
-                são ações do Líder de Projeto e do Administrador.
-              </p>
             </section>
 
           </aside>
@@ -233,6 +220,7 @@
        Precisa vir antes do script da tela, que usa as funcoes dele. -->
   <script src="../JS/sessao.js"></script>
   <script src="../JS/menu.js"></script>
+  <script src="../JS/aviso.js"></script>
   <!-- Comportamento, validacoes e integracao com a API desta tela -->
   <script src="../JS/detalhes_demanda.js"></script>
 </body>
