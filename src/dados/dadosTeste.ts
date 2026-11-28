@@ -1,5 +1,6 @@
 // Dados de teste em memória - PI-II-TIME12
-// Reunião 4 - API com Express e TypeScript | Autora: Sabrina Prates dos Santos (Aluna 1)
+// Reunião 4 - API com Express e TypeScript 
+// Autora: Sabrina Prates dos Santos 26002779
 //
 // ATENÇÃO: este arquivo não é mais usado pelo sistema. Fica no projeto como registro da Reunião 4.
 //

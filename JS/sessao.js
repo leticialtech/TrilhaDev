@@ -1,6 +1,6 @@
 //Sessão do usuário
 //Reunião 5 - Integração com a API
-//Autora: Sabrina Prates dos Santos (Aluna 1)
+//Autora: Sabrina Prates dos Santos 26002779
 //
 //O que este arquivo faz:
 //Guarda quem fez login e mantém a pessoa logada ao trocar de tela, até que ela faça logout.

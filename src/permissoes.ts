@@ -1,6 +1,6 @@
 // Perfis e permissões - PI-II-TIME12
 // Reunião 5 - Escopo para a banca 
-//  Autora: Sabrina Prates dos Santos
+//  Autora: Sabrina Prates dos Santos 26002779
 
 // Reúne as regras do que cada perfil pode fazer (Documento de Visão, item 2.1)
 // e do ciclo de vida do status (item 2.2.4). Quem está logado e de quais

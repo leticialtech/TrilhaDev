@@ -1,6 +1,6 @@
 // Tipos de dados do sistema - PI-II-TIME12
 // Reunião 4 - API com Express e TypeScript
-// Autora: Sabrina Prates dos Santos (Aluna 1)
+// Autora: Sabrina Prates dos Santos 26002779
 //
 // O que este arquivo faz:
 // Define o "molde" dos dados do sistema, avisando erros nas escritas e seguindo o Documento de Visão.
