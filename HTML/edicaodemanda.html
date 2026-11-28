@@ -1,4 +1,3 @@
-
 <!--
   Autor: Luísa Moraes Miguel
   RA: 26000274
@@ -190,10 +189,12 @@
 
                             <label for="status">Status</label>
 
-                            <select id="status" name="status" disabled></select>
+                            <!-- As opções (status atual + os permitidos pelo ciclo de vida e pelo seu perfil)
+                                 são montadas pelo demanda-api.js. A mudança é enviada por PATCH /demandas/:id/status. -->
+                            <select id="status" name="status"></select>
 
                             <span class="ajuda">
-                                O status atual é só informativo nesta tela.
+                                Carregando status...
                             </span>
 
                         </div>

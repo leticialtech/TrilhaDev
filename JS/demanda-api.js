@@ -5,9 +5,8 @@
   Descrição: Integração das telas de Cadastro e Edição de Demanda com a API
   (Reunião 5). Carrega projetos e responsáveis do banco, preenche o formulário
   na edição, envia POST /demandas (cadastro) ou PUT /demandas/:id (edição),
+  muda o status pelo PATCH /demandas/:id/status (ciclo de vida e cancelamento)
   e mostra na tela os erros retornados pela API.
-
-
 */
 
 // Espera o HTML carregar antes de procurar os elementos da página.
@@ -39,8 +38,20 @@ document.addEventListener('DOMContentLoaded', function () {
     'Administrador': 'administrador', 'Líder de Projeto': 'lider', 'Membro da Equipe': 'membro'
   };
 
+  // Ciclo de vida do status (item 2.2.4): para cada status, para onde a demanda pode ir.
+  // É o mesmo que o servidor usa (permissoes.ts); aqui serve só para mostrar no select
+  // as opções que fazem sentido. Quem decide de verdade é a API, que confere de novo.
+  const PROXIMOS_STATUS = {
+    'Aberta':       ['Em andamento', 'Cancelada'],
+    'Em andamento': ['Em revisão', 'Cancelada'],
+    'Em revisão':   ['Concluída', 'Em andamento', 'Cancelada'],
+    'Concluída':    [],
+    'Cancelada':    []
+  };
+
   // Guardados em variáveis para reutilizar depois de carregados.
   let projetos = [];
+  let demandaCarregada = null; // demanda como veio do banco (status e responsável atuais)
 
   // ---------- USUÁRIO LOGADO ----------
 
@@ -52,6 +63,9 @@ document.addEventListener('DOMContentLoaded', function () {
   // Se o login tiver guardado a resposta inteira da API ({ message, usuario }),
   // usamos o usuário que está dentro dela.
   if (usuario.usuario) { usuario = usuario.usuario; }
+
+  // O Membro da Equipe não edita os dados da demanda (só pode mudar o status, em alguns casos).
+  const ehMembro = usuario.perfil === 'Membro da Equipe';
 
   // Preenche o badge de perfil e as iniciais do avatar com o usuário real
   // (antes esses dados eram fixos no HTML). Está num try/catch para que um dado
@@ -160,28 +174,72 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ---------- EDIÇÃO: CARREGAR A DEMANDA ----------
+  // ---------- EDIÇÃO: STATUS ----------
 
-  // Mostra o status ATUAL da demanda (somente leitura) e pinta a faixa do card com a cor dele.
-  // Mudar o status (ciclo de vida) e cancelar são outras funcionalidades do sistema,
-  // por isso aqui o campo fica desabilitado e o status não é enviado no PUT.
-  function mostrarStatus(status) {
+  // Lista os status que ESTE usuário pode escolher a partir do status atual da demanda
+  // (sem contar o atual). Segue as regras do servidor (permissoes.ts):
+  // - Administrador e Líder de Projeto: todo o ciclo de vida, inclusive cancelar;
+  // - Membro da Equipe: só nas demandas em que é o responsável, de Aberta para
+  //   Em andamento e de Em andamento para Em revisão (não cancela).
+  function statusPermitidos(demanda) {
+    const proximos = PROXIMOS_STATUS[demanda.status] || [];
+    if (!ehMembro) { return proximos; }
+
+    if (Number(demanda.responsavelId) !== Number(usuario.id)) { return []; }
+    return proximos.filter(function (novo) {
+      return (demanda.status === 'Aberta' && novo === 'Em andamento') ||
+             (demanda.status === 'Em andamento' && novo === 'Em revisão');
+    });
+  }
+
+  // Monta o select de status: o status atual mais os que podem ser escolhidos.
+  // Se não houver nenhuma opção a mais, o select fica desabilitado (só mostra o atual).
+  // Também pinta a faixa do card com a cor do status atual.
+  function montarStatus(demanda) {
     const select = document.getElementById('status');
+    const permitidos = statusPermitidos(demanda);
     select.innerHTML = '';
-    const op = document.createElement('option');
-    op.value = status;
-    op.textContent = status;
-    select.appendChild(op);
-    select.value = status;
+
+    [demanda.status].concat(permitidos).forEach(function (s) {
+      const op = document.createElement('option');
+      op.value = s;
+      op.textContent = s;
+      select.appendChild(op);
+    });
+    select.value = demanda.status;
+    select.disabled = permitidos.length === 0;
+
+    // Mensagem de ajuda conforme a situação.
+    const ajuda = select.parentElement.querySelector('.ajuda');
+    if (ajuda) {
+      if (demanda.status === 'Concluída' || demanda.status === 'Cancelada') {
+        ajuda.textContent = 'Uma demanda ' + demanda.status.toLowerCase() + ' não muda mais de status.';
+      } else if (permitidos.length === 0) {
+        ajuda.textContent = 'Você não tem permissão para mudar o status desta demanda.';
+      } else {
+        ajuda.textContent = 'Só aparecem os status permitidos a partir do atual. Escolha "Cancelada" para cancelar a demanda.';
+      }
+    }
 
     // A faixa colorida do card acompanha o status real da demanda.
     const card = document.querySelector('.card[class*="status-"]');
-    if (card) { card.className = 'card ' + CLASSE_STATUS[status]; }
+    if (card) { card.className = 'card ' + CLASSE_STATUS[demanda.status]; }
   }
+
+  // Membro da Equipe não edita os dados: desabilita todos os campos, menos o status.
+  function bloquearDadosParaMembro() {
+    formulario.querySelectorAll('input, select, textarea').forEach(function (campo) {
+      if (campo.id !== 'status') { campo.disabled = true; }
+    });
+    mostrarMensagem('Seu perfil pode alterar apenas o status desta demanda.', 'sucesso');
+  }
+
+  // ---------- EDIÇÃO: CARREGAR A DEMANDA ----------
 
   // Busca a demanda (GET /demandas/:id) e preenche todos os campos do formulário.
   async function preencherFormulario() {
     const d = await chamarApi('/demandas/' + idDemanda);
+    demandaCarregada = d;
 
     // Campos de texto e selects.
     document.getElementById('titulo').value = d.titulo;
@@ -201,8 +259,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const prio = formulario.querySelector('input[name="prioridade"][value="' + d.prioridade + '"]');
     if (prio) { prio.checked = true; }
 
-    // Mostra o status atual (somente leitura).
-    mostrarStatus(d.status);
+    // Monta o select de status (atual + permitidos) e, para o Membro, trava os demais campos.
+    montarStatus(d);
+    if (ehMembro) { bloquearDadosParaMembro(); }
 
     // Atualiza o subtítulo com o nome do projeto e o número da demanda.
     const projeto = projetos.find(function (p) { return p.id === d.projetoId; });
@@ -214,9 +273,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ---------- ENVIO ----------
 
-  // Lê os valores do formulário e monta o objeto que será enviado à API.
+  // Lê os valores do formulário e monta o objeto que será enviado à API (cadastro e PUT).
+  // O status NÃO vai aqui: no cadastro o servidor cria sempre como "Aberta" e, na edição,
+  // o status é mudado por outra rota (PATCH /demandas/:id/status).
   function coletarDados() {
-    const dados = {
+    return {
       titulo: document.getElementById('titulo').value.trim(),
       descricao: document.getElementById('descricao').value.trim(),
       projetoId: Number(document.getElementById('projeto').value),
@@ -226,32 +287,61 @@ document.addEventListener('DOMContentLoaded', function () {
       responsavelId: document.getElementById('responsavel').value ? Number(document.getElementById('responsavel').value) : null,
       prazo: document.getElementById('prazo').value || null
     };
-    // O status NÃO é enviado: no cadastro o servidor cria sempre como "Aberta"
-    // e na edição ele não é alterado por esta tela.
-    return dados;
   }
 
-  // Envia os dados: POST /demandas no cadastro, PUT /demandas/:id na edição.
-  // Em caso de sucesso volta para a Listagem; em caso de erro mostra a mensagem da API.
-  async function enviar(dados, botao) {
-    // Desativa o botão para evitar clique duplo (e demanda duplicada).
-    botao.disabled = true;
+  // Cadastro: POST /demandas. Em caso de sucesso volta para a Listagem.
+  async function cadastrar(botao) {
+    botao.disabled = true; // evita clique duplo (e demanda duplicada)
     try {
-      await chamarApi(emEdicao ? '/demandas/' + idDemanda : '/demandas', {
-        method: emEdicao ? 'PUT' : 'POST',
-        body: JSON.stringify(dados)
-      });
+      await chamarApi('/demandas', { method: 'POST', body: JSON.stringify(coletarDados()) });
       window.location.href = PAGINA_LISTAGEM;
     } catch (erro) {
-      // Mostra na tela erros como 400 (ex.: prazo em feriado, transição inválida), 403 e 404.
       mostrarMensagem(erro.message, 'erro');
+      botao.disabled = false;
+    }
+  }
+
+  // Edição, em até duas etapas:
+  //  1. PUT /demandas/:id para salvar os dados (não vale para o Membro da Equipe);
+  //  2. PATCH /demandas/:id/status, só se o status foi trocado no select.
+  // Se a etapa 2 falhar depois da 1, avisa que os dados foram salvos mas o status não.
+  async function salvarEdicao(botao) {
+    const novoStatus = document.getElementById('status').value;
+    const statusMudou = demandaCarregada && novoStatus !== demandaCarregada.status;
+
+    // Cancelar é irreversível: pede confirmação antes de enviar qualquer coisa.
+    if (statusMudou && novoStatus === 'Cancelada') {
+      if (!confirm('Cancelar esta demanda? Ela continuará no histórico, mas não poderá mais mudar de status.')) {
+        return;
+      }
+    }
+
+    botao.disabled = true;
+    let dadosSalvos = false;
+    try {
+      if (!ehMembro) {
+        await chamarApi('/demandas/' + idDemanda, { method: 'PUT', body: JSON.stringify(coletarDados()) });
+        dadosSalvos = true;
+      }
+      if (statusMudou) {
+        await chamarApi('/demandas/' + idDemanda + '/status', {
+          method: 'PATCH',
+          body: JSON.stringify({ status: novoStatus })
+        });
+      }
+      window.location.href = PAGINA_LISTAGEM;
+    } catch (erro) {
+      // Mostra na tela erros como 400 (feriado, transição inválida), 403 e 404.
+      const aviso = (dadosSalvos && statusMudou) ? 'Os dados foram salvos, mas o status não foi alterado: ' : '';
+      mostrarMensagem(aviso + erro.message, 'erro');
       botao.disabled = false;
     }
   }
 
   // O validacao.js dispara este evento só quando as regras do cliente passaram.
   formulario.addEventListener('formulario-valido', function () {
-    enviar(coletarDados(), formulario.querySelector('button[type="submit"]'));
+    const botao = formulario.querySelector('button[type="submit"]');
+    if (emEdicao) { salvarEdicao(botao); } else { cadastrar(botao); }
   });
 
   // ---------- INICIALIZAÇÃO ----------
