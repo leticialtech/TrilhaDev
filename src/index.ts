@@ -2,7 +2,7 @@
 //Reunião 3 - Configuração do ambiente Node.js
 // Reunião 4 - API com Express e TypeScript (estrutura e registro das rotas)
 // Reunião 5 - registro das rotas de cadastro, edição e listagem de demandas (antes da rota 404)
-//Autor: Sabrina Prates dos Santos | Letícia Leme Medeiros
+//Autor: Sabrina Prates dos Santos 26002779| Letícia Leme Medeiros
 // Reunião 5 - registro das rotas de status, cancelamento e histórico (Beatriz Borelli Valadares)
 // Respostas sempre em JSON, inclusive nos erros fora das rotas (Letícia Leme Medeiros, 27/11)
 

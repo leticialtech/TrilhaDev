@@ -1,5 +1,5 @@
 // Tela: Esqueci a senha - Recuperação
-// Autor: Sabrina Prates dos Santos (Aluna 1)
+// Autor: Sabrina Prates dos Santos 26002779
 // Reunião 3 - Validação em JavaScript
 //
 // O que este arquivo faz:
