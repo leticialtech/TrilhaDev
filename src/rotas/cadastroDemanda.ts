@@ -28,7 +28,7 @@
 import { Router, Request, Response } from "express";
 import oracledb from "oracledb";
 import { executar, transacao } from "../banco/conexao";
-import { usuarioLogado, podeGerenciar, participaDoProjeto } from "../permissoes";
+import { usuarioLogado, podeGerenciar, participaDoProjeto, usuarioNoProjeto } from "../permissoes";
 import { validarCampos } from "../validacoes/validarDemanda";
 import { registrarHistorico } from "../historico";
 
@@ -121,6 +121,11 @@ router.post("/demandas", async (req: Request, res: Response): Promise<void> => {
             );
             if (responsavel.length === 0) {
                 res.status(400).json({ message: "O responsável informado não existe" });
+                return;
+            }
+            // O responsável precisa participar do projeto (Letícia Leme Medeiros, RA 26001789)
+            if (!(await usuarioNoProjeto(dados.responsavelId, dados.projetoId))) {
+                res.status(400).json({ message: "O responsável escolhido não participa do projeto da demanda" });
                 return;
             }
         }

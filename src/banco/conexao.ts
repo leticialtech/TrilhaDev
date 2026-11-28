@@ -144,3 +144,10 @@ export async function obterConexao(): Promise<oracledb.Connection> {
     const pool = await obterPool();
     return pool.getConnection();
 }
+
+// Data e hora no horário de Brasília, como texto "AAAA-MM-DDTHH:MI:SS" (mesma regra do issue #92).
+// O SYSTIMESTAMP grava no fuso de onde o Oracle roda (no Docker, UTC: 3 horas a mais).
+// Esta conversão funciona com o Oracle no Docker e no Windows. Uso: ${dataHoraBrasilia("h.data_hora")}
+export function dataHoraBrasilia(coluna: string): string {
+    return `TO_CHAR(FROM_TZ(${coluna}, TO_CHAR(SYSTIMESTAMP, 'TZH:TZM')) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS')`;
+}
