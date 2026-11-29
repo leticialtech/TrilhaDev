@@ -1,7 +1,6 @@
 // Rotas da tela de Listagem de Demandas - PI-II-TIME12
 // Reunião 4 - API com Express e TypeScript | Reunião 5 - dados lidos do banco Oracle
-// Autora: Beatriz Borelli Valadares (Aluna 3)
-//Ra: 26001106
+// Autora: Beatriz Borelli Valadares (Aluna 3) - RA 26001106
 //
 // O que este arquivo faz:
 // - GET /demandas: lista as demandas (view VW_DEMANDA do Oracle) com
@@ -11,9 +10,17 @@
 //     ordenação:              ordenar = prioridade | criacao | prazo | status
 //   Exemplo: GET /demandas?tipo=Defeito&prioridade=Crítica&busca=login&ordenar=prazo
 //
-// Permissões (item 2.1): o Administrador vê todas as demandas. O Líder de Projeto e o
-// Membro da Equipe veem só as dos projetos em que participam (tabela PARTICIPACAO)
-// e as que estão atribuídas a eles. Quem está logado vem do cabeçalho "usuario-id".
+// Regras:
+// - permissões (item 2.1): o Administrador vê todas as demandas. O Líder de Projeto e o
+//   Membro da Equipe veem só as dos projetos em que participam (tabela PARTICIPACAO)
+//   e as que estão atribuídas a eles. Quem está logado vem do cabeçalho "usuario-id";
+// - listagem (item 2.2.9): devolve título, tipo, prioridade, status, projeto, responsável,
+//   data de criação e prazo de cada demanda;
+// - filtros, busca e ordenação (item 2.3): os valores aceitos são os do escopo (src/tipos.ts);
+//   qualquer outro valor é recusado com erro 400, mesmo que a tela já tenha validado;
+// - sem ordenação escolhida, a lista vem por prioridade (Crítica primeiro);
+// - segurança: os valores digitados vão em binds (:nome), nunca colados no SQL, e o
+//   ORDER BY só aceita as 4 opções da lista ORDENACOES (evita SQL injection).
 //
 // Respostas:
 //   200 - lista de demandas (pode ser vazia)
@@ -43,7 +50,7 @@ const ORDENACOES: Record<string, string> = {
 // As datas saem como texto: "AAAA-MM-DD" (prazo) e "AAAA-MM-DDTHH:MI:SS" (criação/atualização).
 // O perfil do responsável vem das tabelas USUARIO e PERFIL (null quando não tem responsável),
 // com o mesmo nome usado na rota de detalhes ("responsavelPerfil"), para a cor do avatar.
-// Datas no horário de Brasília (dataHoraBrasilia, em banco/conexao.ts) - Letícia, 27/11
+// Datas no horário de Brasília (dataHoraBrasilia, em banco/conexao.ts) - Letícia
 const COLUNAS = `
     id_demanda     AS "id",
     titulo         AS "titulo",
@@ -110,15 +117,18 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
         return;
     }
 
+    // Lê os parâmetros da URL. Ex.: /demandas?status=Aberta&busca=login
+    // vira status = "Aberta" e busca = "login". O que não veio fica "".
     const status = texto(req.query.status);
     const prioridade = texto(req.query.prioridade);
     const tipo = texto(req.query.tipo);
     const responsavel = texto(req.query.responsavel);
     const projeto = texto(req.query.projeto);
     const busca = texto(req.query.busca);
-    const ordenar = texto(req.query.ordenar) || "prioridade";
+    const ordenar = texto(req.query.ordenar) || "prioridade"; // sem ordenação escolhida: por prioridade
 
-    //VALIDAÇÕES (o servidor não confia só no JavaScript da tela)//
+    // VALIDAÇÕES: o servidor não confia só no JavaScript da tela, porque alguém pode
+    // chamar a API direto (pelo Postman, por exemplo). Valor fora da lista = erro 400.
     if (status !== "" && !(STATUS as string[]).includes(status)) {
         res.status(400).json({ message: "Status inválido" });
         return;
@@ -149,6 +159,8 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
     }
 
     // Monta o WHERE aos poucos. Os valores vão em binds (:nome), nunca colados no SQL.
+    // O "1 = 1" é sempre verdade: serve só para o WHERE nunca ficar vazio quando
+    // não tem nenhum filtro. Cada filtro escolhido entra depois com "AND".
     const condicoes: string[] = ["1 = 1"];
     const binds: Binds = {};
 
@@ -189,6 +201,8 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
         binds.fBusca = "%" + normalizar(busca).replace(/[\\%_]/g, "\\$&") + "%";
     }
 
+    // Junta tudo e consulta a view. Exemplo de WHERE montado:
+    //   1 = 1 AND status = :fStatus AND prioridade = :fPrioridade
     try {
         const lista = await executar<DemandaLinha>(
             `SELECT ${COLUNAS}
@@ -206,4 +220,5 @@ router.get("/demandas", async (req: Request, res: Response): Promise<void> => {
     }
 });
 
+// Exporta as rotas deste arquivo; elas são registradas no src/index.ts
 export default router;

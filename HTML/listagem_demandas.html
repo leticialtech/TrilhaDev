@@ -1,11 +1,17 @@
 <!--
-  Beatriz Borelli Valadares
-  Ra:26001106
+  Autora: Beatriz Borelli Valadares (Aluna 3) - RA 26001106
   Tela: Listagem de Demandas
-  Projeto Integrador II
-    Reunião 2 (HTML/CSS),
-    Reunião 3 (validações) e
-    Reunião 5 (integração com a API)
+  Projeto Integrador II - PI-II-TIME12
+    Reunião 2: estrutura da tela em HTML/CSS.
+    Reunião 3: validações da busca e dos filtros (JS/listagem_demandas.js).
+    Reunião 5: integração com a API. A tabela não tem mais linhas fixas: o
+    JavaScript busca as demandas em GET /demandas (banco Oracle) e preenche o tbody.
+  Requisitos atendidos (Documento de Visão):
+    2.2.9 - listagem de demandas;
+    2.3   - filtros (tipo, prioridade e status), busca por título ou descrição e ordenação;
+    2.1   - cada perfil vê só as demandas que tem permissão de ver.
+  Aviso de sucesso depois de criar ou editar uma demanda (aviso.css e aviso.js):
+  Letícia Leme Medeiros, RA 26001789
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -30,6 +36,7 @@
 
     <main class="main">
 
+      <!-- Título da tela e perfil logado: o badge e as iniciais são preenchidos pelo JS (sessao.js) -->
       <div class="cabecalho-pagina">
         <h1>Demandas</h1>
         <div class="perfil-topo">
@@ -47,7 +54,8 @@
         <button type="button" class="status-pill-filtro" data-status="Cancelada" aria-pressed="false"><span class="ponto" style="background:var(--status-cancelada)"></span>Cancelada</button>
       </div>
 
-      <!-- Busca, filtro funcionado -->
+      <!-- Busca por título ou descrição, filtros de tipo e prioridade e ordenação (item 2.3).
+           Os valores das opções são os mesmos que a API aceita (src/tipos.ts) -->
       <div class="toolbar">
         <input type="text" id="busca" maxlength="100" placeholder="Buscar por título ou descrição...">
         <select id="filtroTipo">
@@ -75,8 +83,11 @@
         <button type="button" id="limparFiltros" class="botao-limpar" hidden>Limpar filtros</button>
       </div>
 
+      <!-- Mensagens de erro: da validação (Reunião 3) e da API, quando o servidor recusa ou não responde -->
       <span id="erroBusca" style="color:var(--status-cancelada); font-size:12px;"></span>
 
+      <!-- Tabela da listagem (item 2.2.9): título, tipo, prioridade, status, projeto, responsável,
+           data de criação e prazo. A última coluna leva aos detalhes de cada demanda -->
       <div class="lista-demandas">
         <table>
           <thead>
@@ -101,6 +112,8 @@
 
     </main>
   </div>
+  <!-- A ordem importa: sessao.js primeiro (login, API_URL e cabeçalhos), depois o menu,
+       o aviso e, por último, o JS desta tela, que usa as funções dos anteriores -->
   <script src="../JS/sessao.js"></script>
   <script src="../JS/menu.js"></script>
   <script src="../JS/aviso.js"></script>
