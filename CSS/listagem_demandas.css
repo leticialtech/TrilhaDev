@@ -1,12 +1,15 @@
 /*
-  Autor: Beatriz Borelli Valadares
-  Ra: 26001106
-  Estilo da tela de Listagem de Demandas
+  Autora: Beatriz Borelli Valadares (Aluna 3) - RA 26001106
+  Estilo da tela de Listagem de Demandas - Projeto Integrador II - PI-II-TIME12
+  Segue o documento "IDENTIDADE VISUAL PI 2": paleta de cores em variáveis (:root),
+  fonte Inter, texto normal em 14px e secundário em 12px, cards com borda de 15px,
+  botões com 9px e badges arredondados. Cores de prioridade, status e perfil iguais
+  às das outras telas.
   Ajustes da identidade visual (19/11): texto do avatar do topo em 12px e a tabela rolando
   dentro do cartão em telas estreitas - Letícia Leme Medeiros, RA 26001789
-  
 */
 
+/* ---------- Cores da paleta (documento de identidade visual), usadas no arquivo todo ---------- */
 :root {
   --bg: #0F1117;
   --bg-sidebar: #151821;

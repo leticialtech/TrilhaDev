@@ -1,14 +1,17 @@
 /*
-  Autor: Beatriz Borelli Valadares
-  Ra:26001106
-  Tela: Listagem de Demandas
-  Projeto Integrador II - Reunião 3 e Reunião 5
+  Autora: Beatriz Borelli Valadares (Aluna 3) - RA 26001106
+  Tela: Listagem de Demandas - Projeto Integrador II - PI-II-TIME12
   Arquivo: listagem_demandas.js
-  Descrição: valida a busca e os filtros (Reunião 3) e, na Reunião 5, busca as
-  demandas na API (GET /demandas) com filtros, busca e ordenação. As mensagens de
-  erro da API aparecem na tela. Os botões de status do topo funcionam como filtro:
-  clicar mostra só aquele status; clicar de novo tira o filtro. O botão "Limpar filtros"
-  aparece quando tem algum filtro escolhido e volta tudo ao normal com um clique.
+    Reunião 3: validação da busca e dos filtros antes de buscar as demandas.
+    Reunião 5: as demandas vêm da API (GET /demandas), que lê do banco Oracle,
+    com busca, filtros e ordenação. As mensagens de erro da API aparecem na tela.
+  Como a tela funciona:
+    - os botões de status do topo são um filtro: clicar mostra só aquele status,
+      clicar de novo tira o filtro;
+    - o botão "Limpar filtros" só aparece quando tem algum filtro escolhido
+      e volta tudo ao normal com um clique;
+    - cada mudança (digitar, escolher um filtro, clicar num status) valida os campos
+      e, se estiver tudo certo, busca a lista de novo na API.
   DEPENDE DO sessao.js (Sabrina): usa API_URL, exibirLogin(), criarCabecalhos() e logout().
   O sessao.js precisa ser carregado ANTES deste arquivo no HTML.
 */
@@ -112,8 +115,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function normalizar(texto) {
     return String(texto || '')
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
+      .normalize('NFD')            // separa a letra do acento: "é" vira "e" + "´"
+      .replace(/[̀-ͯ]/g, '')  // apaga os acentos que ficaram separados
       .trim();
   }
 
@@ -162,22 +165,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Monta uma linha da tabela a partir de uma demanda devolvida pela API.
   function criarLinha(d) {
+    // A linha recebe a classe do status, que pinta a barrinha colorida da esquerda (CSS)
     const tr = criar('tr', 'status-' + classeStatus(d.status));
+
+    // Título e tipo
 
     tr.appendChild(celula(criar('span', 'titulo-demanda', d.titulo)));
     tr.appendChild(celula(criar('span', 'tag-tipo', d.tipo)));
 
+    // Prioridade: bolinha + texto, na cor da prioridade (ex.: classe "prioridade critica")
     const prioridade = criar('span', 'prioridade ' + normalizar(d.prioridade));
     prioridade.appendChild(criar('span', 'ponto'));
     prioridade.appendChild(document.createTextNode(d.prioridade));
     tr.appendChild(celula(prioridade));
 
+    // Status: etiqueta arredondada (badge) na cor do status
     const status = criar('span', 'status-badge ' + classeStatus(d.status));
     status.appendChild(criar('span', 'ponto'));
     status.appendChild(document.createTextNode(d.status));
     tr.appendChild(celula(status));
 
+    // Projeto
     tr.appendChild(celulaTexto(d.projeto));
+
+    // Responsável: avatar com as iniciais, na cor do perfil dele; ou "Sem responsável"
 
     if (d.responsavel) {
       const responsavel = criar('span', 'responsavel');
@@ -188,6 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
       tr.appendChild(celula(criar('span', 'sem-responsavel', 'Sem responsável')));
     }
 
+    // Data de criação e prazo, no formato dd/mm/aa
     tr.appendChild(celulaTexto(formatarData(d.dataCriacao), 'data-cell'));
     tr.appendChild(celulaTexto(formatarData(d.prazo), 'data-cell'));
 
@@ -217,6 +229,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Busca na API (GET /demandas) com a busca, os filtros e a ordenação escolhidos.
   async function carregarDemandas() {
+    // Monta o final da URL só com o que foi escolhido.
+    // Exemplo: busca "login" + status Aberta -> /demandas?busca=login&status=Aberta
     const parametros = new URLSearchParams();
     if (campoBusca.value.trim() !== '') { parametros.set('busca', campoBusca.value.trim()); }
     if (statusSelecionado !== '') { parametros.set('status', statusSelecionado); }
@@ -229,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const resposta = await fetch(API_URL + '/demandas?' + parametros.toString(), {
         headers: criarCabecalhos()
       });
-      const resultado = await resposta.json();
+      const resultado = await resposta.json(); // lista de demandas ou { message: "erro" }
 
       if (resposta.status === 401) {
         logout(); // sessão inválida: volta para o login
@@ -245,6 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
       erroBusca.textContent = '';
       mostrarLista(resultado);
     } catch (erro) {
+      // Cai aqui quando nem chegou resposta (API desligada ou sem internet)
       erroBusca.textContent = 'Não foi possível conectar ao servidor. Verifique se a API está rodando.';
       corpoTabela.innerHTML = ''; // não deixa dados antigos na tela
       semResultado.style.display = 'none'; // só a mensagem de erro aparece
