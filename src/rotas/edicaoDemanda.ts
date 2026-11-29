@@ -217,7 +217,7 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
             return;
         }
 
-        // Nome do novo responsável, para o histórico guardar o nome da época
+        // [Beatriz - histórico] Nome do novo responsável, para o histórico guardar o nome da época
         // (o nome do responsável anterior já veio em "atual.responsavel")
         let nomeNovoResponsavel: string | null = null;
         if (novos.responsavelId !== null && novos.responsavelId !== atual.responsavelId) {
@@ -256,7 +256,7 @@ router.put("/demandas/:id", async (req: Request, res: Response): Promise<void> =
                 }
             );
 
-            // GANCHO: registro no histórico, comparando "atual" com "novos",
+            // [Beatriz - histórico] GANCHO (deixado pela Letícia): registro no histórico, comparando "atual" com "novos",
             // dentro desta mesma transação: se gravar o histórico falhar, a edição é desfeita.
             // Título, descrição, tipo e projeto não entram: o escopo pede status, responsável,
             // prioridade, prazo e cancelamento (status e cancelamento ficam em historicoDemanda.ts).
