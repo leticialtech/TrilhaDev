@@ -1,6 +1,6 @@
 /*
   Script: Dashboard
-  Autor: Letícia Leme Medeiros 26001789
+  Autora: Letícia Leme Medeiros (Aluna 2) - RA 26001789
   Projeto Integrador II - Sistema de Acompanhamento de Demandas
   Reunião 3: calculava os indicadores a partir de uma lista fixa (mock).
   Reunião 5: busca os indicadores na API (GET /dashboard), que lê o banco Oracle.
