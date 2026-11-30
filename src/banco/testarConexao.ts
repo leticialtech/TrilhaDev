@@ -1,5 +1,5 @@
 // Teste rápido da conexão com o banco - PI-II-TIME12
-// Autor(a): Letícia Leme Medeiros RA 26001789
+// Autora: Letícia Leme Medeiros (Aluna 2) - RA 26001789
 //
 // Rode com:  npm run testar-banco
 // Se aparecer a tabela com as demandas por status, o seu .env está certo.
