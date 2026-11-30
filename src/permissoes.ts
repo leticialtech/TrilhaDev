@@ -6,7 +6,7 @@
 // Reúne as regras do que cada perfil pode fazer (Documento de Visão, item 2.1)
 // e do ciclo de vida do status (item 2.2.4). Quem está logado e de quais
 // projetos cada um participa vêm do banco (tabelas USUARIO, PERFIL e PARTICIPACAO).
-//
+
 
 
 import { Request } from "express";
@@ -71,7 +71,7 @@ export async function participaDoProjeto(usuario: UsuarioLogado, idProjeto: numb
                 AND id_projeto = :idProjeto`,
             { idUsuario: usuario.id, idProjeto }
         );
-        const linha: any = result.rows?.[0];
+        const linha: any = result.rows?.[0]; // rows
         return linha.total > 0;
     } finally {
         if (conn) conn.close();
@@ -91,7 +91,7 @@ export async function usuarioNoProjeto(idUsuario: number, idProjeto: number): Pr
             { idUsuario, idProjeto }
         );
         const linha: any = result.rows?.[0];
-        return linha.total > 0;
+        return linha.total > 0; 
     } finally {
         if (conn) conn.close();
     }

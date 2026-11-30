@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
         // cancela o envio do formulario caso alguma validação falhe
         if(!nomevalido || !emailvalido || !senhavalida){
-            evento.preventDefault();
+            evento.preventDefault(); // cancela o envio do formulário (o navegador não vai para a próxima tela)
         }
     }
 
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
     //Validação da senha: minimo 8 caracteres, com maiusculas, minusculas e número
     function validarSenha(){
-        const senha = campoSenha.value;
+        const senha = campoSenha.value; 
 
         if(senha === ""){
             mostrarErro(campoSenha, "A senha é obrigatória");
