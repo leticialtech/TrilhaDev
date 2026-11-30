@@ -84,6 +84,8 @@ router.patch("/demandas/:id/status", async (req: Request, res: Response): Promis
     const novoStatus = novo as StatusDemanda;
 
     try {
+        // Confere id, login, se a demanda existe e se o usuário pode vê-la (função lá embaixo).
+        // Se voltou com "message", deu algum problema: responde o erro e para aqui.
         const acesso = await conferirAcesso(req);
         if ("message" in acesso) {
             res.status(acesso.status).json({ message: acesso.message });
@@ -120,6 +122,7 @@ router.patch("/demandas/:id/status", async (req: Request, res: Response): Promis
                 { status: novoStatus, id: demanda.id }
             );
 
+            // Cancelar fica registrado como CANCELAMENTO; as outras mudanças, como STATUS
             const tipo = novoStatus === "Cancelada" ? "CANCELAMENTO" : "STATUS";
             await registrarHistorico(conexao, demanda.id, usuario.id, tipo, atual, novoStatus);
         });
@@ -145,12 +148,14 @@ router.patch("/demandas/:id/status", async (req: Request, res: Response): Promis
 // =====================================================================
 router.get("/demandas/:id/historico", async (req: Request, res: Response): Promise<void> => {
     try {
+        // Mesmas conferências do PATCH: só vê o histórico quem pode ver a demanda
         const acesso = await conferirAcesso(req);
         if ("message" in acesso) {
             res.status(acesso.status).json({ message: acesso.message });
             return;
         }
 
+        // Busca as alterações junto com o NOME de quem alterou (JOIN com USUARIO).
         // Data e hora no horário de Brasília (dataHoraBrasilia, em banco/conexao.ts) - Letícia, 27/11
         const lista = await executar<LinhaHistorico>(
             `SELECT h.id_historico   AS "id",

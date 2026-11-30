@@ -568,11 +568,11 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-        // Cancelar e mudar o status para Cancelada: a demanda nao e excluida (escopo 2.2.8)
+    // [Beatriz] Cancelar e mudar o status para Cancelada: a demanda nao e excluida (escopo 2.2.8)  
     await gravarStatus('cancelada');
   }
 
-  // Envia o novo status para a API (PATCH /demandas/:id/status).
+  // [Beatriz] Envia o novo status para a API (PATCH /demandas/:id/status).
   // Se der certo, recarrega a demanda (status, data da ultima atualizacao) e o historico.
   // Se der erro (400, 403...), a mensagem da API aparece embaixo do seletor.
   async function gravarStatus(chave) {
@@ -598,7 +598,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ===================================================================
-  // 5. HISTORICO DE ALTERACOES
+  // 5. HISTORICO DE ALTERACOES - funcoes desta secao: Beatriz Borelli Valadares (Aluna 3)
   // ===================================================================
 
   async function carregarHistorico() {
