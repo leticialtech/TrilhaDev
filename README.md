@@ -74,7 +74,7 @@ PI-II-TIME12/
 ## 0. Baixar o projeto
 
 ```bash
-git clone https://github.com/letleme/PI-II-TIME12.git
+git clone https://github.com/leticialtech/TrilhaDev.git
 cd PI-II-TIME12
 ```
 
