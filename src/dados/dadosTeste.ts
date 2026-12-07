@@ -22,7 +22,7 @@
 
 import { Usuario, Projeto, Demanda, Comentario } from "../tipos"; // formato de cada registro
 
-// ---------- Funções auxiliares ----------
+// Funções auxiliares 
 // Os prazos são contados a partir do dia em que o servidor liga.
 // Assim sempre existem demandas atrasadas, próximas do prazo e com prazo distante, em qualquer dia de apresentação.
 
@@ -51,7 +51,7 @@ export function proximoId(lista: { id: number }[]): number {
     return maior + 1;                     // o novo registro recebe o maior id + 1
 }
 
-// ---------- Usuários (os três perfis, iguais aos do banco) ----------
+//  Usuários (os três perfis, iguais aos do banco) 
 export let usuarios: Usuario[] = [
     { id: 1, nome: "Carla Mendes",  email: "carla@pi2.com",   senha: "Admin123",  perfil: "Administrador" },
     { id: 2, nome: "Rafael Souza",  email: "rafael@pi2.com",  senha: "Lider123",  perfil: "Líder de Projeto" },
@@ -61,14 +61,14 @@ export let usuarios: Usuario[] = [
     { id: 6, nome: "Julia Santos",  email: "julia@pi2.com",   senha: "Membro789", perfil: "Membro da Equipe" }
 ];
 
-// ---------- Projetos ----------
+// Projetos 
 export let projetos: Projeto[] = [
     { id: 1, nome: "Portal do Aluno",     descricao: "Sistema web para consulta de notas, faltas e matrícula." },
     { id: 2, nome: "App de Agendamentos", descricao: "Aplicativo para agendamento de consultas em clínicas." },
     { id: 3, nome: "Sistema de Estoque",  descricao: "Controle de entrada e saída de produtos de uma loja." }
 ];
 
-// ---------- Demandas ----------
+// Demandas 
 // Misturam tipo, prioridade, status, projeto, responsável (alguns em branco) e prazo
 // (atrasado, próximo, distante e em branco), para testar filtros, busca, ordenação e o dashboard.
 export let demandas: Demanda[] = [
@@ -202,7 +202,7 @@ export let demandas: Demanda[] = [
     }
 ];
 
-// ---------- Comentários ----------
+// Comentários 
 export let comentarios: Comentario[] = [
     { id: 1, demandaId: 1,  usuarioId: 2, texto: "Prioridade máxima: vários alunos sem acesso.",   dataHora: dataHora(-5) },
     { id: 2, demandaId: 1,  usuarioId: 4, texto: "Já encontrei a causa, corrijo hoje.",             dataHora: dataHora(-4) },

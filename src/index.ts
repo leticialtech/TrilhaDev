@@ -26,11 +26,11 @@ import rotasEdicaoDemanda from "./rotas/edicaoDemanda";
 import rotasListagemDemandas from "./rotas/listagemDemandas";
 import rotasHistoricoDemanda from "./rotas/historicoDemanda"; // status, cancelamento e histórico
 
-const app = express();
+const app = express(); 
 
 const PORT = 3000;
 
-app.use(cors()); // Habilita o CORS para todas as rotas (antes do JSON, para os erros também terem CORS)
+app.use(cors()); // Habilita o CORS para todas as rotas (antes do JSON, para os erros também terem CORS), o CORS permite que a tela (localhost:5500) acesse a API (localhost:3000) sem bloqueio do navegador
 app.use(express.json()); // lê o JSON enviado no corpo da requisição
 
 // Rota inicial: confirma que o servidor está no ar

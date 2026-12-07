@@ -13,7 +13,7 @@
 //  Respostas: 200 lista | 400 projeto inválido | 401 sem login | 403 perfil sem permissão | 500 erro no banco
 
 import { Router, Request, Response } from "express";
-import { getConn } from "../db";                              // conexão com o banco Oracle
+import { getConn } from "../db";                              
 import { usuarioLogado, podeGerenciar, participaDoProjeto } from "../permissoes"; // regras de perfil
 
 const router = Router(); // substitui o "app", funciona para as rotas deste arquivo
@@ -67,7 +67,7 @@ router.post("/login", async (req: Request, res: Response) => {
                 AND u.ativo = 'S'`,
             { email }
         );
-        const usuario: any = result.rows?.[0]; // undefined se o e-mail não existir
+        const usuario: any = result.rows?.[0]; // undefined se o e-mail não existir, rows serve para pegar a primeira linha do resultado (o usuário que tem aquele e-mail)
 
         // mesma mensagem para e-mail ou senha errados, para não revelar quais e-mails existem
         if (!usuario || usuario.senha !== senha) {
@@ -89,7 +89,7 @@ router.post("/login", async (req: Request, res: Response) => {
 
 // GET /usuarios: lista os usuários sem mostrar a senha
 // Só Administrador e Líder de Projeto podem ver (o Líder usa para escolher o responsável)
-router.get("/usuarios", async (req: Request, res: Response) => {
+router.get("/usuarios", async (req: Request, res: Response) => { 
     let conn;
     try {
         const logado = await usuarioLogado(req); // quem fez a requisição (cabeçalho usuario-id)
@@ -98,7 +98,7 @@ router.get("/usuarios", async (req: Request, res: Response) => {
         if (!logado) {
             return res.status(401).json({ message: "Faça login para continuar" });
         }
-        if (!podeGerenciar(logado.perfil)) {
+        if (!podeGerenciar(logado.perfil)) { 
             return res.status(403).json({ message: "Seu perfil não tem permissão para ver os usuários" });
         }
 

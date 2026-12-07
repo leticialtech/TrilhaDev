@@ -30,7 +30,7 @@ function obterUsuarioLogado() {
 function exibirLogin() {
     const usuarioLogado = obterUsuarioLogado();
     if (!usuarioLogado) {
-        window.location.href = "login.html";
+        window.location.href = "login.html"; 
     }
     return usuarioLogado; // retorna o usuário logado para usar na tela (ex.: mostrar o nome e o perfil)
 }
@@ -48,7 +48,7 @@ function criarCabecalhos(){
     const usuarioLogado = obterUsuarioLogado();
     if (!usuarioLogado) { // ninguém logado: só avisa que o corpo é JSON
         return {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json"  // cabeçalhos para avisar que o corpo da requisição é JSON
         };
     }
     return {
